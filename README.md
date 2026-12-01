@@ -237,6 +237,8 @@ node scripts/battle.mjs single artifacts/verify-single
 
 ## 许可与上游致谢
 
+**文档的独立授权：** 由 CyberNova 原创并享有相应许可权、纳入官方文档站的文档内容，在保留原有效许可的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，计划通过 [统一文档站](https://docs.cbnv.me/pvsspw/) 集中发布。此项非排他性授权不扩展至软件代码、第三方材料或单独授权资产，不撤销或限制既有许可；授权范围与贡献要求见 [ASSETS_LICENSES.md](ASSETS_LICENSES.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 - 本项目第一方前端外壳、测试与编排脚本依据 [GNU AGPLv3](LICENSE)（`AGPL-3.0-only`）条款发布。
 - 上游 `Vitaslop` 依据其原有 **MIT 许可证**分发（见 [`web/vitaslop-license.txt`](web/vitaslop-license.txt) 与 [`bench/runtime/vitaslop-LICENSE.txt`](bench/runtime/vitaslop-LICENSE.txt)）；对照测试快照中的 `Vita3K Web` 沿用其 **GPL-2.0-or-later** 许可（见 [`bench/runtime/vita3k-LICENSE.txt`](bench/runtime/vita3k-LICENSE.txt)）。
 - 随静态界面整合的 `FrameFlow`（`GameFI` / `GameSR` 运行时与紧凑模型）、派生界面及字体、图标许可边界见 [`web/vendor/NOTICE.txt`](web/vendor/NOTICE.txt)、[`web/vendor/LICENSE.TXT`](web/vendor/LICENSE.TXT) 与 [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md)。

@@ -65,6 +65,8 @@ Full setup instructions for game/firmware input hashing, Vitaslop Wasm patching 
 
 ## License & Upstream Acknowledgments
 
+**Separate documentation licensing:** Original documentation content included in the official documentation site for which CyberNova holds the necessary rights is additionally licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), for publication through the planned [central documentation site](https://docs.cbnv.me/pvsspw/). This non-exclusive grant does not extend to software code, third-party materials, or separately licensed assets and does not revoke or restrict any existing license. See [ASSETS_LICENSES.md](ASSETS_LICENSES.md) and [CONTRIBUTING.md](CONTRIBUTING.md) for scope and contribution requirements.
+
 - First-party shell UI, FrameFlow worker integration, scripts, tests, and documentation are licensed under [GNU AGPLv3](LICENSE) (`AGPL-3.0-only`).
 - Upstream **Vitaslop** remains under the **MIT License** ([`web/vitaslop-license.txt`](web/vitaslop-license.txt), [`bench/runtime/vitaslop-LICENSE.txt`](bench/runtime/vitaslop-LICENSE.txt)); the **Vita3K Web** comparison snapshot remains under **GPL-2.0-or-later** ([`bench/runtime/vita3k-LICENSE.txt`](bench/runtime/vita3k-LICENSE.txt)).
 - Vendored runtime notices, derived PPSSPW shell files, FrameFlow (`GameFI`/`GameSR`) runtime & models, Lucide (`ISC`), and IBM Plex Sans (`SIL OFL 1.1`) attributions are recorded in [`web/vendor/NOTICE.txt`](web/vendor/NOTICE.txt) and [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md).
