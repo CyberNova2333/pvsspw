@@ -1,0 +1,95 @@
+name: 发布 PVSSPW GitHub Pages 体验站
+on:
+  workflow_dispatch:
+    inputs:
+      skip_deploy:
+        description: 仅构建及验证
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: pvsspw-public-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.21.0
+      - name: 固定 Rust 和 wasm-bindgen 工具链
+        run: |
+          rustup toolchain install 1.98.0 --target wasm32-unknown-unknown --component rust-src
+          cargo +1.98.0 install --locked wasm-bindgen-cli --version 0.2.126
+          test "$(wasm-bindgen --version)" = 'wasm-bindgen 0.2.126'
+      - name: 运行现有及新增发布检查
+        run: |
+          npm ci --ignore-scripts
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests -p test_public_build.py -v
+      - name: 从固定公开源码编译双核心和静态界面
+        run: python3 scripts/build_public.py --out "$RUNNER_TEMP/site"
+      - name: 无服务器隔离头环境的浏览器及双核心验收
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: node tests/public-pages.mjs "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        if: ${{ !inputs.skip_deploy }}
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    if: github.ref == 'refs/heads/main' && !inputs.skip_deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        id: deployment
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.21.0
+      - name: 安装锁定浏览器测试依赖
+        run: npm ci --ignore-scripts
+      - name: 核验本次部署并运行公网浏览器测试
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            let confirmed=false;
+            for(let i=0;i<30;i++){
+              try {
+                const r=await fetch("https://pvsspw.cbnv.me/demo-info.json?verify="+Date.now(),{signal:AbortSignal.timeout(10000),redirect:"error"});
+                if(r.ok && (await r.json()).sourceCommit===process.env.EXPECTED_SOURCE_SHA){confirmed=true;break;}
+              } catch {}
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            assert.ok(confirmed,"新部署版本未可见");
+          '
+          node tests/public-pages.mjs https://pvsspw.cbnv.me

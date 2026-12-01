@@ -26,3 +26,19 @@ python3 scripts/build_vitaslop.py
 
 - Vitaslop listens on `127.0.0.1:18741` (or `--fixed --port 18747`); Vita3K Web uses `127.0.0.1:18742` so OPFS saves remain origin-isolated.
 - Android testing forwards loopback ports over `adb reverse`, whereas LAN iPhone Safari testing requires HTTPS reverse proxies preserving COOP/COEP headers for secure-context OPFS sync handles.
+
+## 4. Public static GitHub Pages player
+
+With the same pinned Rust / wasm-bindgen toolchain installed, build from a clean commit:
+
+```sh
+python3 scripts/build_public.py --out /path/to/new-site
+npm ci --ignore-scripts
+node tests/public-pages.mjs /path/to/new-site
+```
+
+The public build restores hash-locked baseline runtime assets and fetches the pinned upstream commit into a fresh temporary checkout, applies the four source patches and compiles both Wasm variants. It never invokes local sample extraction or firmware overlay generation. No game, firmware, sample manifest or loopback control endpoint is published. Users supply their own lawfully obtained content and required firmware.
+
+The public shell retains the real game worker, WebGPU/OPFS and production rendering adapters. Software presentation readback is separated from hardware zero-copy presentation; playback telemetry has no benchmark controller. The same-origin isolation worker enables isolation on hosts without native headers, with at most three reload attempts. An unsupported browser is reported by the original capability checks; HTML CSP is not a replacement for all server headers.
+
+The manual main-only player-pages.yml workflow builds and verifies the empty library, isolated iframe, both actual Wasm modules, artifact digests and absent local test endpoints before deployment. These checks are not commercial game or physical GPU compatibility/performance tests. The public player uses https://pvsspw.cbnv.me/ and central documentation uses https://docs.cbnv.me/pvsspw/; there is no old-documentation redirect.

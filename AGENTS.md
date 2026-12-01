@@ -49,3 +49,9 @@ Update the walkthrough for input/output or boundary changes and the code map for
 - 仅对具有明确授权的原创文档内容适用 CC BY-SA 4.0 独立授权；具体范围见 `ASSETS_LICENSES.md` 与 `CONTRIBUTING.md`。不修改现有 AGPLv3 附加条款。
 - 修复文档必须回到本项目；不得手工修改中央生成页面或未经授权跨仓提交。发布与域名切换遵循本项目现有分支和部署门禁。
 - 记录来源提交、构建及许可校验结果；未获公开批准的内容不得进入公开产物。文档构建不能代替业务验收。
+
+## 公共静态发布
+
+- `player-pages.yml` 只允许 main 手动发布；公共构建 `scripts/build_public.py` 从锁定的上游提交、补丁与运行时快照构建，绝不读取 `.cache/pvsspw/inputs`，不调用本地 overlay 生成。仅发布静态文件及对应许可。
+- `tests/public-pages.mjs` 在无原生隔离头的静态服务中验收真实页面、双核心和隔离；公网部署后再验证来源提交。`--preview-source` 仅供本地预览，必须标记 testBuild，不得发布。
+- 不将基准样本、游戏、固件、输入路径服务、测试控制器或本机启动器引入公共发布。保留用户依法自行导入内容的产品功能。本地对测与公共体验验收分开记账。

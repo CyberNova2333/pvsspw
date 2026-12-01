@@ -62,3 +62,8 @@ flowchart LR
 可通过仓库根目录下的 `node --test tests/*.test.mjs` 验证线程策略、图形过滤与探针逻辑；完整界面流验证则需先执行 `python3 scripts/serve.py vitaslop --fixed --port 18747` 并配合 Vulkan 驱动运行 `node tests/workbench.mjs --intel`。
 
 证据状态：除特别标注外，本页基于当前源码已确认。
+
+
+## 公共入口与本地对测的分界
+
+公开入口先经 `web/public/bootstrap.js` 建立 Service Worker 同源隔离，再载入原有壳层和游戏 iframe。`scripts/build_public.py` 将固定上游和补丁重新编译并静态组装原本由回环服务动态提供的模块；`web/public/playback.js` 只记录真实呈现提交与故障，不使用本地样例标识或基准控制器。公共构建没有固件覆盖包或商业游戏，测试只初始化空库和两套 WASM，不宣称已启动某个商业游戏。本地对测原服务和原入口仍保留。

@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-blue.svg" alt="License: AGPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Runtime-WebAssembly%20%2F%20WebGPU-0ea5e9.svg" alt="Runtime: WebAssembly / WebGPU" />
   <img src="https://img.shields.io/badge/Post%20FX-FSR%201%20%7C%20GameFI%20%7C%20GameSR-6366f1.svg" alt="Post FX: FSR 1 | GameFI | GameSR" />
-  <a href="https://pvsspw.cbnv.me/docs/"><img src="https://img.shields.io/badge/Docs-pvsspw.cbnv.me-0ea5e9.svg" alt="Docs" /></a>
+  <a href="https://docs.cbnv.me/pvsspw/docs/"><img src="https://img.shields.io/badge/Docs-docs.cbnv.me-0ea5e9.svg" alt="Docs" /></a>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pvsspw.cbnv.me/docs/">在线文档站</a> · <a href="docs-site/api-reference/index.md">API 与探针参考</a> · <a href="repo-docs/README.md">源码指南</a> · <a href="results/COMPARISON.md">设备与核心对比表</a> · <a href="ASSETS_LICENSES.md">资产与许可清单</a>
+  <a href="https://docs.cbnv.me/pvsspw/docs/">在线文档站</a> · <a href="docs-site/api-reference/index.md">API 与探针参考</a> · <a href="repo-docs/README.md">源码指南</a> · <a href="results/COMPARISON.md">设备与核心对比表</a> · <a href="ASSETS_LICENSES.md">资产与许可清单</a>
 </p>
 
 修复版 Vitaslop 使用 PPSSPW 风格的游戏库、触控和存档界面。本机启动与日版样例的操作见 [PVSSPW 游玩界面](#pvsspw-游玩界面)。
@@ -237,7 +237,7 @@ node scripts/battle.mjs single artifacts/verify-single
 
 ## 许可与上游致谢
 
-**文档的独立授权：** 由 CyberNova 原创并享有相应许可权、纳入官方文档站的文档内容，在保留原有效许可的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，计划通过 [统一文档站](https://docs.cbnv.me/pvsspw/) 集中发布。此项非排他性授权不扩展至软件代码、第三方材料或单独授权资产，不撤销或限制既有许可；授权范围与贡献要求见 [ASSETS_LICENSES.md](ASSETS_LICENSES.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
+**文档的独立授权：** 由 CyberNova 原创并享有相应许可权、纳入官方文档站的文档内容，在保留原有效许可的同时，另行依据 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权，通过 [统一文档站](https://docs.cbnv.me/pvsspw/) 集中发布。此项非排他性授权不扩展至软件代码、第三方材料或单独授权资产，不撤销或限制既有许可；授权范围与贡献要求见 [ASSETS_LICENSES.md](ASSETS_LICENSES.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 - 本项目第一方前端外壳、测试与编排脚本依据 [GNU AGPLv3](LICENSE)（`AGPL-3.0-only`）条款发布。
 - 上游 `Vitaslop` 依据其原有 **MIT 许可证**分发（见 [`web/vitaslop-license.txt`](web/vitaslop-license.txt) 与 [`bench/runtime/vitaslop-LICENSE.txt`](bench/runtime/vitaslop-LICENSE.txt)）；对照测试快照中的 `Vita3K Web` 沿用其 **GPL-2.0-or-later** 许可（见 [`bench/runtime/vita3k-LICENSE.txt`](bench/runtime/vita3k-LICENSE.txt)）。

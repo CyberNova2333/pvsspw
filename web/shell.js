@@ -858,7 +858,7 @@ bind('cleanDownloads', 'click', async () => {
   await showStorage();
 });
 function probe() {
-  const record = frame.contentWindow.PVBench?.result();
+  const record = frame.contentWindow.PVPlayback?.result() || frame.contentWindow.PVBench?.result();
   if (!record) return {};
   return record.started === null ? { revision: record.revision } : record;
 }
@@ -972,6 +972,10 @@ function backendLaunchCommand(backend) {
   return `python3 scripts/open-edge.py --backend ${backend}`;
 }
 function updateBackendWindowUi(message) {
+  if (document.documentElement.hasAttribute('data-public-static')) {
+    $('backendWindowBox').hidden = true;
+    return;
+  }
   const select = $('backendWindowSelect');
   const btn = $('openBackendWindowBtn');
   const hint = $('backendWindowStatus');
@@ -991,6 +995,7 @@ function updateBackendWindowUi(message) {
   }
 }
 async function requestOpenBackendWindow(backend, titleId = '') {
+  if (document.documentElement.hasAttribute('data-public-static')) throw Error('公共体验站不支持本机窗口启动器');
   const validTitle = /^[A-Z0-9]{9}$/.test(titleId) ? titleId : '';
   const localEdge = document.documentElement.hasAttribute('data-local-edge');
   if (!localEdge) {
@@ -1100,6 +1105,7 @@ async function detectEnvironment() {
       : '请检查浏览器的图形加速设置和显卡驱动，重启浏览器后重新检测。';
     help.append(p);
     if (
+      !document.documentElement.hasAttribute('data-public-static') &&
       /Linux/.test(navigator.userAgent) &&
       !/Android/.test(navigator.userAgent) &&
       /Edg\//.test(navigator.userAgent)

@@ -3,6 +3,8 @@ import { createPlayer } from '/workbench-player.js';
 import { effective, saveTitleSettings, titleSettings } from '/store.js';
 import { download } from './files.js';
 import { chooseThreadPolicy } from './thread-policy.js';
+// Public playback telemetry is independent of the local benchmark harness.
+if (document.documentElement.hasAttribute('data-public-static')) await import('/ui/public/playback.js');
 
 const el = (id) => document.getElementById(id);
 const notify = (type, detail) => parent.dispatchEvent(new CustomEvent('vita-' + type, { detail }));
@@ -141,7 +143,8 @@ async function start(title, selectedGraphics = graphics) {
     ? '单线程（手动）'
     : `多线程 · ${policy.workers} 个游戏执行线程（${threadModes[policy.mode]}）`;
   history.replaceState(null, '', '/engine.html#/play/' + encodeURIComponent(title.titleId));
-  window.PVBench.start(title);
+  if (window.PVPlayback) window.PVPlayback.start(title);
+  else window.PVBench?.start(title);
   await player.start(title, settings, { onSetting: persist });
   const ime = el('player').querySelector('.ime-bar input');
   if (ime) {
