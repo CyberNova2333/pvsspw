@@ -14,6 +14,8 @@
   "repository": "https://github.com/CyberNova2333/pvsspw",
   "homepage": "https://pvsspw.cbnv.me",
   "docsUrl": "https://docs.cbnv.me/pvsspw/",
+  "demoUrl": "https://pvsspw.cbnv.me/",
+  "demoMode": "native",
   "license": "AGPL-3.0-only",
   "primaryLanguage": "JavaScript",
   "techStack": [

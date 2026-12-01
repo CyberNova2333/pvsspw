@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.cbnv.me/pvsspw/docs/">在线文档站</a> · <a href="docs-site/api-reference/index.md">API 与探针参考</a> · <a href="repo-docs/README.md">源码指南</a> · <a href="results/COMPARISON.md">设备与核心对比表</a> · <a href="ASSETS_LICENSES.md">资产与许可清单</a>
+  <a href="https://docs.cbnv.me/pvsspw/docs/">在线文档站</a> · <a href="https://pvsspw.cbnv.me/">在线体验</a> · <a href="docs-site/api-reference/index.md">API 与探针参考</a> · <a href="repo-docs/README.md">源码指南</a> · <a href="results/COMPARISON.md">设备与核心对比表</a> · <a href="ASSETS_LICENSES.md">资产与许可清单</a>
 </p>
 
 修复版 Vitaslop 使用 PPSSPW 风格的游戏库、触控和存档界面。本机启动与日版样例的操作见 [PVSSPW 游玩界面](#pvsspw-游玩界面)。
