@@ -1,3 +1,5 @@
+import type { Router } from 'vitepress';
+
 export const STORAGE_KEY_USER_LANG = 'cbnv_user_lang';
 
 function normalizeBase(base: string = '/'): string {
@@ -109,6 +111,12 @@ export function getTargetRedirectUrl(
 export function checkAndApplyLanguageRedirect(base: string = '/'): boolean {
   if (typeof window === 'undefined') return false;
   try {
+    const currentPath = window.location.pathname;
+    // 明确的中英文页面以 URL 为准；只有项目中立根首页自动选择语言。
+    if (currentPath !== normalizeBase(base)) {
+      syncLanguageOnRoute(currentPath, base);
+      return false;
+    }
     const saved = localStorage.getItem(STORAGE_KEY_USER_LANG);
     let targetLang: 'en' | 'zh';
     if (saved === 'en' || saved === 'zh') {
@@ -122,7 +130,6 @@ export function checkAndApplyLanguageRedirect(base: string = '/'): boolean {
     const origin = getSafeWindowOrigin();
     if (!origin) return false;
 
-    const currentPath = window.location.pathname;
     const redirectUrl = getTargetRedirectUrl(targetLang, currentPath, base);
     if (
       redirectUrl &&
@@ -136,6 +143,41 @@ export function checkAndApplyLanguageRedirect(base: string = '/'): boolean {
     // 捕获 localStorage 限制或异常
   }
   return false;
+}
+
+/**
+ * 默认语言菜单保留锚点但不带查询参数；只补同项目对等语言页面遗漏的查询。
+ * 仍由原路由器导航并调用既有钩子，普通导航和目标显式查询保持原样。
+ */
+export function setupLanguageRouteQuery(router: Router, base: string = '/'): void {
+  if (typeof window === 'undefined') return;
+  const previous = router.onBeforeRouteChange;
+  router.onBeforeRouteChange = (to) => {
+    let corrected: string | null = null;
+    try {
+      const current = new URL(window.location.href);
+      const target = new URL(to, current);
+      const prefix = normalizeBase(base);
+      if (
+        current.origin === target.origin &&
+        current.pathname.startsWith(prefix) && target.pathname.startsWith(prefix) &&
+        current.search && !target.search
+      ) {
+        const relative = '/' + current.pathname.slice(prefix.length);
+        const counterpart = getTargetRedirectUrl(
+          isEnglishPath(relative) ? 'zh' : 'en', current.pathname, base
+        );
+        if (counterpart && target.pathname === new URL(counterpart, current).pathname) {
+          target.search = current.search;
+          corrected = target.href;
+        }
+      }
+    } catch {
+      // 无法解析的目标仍交给原路由钩子处理。
+    }
+    if (corrected) return router.go(corrected).then(() => false);
+    return previous?.call(router, to);
+  };
 }
 
 let activeListenerCleanup: (() => void) | null = null;
@@ -181,9 +223,8 @@ export function setupLanguageSwitcherListener(base: string = '/'): () => void {
 
     const normalizedBase = normalizeBase(listenerBase);
     let relPath = parsedUrl.pathname || '/';
-    if (relPath.startsWith(normalizedBase)) {
-      relPath = '/' + relPath.slice(normalizedBase.length);
-    }
+    if (!relPath.startsWith(normalizedBase)) return;
+    relPath = '/' + relPath.slice(normalizedBase.length);
     relPath = '/' + relPath.replace(/^[/\\]+/, '');
 
     const hreflang = (
@@ -218,10 +259,14 @@ export function setupLanguageSwitcherListener(base: string = '/'): () => void {
 /**
  * 路由变化时，若用户发生了跨语言分区跳转，同步更新本地偏好。
  */
-export function syncLanguageOnRoute(currentPath: string): void {
+export function syncLanguageOnRoute(currentPath: string, base: string = '/'): void {
   if (typeof window === 'undefined') return;
   try {
-    const isEn = isEnglishPath(currentPath);
+    const normalizedBase = normalizeBase(base);
+    // 中立根由初次选择或菜单记录偏好，不能先被路由监听覆写。
+    if (!currentPath.startsWith(normalizedBase) || currentPath === normalizedBase) return;
+    const relPath = '/' + currentPath.slice(normalizedBase.length);
+    const isEn = isEnglishPath(relPath);
     const expectedLang = isEn ? 'en' : 'zh';
     const saved = localStorage.getItem(STORAGE_KEY_USER_LANG);
     if (saved !== expectedLang) {

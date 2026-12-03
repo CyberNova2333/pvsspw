@@ -9,6 +9,7 @@
 | `scripts/` | 离线素材核验、核心重编、本地服务、浏览器对测与制表 | `build_vitaslop.py / serve.py / run.mjs / report.py` | 驱动完整构建、安全预览与跨浏览器对照实验 |
 | `bench/` | 基线指纹锁、图形提交探针、像素比对着色器与 FSR 三图取样 | `worker-probe.js / fsr-passes.js / fsr-comparison.mjs` | 在运行期零改动生产管线的情况下捕获真实帧信号 |
 | `tests/` | 纯逻辑单元测试与工作台及 FSR 自动化回归用例 | `thread-policy.test.mjs / workbench.mjs` | 验证选线程规则、环境探测、探针计数与桌面界面 |
+| `docs-site/` | 中央文档页面、部署前缀与中英文入口 | `.vitepress/theme/i18n.ts / Layout.vue / tests/i18n.test.mjs` | 文档导航与播放运行时独立发布 |
 | `results/` | 经筛选验证的 JSON 运行记录、对比报告与评审截图帧 | `COMPARISON.md / cases.json / DESKTOP-FIRST-FRAME.md` | 对外呈现的实测证据与对比依据 |
 
 ## `web/`
@@ -57,6 +58,18 @@
 
 相关验证：通过 `node --test tests/probe.test.mjs` 验证探针与服务校验约束，`report.py` 强制核对所有引用截图的 SHA-256 指纹。
 
+## `docs-site/`
+
+文档按项目子路径 `/pvsspw/` 发布到中央站。明确的英文页面与中文文档深链服从 URL；只有项目中立根首页按已存偏好或浏览器语言自动选择语言。路由监听先剥离实际部署前缀，中立根不提前覆盖偏好，其他项目的路径也不改写共享语言设置。
+
+| 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
+| --- | --- | --- | --- |
+| [语言入口与对应页面导航](../docs-site/.vitepress/theme/i18n.ts) | 区分中立根与明确语言路径，只为同项目中英文对等目的地补上遗漏的查询参数；保留目标显式查询、锚点与既有路由钩子 | `checkAndApplyLanguageRedirect / syncLanguageOnRoute / setupLanguageRouteQuery` | 主题初始化与路由监听 |
+| [主题布局与初始化](../docs-site/.vitepress/theme/Layout.vue) | 向语言监听传入实际部署前缀；偏好存储不可用时继续使用默认显示模式和本页切换 | `evaluateRouteMode / toggleManual` | [主题入口](../docs-site/.vitepress/theme/index.ts)与 VitePress 布局 |
+| [语言回归与构建入口](../docs-site/tests/i18n.test.mjs) | 验证相反语言偏好、部署前缀、根首页、对应页面查询参数以及原路由钩子的拒绝行为 | `node --test tests/*.test.mjs` | `docs-site/package.json` 的 `docs:build` 在构建前执行回归 |
+
+公共播放器的 `/docs/` 与 `/en/` 历史入口由 [公共构建脚本](../scripts/build_public.py) 的 `documentation_redirects` 生成固定中央文档跳转，带 canonical 与可点击后备链接。启用脚本时保留查询参数与锚点；禁用脚本时只跳转固定目标。文档主题修复通过原文档快照流程发布，不需要重新编译或发布播放器核心。
+
 ## `bench/`
 
 负责渲染热路径的零干扰采样与通道画质抓图，保证测量信号独立于宿主浏览器合成流程。
@@ -92,6 +105,6 @@
 
 ## 覆盖范围
 
-本代码地图范围涵盖仓库第一方界面外壳（`web/`）、补丁集（`patches/`）、准备与对测脚本（`scripts/`、`bench/`）及自动化回归入口（`tests/`）；`web/vendor/frameflow/` 具体内部网络与双端计算细节交由上游 `frameflow` 仓库维护与说明，`web/vendor/` 中源自 PPSSPW 衍生界面与第三方字体图标文件在根资产清单 `ASSETS_LICENSES.md` 中列明边界。
+本代码地图范围涵盖仓库第一方界面外壳（`web/`）、补丁集（`patches/`）、准备与对测脚本（`scripts/`、`bench/`）、自动化回归入口（`tests/`）及文档主题与构建门禁（`docs-site/`）；`web/vendor/frameflow/` 具体内部网络与双端计算细节交由上游 `frameflow` 仓库维护与说明，`web/vendor/` 中源自 PPSSPW 衍生界面与第三方字体图标文件在根资产清单 `ASSETS_LICENSES.md` 中列明边界。
 
 证据状态：除特别标注外，本页基于当前源码已确认。
