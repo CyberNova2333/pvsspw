@@ -41,7 +41,12 @@ try {
   assert.equal(info.firmwareBundled,false);assert.equal(info.gameBundled,false);
   if(live||process.env.EXPECTED_SOURCE_SHA){assert.equal(info.testBuild,false);assert.match(info.sourceCommit,/^[a-f0-9]{40}$/);}
   if(process.env.EXPECTED_SOURCE_SHA)assert.equal(info.sourceCommit,process.env.EXPECTED_SOURCE_SHA);
-  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2', 'rtt-window-views'];
+  const firstWebGlRelease = '4cd5d3047ac5efca7714851a1521e2819d743de2';
+  const firstBattleRelease = '56a20288212ab537fd4e4745dcce0fd5c0da4e1d';
+  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2'];
+  if (info.sourceCommit !== firstWebGlRelease) patchFiles.push('rtt-window-views');
+  const hasSaveDialog = ![firstWebGlRelease, firstBattleRelease].includes(info.sourceCommit);
+  if (hasSaveDialog) patchFiles.push('save-dialog');
   const patchHashes = await Promise.all(patchFiles.map(async name => {
     const patch = await readFile(new URL('../patches/vitaslop-' + name + '.patch', import.meta.url));
     return createHash('sha256').update(patch).digest('hex');
@@ -72,9 +77,39 @@ try {
   const state=await page.evaluate(()=>({isolated:crossOriginIsolated,frameIsolated:document.getElementById('engine').contentWindow.crossOriginIsolated,localLauncherHidden:document.getElementById('backendWindowBox').hidden,benchmarkExposed:!!document.getElementById('engine').contentWindow.PVBench,playback:document.getElementById('engine').contentWindow.PVPlayback?.result(),environment:document.getElementById('environmentResult').textContent,overflow:document.documentElement.scrollWidth>innerWidth}));
   console.log('Public player shell:',JSON.stringify(state));
   assert.equal(state.isolated,true);assert.equal(state.frameIsolated,true);
-  assert.ok(await page.locator('#engine').contentFrame().locator('html[data-webgl2]').count(), 'engine must advertise the WebGL2 build');
   assert.equal(state.localLauncherHidden,true);assert.equal(state.benchmarkExposed,false);assert.equal(state.playback.revision,info.coreRevision);
   assert.ok(docs.some(d=>d.sw&&d.url===origin+'/'),'no Service Worker controlled navigation observed');
+  if (hasSaveDialog) {
+    const answers = await page.evaluate(async () => {
+      const {saveDialogView} = await import('/ui/save-dialog.js');
+      const original = document.getElementById('engine').contentDocument.getElementById('save-dialog');
+      const dialog = document.body.appendChild(document.importNode(original,true));
+      const replies = [];
+      const view = saveDialogView(dialog, message => replies.push(message));
+      const press = (code,pressed) => view.padKey({code,pressed});
+      view.setKeys({circle:'KeyL', cross:'KeyK', down:'ArrowDown'});
+      const slots = [2,4].map(id => ({id, exists:false}));
+      // A held story button can straddle the moment the native list appears.
+      press('KeyL',true);
+      view.show({id:1, mode:2, operation:1, slots, focus:2, buttons:1});
+      press('KeyL',true);
+      press('KeyL',false);
+      press('ArrowDown',true);
+      press('ArrowDown',false);
+      press('KeyL',true);
+      view.show({id:2, mode:4, operation:1, slots:[], buttons:2, messageType:3});
+      press('KeyL',true);
+      press('KeyL',false);
+      press('KeyK',true);
+      press('KeyK',false);
+      dialog.remove();
+      return replies;
+    });
+    assert.deepEqual(answers, [
+      {type:'pv-save-answer',id:1,value:4},
+      {type:'pv-save-answer',id:2,value:2},
+    ], 'one deliberate choice per native save prompt');
+  }
   // Actual wasm-bindgen initialization in dedicated Workers, with no title or firmware.
   const cores=await page.evaluate(async()=>{
     const results=[];

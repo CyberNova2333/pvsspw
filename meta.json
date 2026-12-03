@@ -40,14 +40,14 @@
   "highlights": {
     "zh": [
       "在锁定版 Vitaslop 基础上修复 ARM 跳转表与协程信号唤醒，构建单/多线程 Wasm 并支持每局并行 CPU 测速选线程（如 Intel Xe-LPG 3 线程战斗 21.99 FPS）",
-      "静态网页优先使用 WebGPU，游戏 Worker 可在 WebGPU 不可用时验证 WebGL2 并启动。桌面 Edge 的硬件 WebGL2 与兼容 WebGPU 已跑到日版样例首战并验证角色跳跃，手机真机待测",
+      "静态网页优先使用 WebGPU，游戏 Worker 可在 WebGPU 不可用时验证 WebGL2 并启动。桌面 Edge 的硬件 WebGL2 与兼容 WebGPU 均已打完日版样例首战、选择存档槽，并在新标签页从游戏标题读回解锁章节，Android 真机待测",
       "复用 PPSSPW 风格纯浏览器工作台界面，支持 ZIP/VPK 导入、HTTP Range 206 断点清单下载、rePatch/附加内容管理与逐游戏/全局存档 ZIP 导出恢复",
       "集成基于 WebGPU 零拷贝共享设备的 FSR 1 空间超分、GameFI 光流插帧（2×/3×）与 GameSR 2× 超分，可独立开启或串联使用",
       "配套 Playwright 无头 Edge/Chromium 与 Android Firefox/Chromium 自动化冷启动、首帧、600 秒战斗帧率及像素采样评测流水线"
     ],
     "en": [
       "Patches locked Vitaslop to resolve ARM jump-table and thread-signal wakeups, supporting single- and multi-threaded Wasm builds with per-session thread-pool benchmarking",
-      "The static player verifies WebGL2 in the game worker when WebGPU is unavailable. Desktop Edge reached the first battle and showed a jump with hardware WebGL2 and compatibility WebGPU. Physical phone testing is pending.",
+      "The static player verifies WebGL2 in the game worker when WebGPU is unavailable. Desktop Edge on hardware WebGL2 and compatibility WebGPU cleared the first battle, saved to a slot, and loaded the unlocked chapter in a new tab. Physical phone testing is pending.",
       "Provides a unified browser workbench UI with ZIP/VPK library imports, HTTP Range 206 resumable downloads, rePatch/DLC management, and confirmed per-game/full save ZIP export and restore",
       "Integrates zero-copy shared-GPUDevice WebGPU post-processing: FSR 1 spatial scaling, FrameFlow GameFI optical-flow frame interpolation (2x/3x), and GameSR 2x neural super-resolution",
       "Includes reproducible headless Edge/Chromium and Android WebDriver/CDP benchmarks measuring cold start, first frame, 600-second sustained battle FPS, and per-pixel frame updates"

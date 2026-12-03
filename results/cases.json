@@ -1,6 +1,7 @@
 [
   {
     "class": "desktop",
+    "saveDialogComparison": "runs/edge-pentagram-save-dialog.json",
     "battleComparison": "runs/edge-pentagram-battle.json",
     "threadPolicy": "runs/edge-thread-policy.json",
     "fsrComparison": "runs/edge-pentagram-fsr1.json"

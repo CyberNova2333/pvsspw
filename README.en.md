@@ -21,7 +21,7 @@
 
 **PVSSPW** (**P**layStation **V**ita **S**imulator **S**uitable for **P**laying on the **W**eb) is an experimental browser PlayStation Vita workbench and benchmark suite pairing a patched **Vitaslop** WebGPU/Wasm core with a PPSSPW-style UI shell, reproducible **Vita3K Web** baselines, and zero-copy **FrameFlow** (`GameFI` interpolation + `GameSR` 2× super-resolution) + **FSR 1** post-processing. All device/core findings for the *Madoka Magica: The Battle Pentagram* (`PCSG00214`) baseline are archived in [`results/COMPARISON.md`](results/COMPARISON.md).
 
-The online player prefers WebGPU. If the game worker cannot create a WebGPU device, it draws and reads a pixel on an offscreen WebGL2 canvas before offering WebGL2 playback. Software rendering requires confirmation. FSR 1, GameFI and GameSR require WebGPU. Headless desktop Edge on an RTX 5070 Ti Laptop reached the first playable battle and showed the character jumping and landing with both WebGL2 and compatibility WebGPU. Physical phone testing is pending.
+The online player prefers WebGPU. If the game worker cannot create a WebGPU device, it draws and reads a pixel on an offscreen WebGL2 canvas before offering WebGL2 playback. Software rendering requires confirmation. FSR 1, GameFI and GameSR require WebGPU. Headless desktop Edge on an RTX 5070 Ti Laptop reached the first playable battle and showed the character jumping and landing with both WebGL2 and compatibility WebGPU. This build supports the native save picker. On both hardware backends, the Japanese game loaded the newly unlocked “いつかの１ヶ月間” from the title screen in a new tab after the first battle. Physical Android testing is pending. [Save and reload results](results/COMPARISON.md#首战后存档与关页读回)
 
 ## Capability Scope & Explicit Non-Goals
 

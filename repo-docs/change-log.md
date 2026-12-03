@@ -2,6 +2,7 @@
 
 | Timestamp | Request | Actions | Verification | Result |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 Asia/Shanghai | 修复首战后黑屏与关页读档 | 接入由游戏驱动的存档槽、确认与结果，保存后从标题读回 | RTX 5070 Ti Laptop，Playwright 无头 Edge 158，硬件 WebGL2 槽 4 与兼容模式 WebGPU 槽 2 均在新标签页恢复相同解锁章节 | Synced through 56a20288212ab537fd4e4745dcce0fd5c0da4e1d。结果来自发布前本地构建，Android 实体手机待测 |
 | 2026-12-03 Asia/Shanghai | 修复兼容设备进入首战后的黑屏 | 为两类渲染目标局部拷贝统一选择可用视图 | 同一日版样例、桌面无头 Edge、同一块 RTX，WebGL2 与兼容模式 WebGPU 均捕获角色离地及落地。32 项 Node、4 项公开构建测试和双 Wasm 静态站验收通过 | Synced through 4cd5d3047ac5efca7714851a1521e2819d743de2，记录该发布基线上的修复 |
 | 2026-12-03 Asia/Shanghai | 更新纯网页渲染预览 | 默认播放器在游戏 Worker 验证并协商 WebGL2，保留 WebGPU 优先和历史战斗构建 | 32 项 Node 测试、4 项公开构建测试和 23 项文档测试通过。无头 Edge 在静态候选站完成双 Wasm 初始化，日版 PCSG00214 显示警告和两帧不同的片头画面 | Synced through db2b50a8934011bd467cc336fe8577677a2725ca，记录该基线之上的候选版本 |
 | 2026-11-25 12:22 Asia/Shanghai | 同步其余文档站共享主题、`<ApiExplorer>`、`<DiagramFrame>` 架构交互图与统一样式编排 | 引入 `.vitepress/theme/`（蓝网格、纯享模式、字体与动效含 `i18n/toggle` 清理修复）、新增 `pvsspw-architecture.html` 与双语 `api-spec.ts`、统一首页/侧栏/文档分级结构，并补齐 `AGENTS.md` 与 `ASSETS_LICENSES.md` | 同步后将复跑 `validate_repo_docs.py`、`docs-site` 测试与生产构建、`meta.json`/UTF-8 及 `node --test` | Synced through 322eeb9ae057894d6012499c4e30e8e3f05098f6；本条随当前主题同步提交生效 |

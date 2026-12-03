@@ -23,6 +23,15 @@
         ><button id="menubtn" type="button" aria-label="游玩菜单">☰</button>
       </div>
       <div id="pad"></div>
+      <dialog id="save-dialog" class="work-card" aria-labelledby="save-dialog-title">
+        <h2 id="save-dialog-title" tabindex="-1"></h2>
+        <p aria-live="polite"></p>
+        <label>存档槽<select aria-label="存档槽"></select></label>
+        <div class="menu-row">
+          <button type="button" data-action="cancel">取消</button>
+          <button type="button" data-action="ok" class="primary">确认</button>
+        </div>
+      </dialog>
       <div id="loading">
         <section class="work-card loading-in">
           <header><img src="/ui/brand.svg" alt="" /><b>正在启动游戏</b></header>

@@ -1,3 +1,4 @@
+import { saveDialogView } from './save-dialog.js';
 // This document keeps the upstream player, audio and OffscreenCanvas in one realm.
 import { createPlayer } from '/workbench-player.js';
 import { effective, saveTitleSettings, titleSettings } from '/store.js';
@@ -37,11 +38,13 @@ if (getPads)
       ? Array.from(pads, (p) => (p && JSON.stringify([p.index, p.id]) === padDevice ? p : null))
       : pads;
   };
+const saveDialog = saveDialogView(el('save-dialog'), msg => worker?.postMessage(msg));
 const NativeWorker = window.Worker;
 window.Worker = class extends NativeWorker {
   constructor(url, options) {
     const endpoint = new URL(url, location.href);
     if (endpoint.pathname === '/worker.js' && graphics) {
+      endpoint.searchParams.set('uiSaveDialog', '1');
       endpoint.searchParams.set('uiGpu', graphics.power);
       endpoint.searchParams.set('uiMode', graphics.mode);
       if (graphics.compatibility === false) endpoint.searchParams.set('uiCompatCore', '1');
@@ -60,6 +63,7 @@ window.Worker = class extends NativeWorker {
     });
     this.addEventListener('message', ({ data }) => {
       if (worker !== this) return;
+      if (data?.type === 'pv-save-dialog') saveDialog.show(data.prompt);
       if (data?.type === 'pv-ui-adapter') notify('adapter', data.adapter);
       if (data?.type === 'pvsspw-frameflow-stats') {
         const s = data.stats || {};
@@ -80,10 +84,12 @@ window.Worker = class extends NativeWorker {
     });
   }
   terminate() {
+    if (worker === this) saveDialog.show(null);
     super.terminate();
     this.didTerminate?.();
   }
   postMessage(message, ...transfer) {
+    if (message?.type === 'key' && worker === this && saveDialog.padKey(message)) return;
     if (message?.type === 'output-size') {
       outputSize = message;
       const postProcessing = graphics?.mode !== 'webgl2';
@@ -138,6 +144,7 @@ async function start(title, selectedGraphics = graphics) {
   padDevice = localStorage.getItem('pvsspw.padDevice') || '';
   const settings = await effective(title.titleId);
   if (ticket !== generation) return;
+  saveDialog.setKeys(settings.keyboard);
   const policy = await chooseThreadPolicy(settings.knobs, navigator, { titleId: title.titleId, adapter: graphics });
   if (ticket !== generation) return;
   if (policy.workers) settings.knobs.VITASLOP_SMP_WORKERS = String(policy.workers);

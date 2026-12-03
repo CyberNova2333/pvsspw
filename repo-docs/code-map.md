@@ -18,6 +18,7 @@
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
+| [游戏内存档槽](../web/save-dialog.js) | 接收游戏提供的槽列表，将玩家选中的槽号交还给核心 | `saveDialogView / pv-save-answer` | 游戏内 SAVE 和 LOAD |
 | [工作台外壳控制](../web/shell.js) | 管理栏目页签、游戏库 `pvsspw-library` 并发锁、日志与 toast 反馈 | `storageLock / tab` | 工作台主界面 |
 | [游戏库与补丁管理](../web/library.js) | 解析压缩包元信息并登记至本地数据库，支持附加 `rePatch` 覆盖包 | `install / patch / removeGame` | 工作台外壳事件回调 |
 | [游戏存档导出与检验](../web/files.js) | 打包单游戏或全部存档 ZIP，恢复前调用专用 Worker 检验内容 | `exportSaves / restoreSaves / validateSave` | 游玩配置面板与存档导出 |

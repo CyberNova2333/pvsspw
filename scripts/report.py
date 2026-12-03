@@ -173,6 +173,47 @@ def fsr_comparison(results, record, sample):
     return lines
 
 
+def save_dialog_comparison(results, record, sample):
+    data = json_file(results / record)
+    runs = {run["mode"]: run for run in data["runs"]}
+    if (data["site"] != "local-static" or data["sampleSha256"] != sample["PCSG00214.zip"]["sha256"]
+            or set(runs) != {"webgl2", "webgpu"} or data["physicalAndroid"]):
+        raise ValueError("Unexpected game, site or device in save dialog comparison")
+    first = runs["webgl2"]
+    labels = {"webgl2": "桌面 RTX · 硬件 WebGL2", "webgpu": "桌面 RTX · 兼容模式 WebGPU"}
+    lines = ["## 首战后存档与关页读回", "",
+             f'本地纯静态候选版，Playwright 无头 Edge {first["browser"]}、RTX 5070 Ti Laptop。'
+             '两种后端各从空浏览器配置导入同一份日版游戏和 rePatch，固定原排行、3 个游戏线程、'
+             '150 ms GPU 队列规则和 960×544 原生输出。两轮都验证了起跳、落地，并实际打完首战。', '',
+             '| 环境与版本 | 战后游戏内 SAVE | 关页、同源新标签页重开 | 从标题执行游戏内 LOAD |',
+             '|---|---|---|---|']
+    for mode, label in labels.items():
+        run = runs[mode]
+        if (run["wasmSha256"] != first["wasmSha256"] or run["beforeTimeOrigin"] == run["afterTimeOrigin"]
+                or run["slot"] != run["loadSlot"]["id"]):
+            raise ValueError("Unverified save or reopen for " + mode)
+        name = run["progress"]["name"].split("/")[-1]
+        lines.append(f'| {label} · 本地候选版 | {len(run["saveSlotIds"])} 个可选槽，选槽 {run["slot"]}，写入 '
+                     f'`{name}` {run["progress"]["bytes"]:,} B | {run["archive"]["bytes"]:,} B，'
+                     f'关页前后 SHA-256 一致 | 读回槽 {run["slot"]}，章节选择恢复到「{run["chapter"]}」 |')
+    lines.extend(['| Android 实体手机 · Edge | 待真机实测 | 待真机实测 | 待真机实测 |',
+                  '| 桌面 Edge · 手机触摸模拟 | 已验触控布局和合成存档备份 | 本轮未跑游戏内读档 | 待实测 |', '',
+                  '战后最后一段剧情转场时，游戏在黑色背景上请求存档槽。确认写入后，两组都显示了序章中新解锁的第二项。'
+                  '关页后只在同一浏览器配置与来源重新启动，通过游戏标题的 START 选择该槽、确认读取。'
+                  '新文档的游戏画面再次高亮同一项，进度文件的摘要也与保存时一致。', ''])
+    if old := data.get("baseline"):
+        calls = old["calls"]
+        lines.extend([f'旧版另做了本地调用跟踪。在第 {calls[0]["frame"]} 帧打开 SAVE 槽列表，'
+                      f'第 {calls[-1]["frame"]} 帧就返回整个对话框已结束，游戏随即执行 Term，未调用 GetResult 取槽号。'
+                      f'当时存档包为 {old["archive"]["bytes"]:,} B，游戏文件只有 `system.bin`。'
+                      '本次修复分别维护整个对话框和当前步骤的状态，等玩家作出选择后才由游戏取回槽号。', ''])
+    lines.extend([f'本轮多线程 Wasm 的 SHA-256 为 `{first["wasmSha256"]}`。'
+                  '本节记录桌面硬件上的存读档验证。'
+                  f' [存读档事件、文件摘要与画面指纹]({record}) · '
+                  '[复测方法](../repo-docs/modules/benchmark-and-workbench.md#游戏内存档与关页读回)', ''])
+    return lines
+
+
 def render():
     results = ROOT / "results"
     sample = json_file(ROOT / "bench/sample.lock.json")
@@ -186,6 +227,8 @@ def render():
     for case in cases:
         if "battleComparison" in case:
             block = battle_comparison(results, case["battleComparison"], sample, case.get("threadPolicy"))
+            if case.get("saveDialogComparison"):
+                block = save_dialog_comparison(results, case["saveDialogComparison"], sample) + block
             if case.get("fsrComparison"):
                 block.extend(fsr_comparison(results, case["fsrComparison"], sample))
             block.extend(["", "## 其他场景与设备", ""])

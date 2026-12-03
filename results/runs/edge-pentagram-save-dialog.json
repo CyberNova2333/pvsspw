@@ -1,0 +1,450 @@
+{
+  "site": "local-static",
+  "physicalAndroid": false,
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "runs": [
+    {
+      "mode": "webgl2",
+      "browser": "158.0.4370.45",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb",
+      "wasmSha256": "9ab7387f7494bc0f9e769ac18707c493c84a81816bf2aae7e2dfd807f47f9d94",
+      "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+      "slot": 4,
+      "saveSlotIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "loadSlot": {
+        "id": 4,
+        "label": "槽位 4 · 劇場版 魔法少女まどか☆マギカ TheBattlePentagram5 · プロローグ    プレイ時間 0:05:41"
+      },
+      "archive": {
+        "path": "gamedata/PCSG00214/gamedata.zip",
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "progress": {
+        "name": "files/savedata0%3A/game0004.bin",
+        "bytes": 14143,
+        "sha256": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+      },
+      "profile": "default",
+      "beforeTimeOrigin": 1796304612170.655,
+      "afterTimeOrigin": 1796305112231.27,
+      "control": {
+        "base": [
+          316,
+          317
+        ],
+        "peak": 60,
+        "bestRows": [
+          256,
+          256
+        ],
+        "end": [
+          315,
+          317
+        ],
+        "coordinateSpace": [
+          640,
+          360
+        ]
+      },
+      "guestEvents": [
+        {
+          "epochMs": 1796304652389,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/system.bin size=2006"
+        },
+        {
+          "epochMs": 1796304979483,
+          "event": "start frame=13806 continuation=false mode=2 operation=1 slots=8 target=4294967295"
+        },
+        {
+          "epochMs": 1796304979562,
+          "event": "result frame=13811 mode=2 result=0 slot=0 button=0"
+        },
+        {
+          "epochMs": 1796304979562,
+          "event": "result frame=13811 mode=2 result=0 slot=0 button=0"
+        },
+        {
+          "epochMs": 1796304979563,
+          "event": "start frame=13811 continuation=true mode=4 operation=1 slots=0 target=0"
+        },
+        {
+          "epochMs": 1796305090254,
+          "event": "result frame=20451 mode=4 result=0 slot=0 button=2"
+        },
+        {
+          "epochMs": 1796305090255,
+          "event": "result frame=20451 mode=4 result=0 slot=0 button=2"
+        },
+        {
+          "epochMs": 1796305090258,
+          "event": "start frame=20451 continuation=true mode=2 operation=1 slots=8 target=4294967295"
+        },
+        {
+          "epochMs": 1796305107863,
+          "event": "result frame=21508 mode=2 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305107863,
+          "event": "result frame=21508 mode=2 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305107863,
+          "event": "start frame=21508 continuation=true mode=4 operation=1 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305108563,
+          "event": "result frame=21550 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305108564,
+          "event": "start frame=21550 continuation=true mode=4 operation=1 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305108564,
+          "event": "result frame=21550 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305108581,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/game0004.bin size=14143"
+        },
+        {
+          "epochMs": 1796305108582,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/system.bin size=2006"
+        },
+        {
+          "epochMs": 1796305108598,
+          "event": "result frame=21552 mode=4 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305108598,
+          "event": "result frame=21552 mode=4 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305108598,
+          "event": "start frame=21552 continuation=true mode=4 operation=1 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305109281,
+          "event": "result frame=21593 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305109281,
+          "event": "result frame=21593 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305109282,
+          "event": "finish frame=21593 abort=false"
+        },
+        {
+          "epochMs": 1796305114622,
+          "event": "restoring 18955 bytes for PCSG00214"
+        },
+        {
+          "epochMs": 1796305148977,
+          "event": "start frame=1989 continuation=false mode=2 operation=2 slots=1 target=4294967295"
+        },
+        {
+          "epochMs": 1796305149178,
+          "event": "result frame=2001 mode=2 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305149178,
+          "event": "result frame=2001 mode=2 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305149178,
+          "event": "start frame=2001 continuation=true mode=4 operation=2 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305149928,
+          "event": "result frame=2046 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305149928,
+          "event": "result frame=2046 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305149929,
+          "event": "start frame=2046 continuation=true mode=4 operation=2 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305149964,
+          "event": "result frame=2048 mode=4 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305149964,
+          "event": "result frame=2048 mode=4 result=0 slot=4 button=0"
+        },
+        {
+          "epochMs": 1796305149965,
+          "event": "start frame=2048 continuation=true mode=4 operation=2 slots=0 target=4"
+        },
+        {
+          "epochMs": 1796305150660,
+          "event": "result frame=2090 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305150660,
+          "event": "result frame=2090 mode=4 result=0 slot=4 button=1"
+        },
+        {
+          "epochMs": 1796305150661,
+          "event": "finish frame=2090 abort=false"
+        }
+      ],
+      "chapter": "いつかの１ヶ月間",
+      "screens": {
+        "unlocked": {
+          "sha256": "231a9a71af0d7748c5ab40f82b2cbdeb06561efffada2d3ad072131d32b865dd",
+          "rgb": "6f6a68796f6f6e94aa679ebb6e767978697343965e438e5c3894bf568aae5a5054743e409ea0a29d9ea23882d7498ed14a56817c7f8db7dcee95b3d47b71977c6886796b8aa5a0b2",
+          "meanRgbError": 0.0
+        },
+        "loaded-chapter": {
+          "sha256": "c87f3663c41da68d59ef3880747c5406d96ce084d405615bb8bada73760dfe69",
+          "rgb": "6f6a68796f6f6e94aa679ebb6e767978697343965e438e5c3894bf568aae5a5054743e409ea0a29d9ea23882d7498ed14a56817c7f8db7dcee95b3d47b71977c6886796b8aa5a0b2",
+          "meanRgbError": 0.0
+        }
+      }
+    },
+    {
+      "mode": "webgpu",
+      "browser": "158.0.4370.45",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb",
+      "wasmSha256": "9ab7387f7494bc0f9e769ac18707c493c84a81816bf2aae7e2dfd807f47f9d94",
+      "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+      "slot": 2,
+      "saveSlotIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "loadSlot": {
+        "id": 2,
+        "label": "槽位 2 · 劇場版 魔法少女まどか☆マギカ TheBattlePentagram3 · プロローグ    プレイ時間 0:06:34"
+      },
+      "archive": {
+        "path": "gamedata/PCSG00214/gamedata.zip",
+        "bytes": 18955,
+        "sha256": "7bdfd57300004b6e725d77f5d6e674070cb9819a3143efa434b053c913792d3f"
+      },
+      "progress": {
+        "name": "files/savedata0%3A/game0002.bin",
+        "bytes": 14143,
+        "sha256": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+      },
+      "profile": "default",
+      "beforeTimeOrigin": 1796304747157.74,
+      "afterTimeOrigin": 1796305221229.86,
+      "control": {
+        "base": [
+          317,
+          318
+        ],
+        "peak": 68,
+        "bestRows": [
+          249,
+          249
+        ],
+        "end": [
+          315,
+          316
+        ],
+        "coordinateSpace": [
+          640,
+          360
+        ]
+      },
+      "guestEvents": [
+        {
+          "epochMs": 1796304787253,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/system.bin size=2006"
+        },
+        {
+          "epochMs": 1796305160711,
+          "event": "start frame=17375 continuation=false mode=2 operation=1 slots=8 target=4294967295"
+        },
+        {
+          "epochMs": 1796305216938,
+          "event": "result frame=20749 mode=2 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305216939,
+          "event": "result frame=20749 mode=2 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305216939,
+          "event": "start frame=20749 continuation=true mode=4 operation=1 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305217621,
+          "event": "result frame=20790 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305217622,
+          "event": "result frame=20790 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305217622,
+          "event": "start frame=20790 continuation=true mode=4 operation=1 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305217651,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/game0002.bin size=14143"
+        },
+        {
+          "epochMs": 1796305217652,
+          "event": "sceAppUtilSaveDataDataSave file path=savedata0:/system.bin size=2006"
+        },
+        {
+          "epochMs": 1796305217669,
+          "event": "result frame=20792 mode=4 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305217669,
+          "event": "result frame=20792 mode=4 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305217675,
+          "event": "start frame=20792 continuation=true mode=4 operation=1 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305218324,
+          "event": "result frame=20832 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305218324,
+          "event": "result frame=20832 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305218326,
+          "event": "finish frame=20832 abort=false"
+        },
+        {
+          "epochMs": 1796305223281,
+          "event": "restoring 18955 bytes for PCSG00214"
+        },
+        {
+          "epochMs": 1796305269295,
+          "event": "start frame=2709 continuation=false mode=2 operation=2 slots=1 target=4294967295"
+        },
+        {
+          "epochMs": 1796305269509,
+          "event": "result frame=2722 mode=2 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305269516,
+          "event": "start frame=2722 continuation=true mode=4 operation=2 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305269516,
+          "event": "result frame=2722 mode=2 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305270225,
+          "event": "result frame=2765 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305270225,
+          "event": "result frame=2765 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305270225,
+          "event": "start frame=2765 continuation=true mode=4 operation=2 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305270257,
+          "event": "result frame=2767 mode=4 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305270258,
+          "event": "result frame=2767 mode=4 result=0 slot=2 button=0"
+        },
+        {
+          "epochMs": 1796305270258,
+          "event": "start frame=2767 continuation=true mode=4 operation=2 slots=0 target=2"
+        },
+        {
+          "epochMs": 1796305270973,
+          "event": "result frame=2810 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305270974,
+          "event": "result frame=2810 mode=4 result=0 slot=2 button=1"
+        },
+        {
+          "epochMs": 1796305270974,
+          "event": "finish frame=2810 abort=false"
+        }
+      ],
+      "chapter": "いつかの１ヶ月間",
+      "screens": {
+        "unlocked": {
+          "sha256": "cd047ec18547651a4d32f11cf7c9f64c25a50c4e1ce95ce587f6f2a5cfd89a88",
+          "rgb": "6f6a68796f6f6e94aa679ebb6e767978697343965e438e5c3894bf568aae5a5054743e409ea0a29d9ea23882d7498ed14a56817c7f8db7dcee95b3d47b71977c6886796b8aa5a0b2",
+          "meanRgbError": 0.0
+        },
+        "loaded-chapter": {
+          "sha256": "ccbf6c95163c9beea141f69fe2843b5270fb53ce2dd7c5f42648c9b79092a770",
+          "rgb": "6f6a68796f6f6e94aa679ebb6e767978697343965e438e5c3894bf568aae5a5054743e409ea0a29d9ea23882d7498ed14a56817c7f8db7dcee95b3d47b71977c6886796b8aa5a0b2",
+          "meanRgbError": 0.0
+        }
+      }
+    }
+  ],
+  "baseline": {
+    "origin": "local-seven-patch-host-call-trace",
+    "browser": "158.0.4370.45",
+    "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef",
+    "wasmSha256": "cdad392d955ac59393aab7dde76143d37753616b93a88e806a990fabbabfa015",
+    "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+    "calls": [
+      {
+        "frame": 2335,
+        "call": "sceSaveDataDialogInit",
+        "result": 0
+      },
+      {
+        "frame": 2336,
+        "call": "sceSaveDataDialogGetStatus",
+        "result": 1
+      },
+      {
+        "frame": 2336,
+        "call": "sceSaveDataDialogGetSubStatus",
+        "result": 1
+      },
+      {
+        "frame": 2337,
+        "call": "sceSaveDataDialogGetStatus",
+        "result": 2
+      },
+      {
+        "frame": 2337,
+        "call": "sceSaveDataDialogTerm",
+        "result": 0
+      }
+    ],
+    "archive": {
+      "path": "gamedata/PCSG00214/gamedata.zip",
+      "bytes": 3759,
+      "sha256": "0025723a19f9b7129854295c7e261a7555dbaff079997b33958643314aa2830f"
+    }
+  }
+}

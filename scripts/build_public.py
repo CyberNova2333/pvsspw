@@ -129,11 +129,11 @@ def assemble(source, out, *, test_build):
                 continue
             copy(ROOT/name, site, "ui/"+rel)
         # New static helper files must also be included in local pre-commit previews.
-        for name in ("bootstrap.js", "playback.js"):
-            target = "ui/public/"+name
+        for name in ("public/bootstrap.js", "public/playback.js", "save-dialog.js"):
+            target = "ui/"+name
             if not (site/target).is_file():
                 require(test_build, "untracked public module")
-                copy(ROOT/"web/public"/name, site, target)
+                copy(ROOT/"web"/name, site, target)
         copy(ROOT/"web/public/coi.js", site, "coi.js")
         # Product adaptations previously injected by the development server.
         player = (baseline/"player.js").read_text()
