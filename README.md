@@ -21,7 +21,7 @@
 
 修复版 Vitaslop 使用 PPSSPW 风格的游戏库、触控和存档界面。本机启动与日版样例的操作见 [PVSSPW 游玩界面](#pvsspw-游玩界面)。
 
-在线体验站优先使用 WebGPU。如果游戏 Worker 无法创建 WebGPU 设备，它会在离屏画布实际绘制并读取一个 WebGL2 像素，成功后可选择「使用 WebGL2 启动」。软件渲染启动前会提示确认。WebGL2 模式保留基础游戏画面，FSR 1、GameFI 与 GameSR 需要 WebGPU。桌面无头 Edge 已用日版样例看到警告页和动态片头，实体手机仍待验证。
+在线体验站优先使用 WebGPU。如果游戏 Worker 无法创建 WebGPU 设备，它会在离屏画布实际绘制并读取一个 WebGL2 像素，成功后可选择「使用 WebGL2 启动」。软件渲染启动前会提示确认。WebGL2 模式保留基础游戏画面，FSR 1、GameFI 与 GameSR 需要 WebGPU。桌面无头 Edge 已在 RTX 5070 Ti Laptop 的 WebGL2 与兼容模式 WebGPU 上显示日版样例首战，并验证角色能起跳和落地。实体手机仍待验证。
 
 用同一份《剧场版 魔法少女小圆 The Battle Pentagram》日版（PCSG00214 v01.00），比较 Vitaslop 和 Vita3K Web 的冷启动、战斗场景持续帧率及游戏内存读档。实测记录见 [设备与核心对比表](results/COMPARISON.md)，表内链接指向对应的设备、输入指纹、启动阶段和播放器诊断。
 

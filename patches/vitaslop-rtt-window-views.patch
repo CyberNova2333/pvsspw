@@ -1,0 +1,131 @@
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/renderer_pass.rs b/projects/vitaslop-platform/src/gpu/gxm/renderer_pass.rs
+index 89f8538..6036378 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/renderer_pass.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/renderer_pass.rs
+@@ -1,5 +1,11 @@
+ use super::*;
+ 
++/// Copied windows share a texture pool. Declare alternate encodings only on devices
++/// where they can be used, just as the source render target does.
++fn window_srgb_view(format: wgpu::TextureFormat) -> Option<wgpu::TextureFormat> {
++    if crate::gpu::compat_mode() { None } else { srgb_twin(format) }
++}
++
+ impl GxmRenderer {
+     pub(super) fn encode_pass(
+         &mut self,
+@@ -801,8 +807,8 @@ impl GxmRenderer {
+                 // front end: its whole menu is drawn into a gamma 960x544 surface and the
+                 // display pass samples the centred 800x480 window of it - refused, the screen
+                 // stayed black under a menu that was fully rendered.
+-                let srgb = src.color.format().add_srgb_suffix();
+-                if (src.gamma && srgb == src.color.format())
++                let srgb = window_srgb_view(src.color.format());
++                if (src.gamma && src.color.format().add_srgb_suffix() == src.color.format())
+                     || src.color.format().block_copy_size(None).is_none()
+                     || src.color.sample_count() != 1
+                 {
+@@ -848,9 +854,7 @@ impl GxmRenderer {
+                         dimension: wgpu::TextureDimension::D2,
+                         format: src.color.format(),
+                         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+-                        // Every window can take the sRGB view, so one pooled texture of a
+-                        // format serves gamma and linear targets alike.
+-                        view_formats: if srgb == src.color.format() { &[] } else { std::slice::from_ref(&srgb) },
++                        view_formats: srgb.as_slice(),
+                     })
+                 });
+                 encoder.copy_texture_to_texture(
+@@ -868,11 +872,10 @@ impl GxmRenderer {
+                     },
+                     size,
+                 );
+-                let view = if src.gamma {
+-                    sub.create_view(&wgpu::TextureViewDescriptor { format: Some(srgb), ..Default::default() })
+-                } else {
+-                    sub.create_view(&Default::default())
+-                };
++                let view = sub.create_view(&wgpu::TextureViewDescriptor {
++                    format: srgb.filter(|_| src.gamma),
++                    ..Default::default()
++                });
+                 sample_views.insert(addr, view);
+                 // The window's twin is its OWN view in the other encoding - never the whole
+                 // surface's, which a base-address window would otherwise leave behind: the
+@@ -880,10 +883,14 @@ impl GxmRenderer {
+                 // sRGB view of a linear window for one that does (see `Bind::RenderedSrgb`).
+                 rendered_linear.remove(&addr);
+                 rendered_srgb.remove(&addr);
+-                if src.gamma {
+-                    rendered_linear.insert(addr, sub.create_view(&Default::default()));
+-                } else if srgb != src.color.format() {
+-                    rendered_srgb.insert(addr, sub.create_view(&wgpu::TextureViewDescriptor { format: Some(srgb), ..Default::default() }));
++                if let Some(format) = srgb {
++                    if src.gamma {
++                        rendered_linear.insert(addr, sub.create_view(&Default::default()));
++                    } else {
++                        rendered_srgb.insert(addr, sub.create_view(&wgpu::TextureViewDescriptor {
++                            format: Some(format), ..Default::default()
++                        }));
++                    }
+                 }
+                 windowed.insert(addr);
+                 self.subrect_keep.push(sub);
+@@ -923,7 +930,7 @@ impl GxmRenderer {
+             let pitch = t.stride_px;
+             // A GAMMA attachment holds encoded bytes; its windows are read through the sRGB
+             // view, as the sub-rectangle windows of an earlier gamma pass are.
+-            let self_window_srgb = [att.format().add_srgb_suffix()];
++            let self_window_srgb = window_srgb_view(att.format());
+             let (sx, sy) = (att.width() / t.width.max(1), att.height() / t.height.max(1));
+             // One texture per window address per pass, re-filled before every draw reading it.
+             let mut windows: HashMap<u32, (wgpu::Texture, u32, u32)> = HashMap::default();
+@@ -1030,35 +1037,25 @@ impl GxmRenderer {
+                                         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                                         // The pool is shared with the sub-rectangle windows,
+                                         // which may be handed out through their sRGB view.
+-                                        view_formats: if att.format().add_srgb_suffix() == att.format() {
+-                                            &[]
+-                                        } else {
+-                                            &self_window_srgb
+-                                        },
++                                        view_formats: self_window_srgb.as_slice(),
+                                     })
+                                 });
+-                            let view = if t.gamma {
+-                                tex.create_view(&wgpu::TextureViewDescriptor {
+-                                    format: Some(self_window_srgb[0]),
+-                                    ..Default::default()
+-                                })
+-                            } else {
+-                                tex.create_view(&Default::default())
+-                            };
++                            let view = tex.create_view(&wgpu::TextureViewDescriptor {
++                                format: self_window_srgb.filter(|_| t.gamma),
++                                ..Default::default()
++                            });
+                             sample_views.insert(addr, view);
+                             // Its twin in the other encoding, as for a sub-rectangle window.
+                             rendered_linear.remove(&addr);
+                             rendered_srgb.remove(&addr);
+-                            if t.gamma {
+-                                rendered_linear.insert(addr, tex.create_view(&Default::default()));
+-                            } else if att.format().add_srgb_suffix() != att.format() {
+-                                rendered_srgb.insert(
+-                                    addr,
+-                                    tex.create_view(&wgpu::TextureViewDescriptor {
+-                                        format: Some(self_window_srgb[0]),
+-                                        ..Default::default()
+-                                    }),
+-                                );
++                            if let Some(format) = self_window_srgb {
++                                if t.gamma {
++                                    rendered_linear.insert(addr, tex.create_view(&Default::default()));
++                                } else {
++                                    rendered_srgb.insert(addr, tex.create_view(&wgpu::TextureViewDescriptor {
++                                        format: Some(format), ..Default::default()
++                                    }));
++                                }
+                             }
+                             self.subrect_keep.push(tex.clone());
+                             crate::gpu::report_self_window(addr, t.data_addr, x0, y0, w, h);

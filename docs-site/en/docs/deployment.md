@@ -37,7 +37,7 @@ npm ci --ignore-scripts
 node tests/public-pages.mjs /path/to/new-site
 ```
 
-The public build restores hash-locked baseline runtime assets and fetches the pinned upstream commit into a fresh temporary checkout, applies six source patches (firmware, playback, battle, FSR 1, compatibility depth sampling and WebGL2) and compiles both Wasm variants. It never invokes local sample extraction or firmware overlay generation. No game, firmware, sample manifest or loopback control endpoint is published. Users supply their own lawfully obtained content and required firmware.
+The public build restores hash-locked baseline runtime assets and fetches the pinned upstream commit into a fresh temporary checkout, applies seven source patches (firmware, playback, battle, FSR 1, compatibility depth sampling, WebGL2 and render-target window views) and compiles both Wasm variants. It never invokes local sample extraction or firmware overlay generation. No game, firmware, sample manifest or loopback control endpoint is published. Users supply their own lawfully obtained content and required firmware.
 
 The public shell retains the real game worker, WebGPU and WebGL2 renderers, and OPFS storage. Software presentation readback is separated from hardware zero-copy presentation; playback telemetry has no benchmark controller. The same-origin isolation worker enables isolation on hosts without native headers, with at most three reload attempts. An unsupported browser is reported by the original capability checks; HTML CSP is not a replacement for all server headers.
 

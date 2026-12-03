@@ -31,7 +31,7 @@
 
 ## `patches/`
 
-默认播放器应用六段 Git 补丁，历史战斗对测保留前四段，不检入修改后的完整上游仓库文件，保证重编基准随时可核对。
+默认播放器应用七段 Git 补丁，历史战斗对测保留前四段，不检入修改后的完整上游仓库文件，保证重编基准随时可核对。
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
@@ -41,6 +41,7 @@
 | [原生 FSR 1 双通道着色器](../patches/vitaslop-fsr1.patch) | 在 `vitaslop-web` 侧增加 `fsr1-easu` 与 `fsr1-rcas` 空间上采样渲染通道 | `Fsr1 / Fsr1::encode / fsr1.wgsl` | 补丁栈第四段与工作器渲染循环 |
 | [兼容深度采样](../patches/vitaslop-compat-depth.patch) | 为兼容设备选择可用的深度采样路径 | `READ_DEPTH_COMPAT` | 默认播放器与公开构建 |
 | [WebGL2 核心后端](../patches/vitaslop-webgl2.patch) | 协商 WebGL2 表面、资源格式与着色器，并记录游戏显示提交 | `VITASLOP_WEBGL2 / LivePlayback` | 默认播放器与公开构建 |
+| [渲染目标的局部纹理](../patches/vitaslop-rtt-window-views.patch) | 兼容设备按原格式读取复制区域，支持格式重解释的设备按需使用 sRGB 视图 | `window_srgb_view` | 场景采样与同一绘制过程中的回读 |
 
 相关验证：由 `scripts/build_vitaslop.py` 校验树状态递增合并并通过 `wasm-bindgen 0.2.126` 编译导出。
 

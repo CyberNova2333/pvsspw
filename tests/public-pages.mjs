@@ -41,7 +41,7 @@ try {
   assert.equal(info.firmwareBundled,false);assert.equal(info.gameBundled,false);
   if(live||process.env.EXPECTED_SOURCE_SHA){assert.equal(info.testBuild,false);assert.match(info.sourceCommit,/^[a-f0-9]{40}$/);}
   if(process.env.EXPECTED_SOURCE_SHA)assert.equal(info.sourceCommit,process.env.EXPECTED_SOURCE_SHA);
-  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2'];
+  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2', 'rtt-window-views'];
   const patchHashes = await Promise.all(patchFiles.map(async name => {
     const patch = await readFile(new URL('../patches/vitaslop-' + name + '.patch', import.meta.url));
     return createHash('sha256').update(patch).digest('hex');
