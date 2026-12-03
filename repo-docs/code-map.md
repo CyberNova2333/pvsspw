@@ -22,7 +22,7 @@
 | [游戏库与补丁管理](../web/library.js) | 解析压缩包元信息并登记至本地数据库，支持附加 `rePatch` 覆盖包 | `install / patch / removeGame` | 工作台外壳事件回调 |
 | [游戏存档导出与检验](../web/files.js) | 打包单游戏或全部存档 ZIP，恢复前调用专用 Worker 检验内容 | `exportSaves / restoreSaves / validateSave` | 游玩配置面板与存档导出 |
 | [安全上下文与 OPFS 检查](../web/platform.js) | 检测 JSPI、离屏画布、OPFS 同步文件句柄以及跨源隔离状态 | `checkPlatform / testFilesystem` | 启动前能力门禁 |
-| [图形适配器试探器](../web/graphics.js) | 依次枚举核心、兼容与后备模式的 WebGPU 适配器并过滤软件设备 | `findGraphics / probeGraphics / adapterOptions` | 引擎启动前设备协商 |
+| [图形适配器试探器](../web/graphics.js) | 检查 WebGPU 设备，在游戏 Worker 验证可用的 WebGL2 绘制与读取 | `findGraphics / probeRendererGraphics / probeWebGL2` | 引擎启动前设备协商 |
 | [自适应线程池策略](../web/thread-policy.js) | 根据核数、内存与即时并行微基准选择最省核而无掉速的 Worker 数量 | `chooseThreadPolicy / guestWorkerLimit / selectWorkerCount` | `web/engine.js` 启动前计算 |
 | [引擎同域宿主桥](../web/engine.js) | 注入 Worker 参数、统筹 `uiSr`/`fsr1` 互斥并回退呈递软件帧与菜单事件 | `start / window.vitaPlayer / postMessage` | 被加载在同源内联框架中 |
 | [同设备 AI 后处理](../web/frameflow-worker.js) | 请求 `shader-f16`、构建三槽 `GPUTexture` 环并运行 `GameFI` / `GameSR` | `PRESETS / SR_PRESETS / ensureRingAndSession` | Worker 模块最先导入 |
@@ -31,7 +31,7 @@
 
 ## `patches/`
 
-以四段递增 Git diff 补丁保存对上游 `vitaslop` 源码的全部改造，不检入修改后的完整上游仓库文件，保证重编基准随时可核对。
+默认播放器应用六段 Git 补丁，历史战斗对测保留前四段，不检入修改后的完整上游仓库文件，保证重编基准随时可核对。
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
@@ -39,6 +39,8 @@
 | [音视频控制与输入流补丁](../patches/vitaslop-playback.patch) | 调整游戏输入控制状态、`avplayer` 与 `iofilemgr` 文件读取流控 | `InputState / fill_ctrl / worker_input_key` | 补丁栈第二段 |
 | [战斗场景唤醒修复补丁](../patches/vitaslop-battle.patch) | 修补 ARM 跳转表识别及协程等待内核线程信号唤醒导致的中断问题 | `state_threads.rs / lower.rs` | 补丁栈第三段 |
 | [原生 FSR 1 双通道着色器](../patches/vitaslop-fsr1.patch) | 在 `vitaslop-web` 侧增加 `fsr1-easu` 与 `fsr1-rcas` 空间上采样渲染通道 | `Fsr1 / Fsr1::encode / fsr1.wgsl` | 补丁栈第四段与工作器渲染循环 |
+| [兼容深度采样](../patches/vitaslop-compat-depth.patch) | 为兼容设备选择可用的深度采样路径 | `READ_DEPTH_COMPAT` | 默认播放器与公开构建 |
+| [WebGL2 核心后端](../patches/vitaslop-webgl2.patch) | 协商 WebGL2 表面、资源格式与着色器，并记录游戏显示提交 | `VITASLOP_WEBGL2 / LivePlayback` | 默认播放器与公开构建 |
 
 相关验证：由 `scripts/build_vitaslop.py` 校验树状态递增合并并通过 `wasm-bindgen 0.2.126` 编译导出。
 
@@ -49,7 +51,7 @@
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
 | [锁定基线与输入准备](../scripts/prepare.py) | 还原静态归档内 93 个播放器文件，校验源安装包抽取出同份游戏与固件压缩包 | `players / inputs / sha` | 环境初始化阶段 |
-| [核心补丁重编脚本](../scripts/build_vitaslop.py) | 临时无状态校验并打上四段补丁，生成同版固件 `libsas.suprx` 覆盖包 | `apply_stack / make_overlay / build` | 本地重编 Vitaslop Wasm |
+| [核心补丁重编脚本](../scripts/build_vitaslop.py) | 校验所选补丁栈并应用到锁定的上游源码，生成同版固件 `libsas.suprx` 覆盖包 | `apply_stack / make_overlay / build` | 本地重编 Vitaslop Wasm |
 | [隔离预览服务与本地启动接口](../scripts/serve.py) | 仅监听回环地址并提供 COOP/COEP 头，同源 POST 触发指定图形后端浏览器 | `Player / do_POST / do_GET` | 交互预览与自动化连接目标 |
 | [图形后端启动规约](../scripts/edge_backends.py) | 定义五套驱动/ANGLE 切换参数组合并负责同源 JSON 启动校验 | `BACKENDS / find_browser / parse_open_edge_payload` | `serve.py` 与桌面启动脚本 |
 | [跨端自动化运行器](../scripts/run.mjs) | 通过 Playwright 控制桌面或安卓环境，核对指纹、导入测试文件并记录结果 | `parseArgs / input / phase` | 冷启动及自动化对比测试 |

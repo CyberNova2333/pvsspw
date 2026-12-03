@@ -1,0 +1,421 @@
+diff --git a/projects/Cargo.lock b/projects/Cargo.lock
+index 45d9ee9..44b2d42 100644
+--- a/projects/Cargo.lock
++++ b/projects/Cargo.lock
+@@ -4960,6 +4960,7 @@ dependencies = [
+  "thiserror 2.0.18",
+  "wgpu-core-deps-apple",
+  "wgpu-core-deps-emscripten",
++ "wgpu-core-deps-wasm",
+  "wgpu-core-deps-windows-linux-android",
+  "wgpu-hal",
+  "wgpu-naga-bridge",
+@@ -4984,6 +4985,15 @@ dependencies = [
+  "wgpu-hal",
+ ]
+ 
++[[package]]
++name = "wgpu-core-deps-wasm"
++version = "30.0.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b20f43aeb9962d05e61e3ccb717e2e27ba1b04e979d4ca7e361384f8ee03db56"
++dependencies = [
++ "wgpu-hal",
++]
++
+ [[package]]
+ name = "wgpu-core-deps-windows-linux-android"
+ version = "30.0.0"
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/live_bind.rs b/projects/vitaslop-platform/src/gpu/gxm/live_bind.rs
+index d3b9fa1..5a3d89e 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/live_bind.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/live_bind.rs
+@@ -166,7 +166,7 @@ impl GxpLive {
+         // Which block family this device accepts - resolved once per renderer by the caller.
+         bc: BlockFamily,
+         // The GPU transcoder's pipelines, built once per renderer by the caller.
+-        texenc: &crate::texenc::Transcoder,
++        texenc: Option<&crate::texenc::Transcoder>,
+     ) -> Option<wgpu::BindGroup> {
+         // What this group will NAME, accumulated as the units resolve, so the finished
+         // group can be looked up instead of rebuilt. See `GxpLive::sampler_bgs`.
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/live_prepare.rs b/projects/vitaslop-platform/src/gpu/gxm/live_prepare.rs
+index 382980b..cdd6c68 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/live_prepare.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/live_prepare.rs
+@@ -308,7 +308,7 @@ impl GxpLive {
+         // for a `GxpLive` that reached a draw without one (a renderer constructed with the
+         // recompiler off and enabled later), because a missing transcoder is a dropped
+         // texture, not a slow one.
+-        if self.texenc.is_none() {
++        if self.texenc.is_none() && device.limits().max_compute_workgroups_per_dimension > 0 {
+             self.texenc = Some(crate::texenc::Transcoder::new(device));
+         }
+         // >>> THE FRAME'S TEXTURE EXPANSIONS GO TO THE QUEUE AT EVERY PASS BOUNDARY, AND
+@@ -830,7 +830,7 @@ impl GxpLive {
+             views_frame_high, views_frame_bytes, samplers_by_mode, *force,
+             rendered, rendered_linear, rendered_srgb, depth_rendered, depth_only, rendered_cubes, rendered_raw, reads_snapshot,
+             sampler_bgs, last_sampler_bg, sampler_pre, bc,
+-            texenc.as_ref().expect("built at the top of this function"),
++            texenc.as_ref(),
+         );
+         split_end(t_samp, &PREP.sampler_ns);
+         // >>> THE ONE EXIT THAT SAID NOTHING AT ALL. `make_sampler_bg` returns `None` when
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/mod.rs b/projects/vitaslop-platform/src/gpu/gxm/mod.rs
+index 1179fa0..c59b912 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/mod.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/mod.rs
+@@ -263,7 +263,7 @@ fn fs_opaque(in: VsOut) -> @location(0) vec4<f32> {
+ /// the exact integer box `Framebuffer::downsampled` applies, via `textureLoad` (no filtering)
+ /// so the GPU and software AA'd frames agree. `scale` comes from a tiny uniform.
+ const RESOLVE_SHADER: &str = r#"
+-struct RU { scale: u32 };
++struct RU { @size(16) scale: u32 };
+ @group(0) @binding(0) var srcTex: texture_2d<f32>;
+ @group(0) @binding(1) var<uniform> ru: RU;
+ 
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs b/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
+index 2e86d06..49e453e 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
+@@ -713,7 +713,7 @@ impl GxmRenderer {
+                 // should not pay for it" was never true. A run with the recompiler off
+                 // reaches no `GxpLive::prepare` at all and now genuinely pays nothing.
+                 let mut gxp = GxpLive::from_env();
+-                if gxp.enabled {
++                if gxp.enabled && device.limits().max_compute_workgroups_per_dimension > 0 {
+                     let t = Stopwatch::start();
+                     gxp.texenc = Some(crate::texenc::Transcoder::new(device));
+                     report_status!(
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/renderer_resources.rs b/projects/vitaslop-platform/src/gpu/gxm/renderer_resources.rs
+index 1bdf877..0353a9e 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/renderer_resources.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/renderer_resources.rs
+@@ -563,7 +563,7 @@ impl GxmRenderer {
+                 // `data` does the whole upload. Same allocation, same copy command as
+                 // `StagingBelt::write_buffer` issues.
+                 #[cfg(target_arch = "wasm32")]
+-                {
++                if buf.as_webgpu().is_some() {
+                     let four = const { wgpu::BufferSize::new(wgpu::COPY_BUFFER_ALIGNMENT).unwrap() };
+                     let s = belt.allocate(size, four);
+                     encoder.copy_buffer_to_buffer(s.buffer(), s.offset(), buf, at, size.get());
+@@ -575,7 +575,6 @@ impl GxmRenderer {
+                     }
+                     return;
+                 }
+-                #[allow(unreachable_code)]
+                 let mut view = belt.write_buffer(encoder, buf, at, size);
+                 // `need` is `data.len()` rounded UP to the copy alignment, so the source is
+                 // never longer than the view. The tail past the data is padding no draw
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/textures.rs b/projects/vitaslop-platform/src/gpu/gxm/textures.rs
+index 0e06721..a385c6d 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/textures.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/textures.rs
+@@ -383,7 +383,7 @@ pub(super) fn upload_gxp_texture(
+     queue: &wgpu::Queue,
+     t: &GxmTexture,
+     bc: BlockFamily,
+-    texenc: &crate::texenc::Transcoder,
++    texenc: Option<&crate::texenc::Transcoder>,
+     reuse: Option<wgpu::Texture>,
+     // >>> HOW MANY LAYERS THE VIEW NEEDS, which is not always how many faces the guest
+     // >>> texture HAS.
+@@ -415,7 +415,7 @@ pub(super) fn upload_gxp_texture(
+     // >>> A VIDEO FRAME CONVERTS ON THE GPU, and falls through to the CPU decode below
+     // if this adapter or this shape is outside what the shader covers - same picture,
+     // more cost. See `texenc::Transcoder::convert_yuv420p2`.
+-    if let Some(planes) = t.planar_yuv.as_ref() {
++    if let (Some(texenc), Some(planes)) = (texenc, t.planar_yuv.as_ref()) {
+         let source = crate::texenc::PlanarYuv {
+             width: planes.width,
+             height: planes.height,
+@@ -450,7 +450,7 @@ pub(super) fn upload_gxp_texture(
+     // The two GPU transcode paths below produce exactly the layers the SOURCE has, so a
+     // replicating upload takes the CPU decode instead. That costs one small texture's decode
+     // on a path that only fires for a flat texture bound to a cube sampler.
+-    if let Some(raw) = t.raw.as_ref().filter(|_| repeat == 1) {
++    if let (Some(texenc), Some(raw)) = (texenc, t.raw.as_ref().filter(|_| repeat == 1)) {
+         if let Some(tex) = texenc.expand_rgba8(device, queue, raw, t.gamma, reuse.take()) {
+             enc(&ENC.tex_uploaded, 1);
+             enc_tex_upload(raw.src.len() as u64);
+@@ -483,7 +483,7 @@ pub(super) fn upload_gxp_texture(
+         // and copies the result straight into the texture. A refusal here is not a failure:
+         // every shape it declines falls through to the ordinary decode below, which produces
+         // the same picture and only costs more.
+-        if let (CompressedData::Gpu(plan), 1) = (&c.data, repeat) {
++        if let (Some(texenc), CompressedData::Gpu(plan), 1) = (texenc, &c.data, repeat) {
+             // DEFERRED where the caller can swap the finished texture in (`defer_key`),
+             // inline otherwise - see `super::tex_encode_defer`.
+             let deferred = defer_key
+diff --git a/projects/vitaslop-platform/src/knobs.rs b/projects/vitaslop-platform/src/knobs.rs
+index ff06877..ec152c7 100644
+--- a/projects/vitaslop-platform/src/knobs.rs
++++ b/projects/vitaslop-platform/src/knobs.rs
+@@ -36,6 +36,7 @@ use std::sync::{Mutex, OnceLock};
+ ///   to come from by construction.
+ pub const OVERRIDABLE: &[&str] = &[
+     "VITASLOP_ALLOW_SOFTWARE_GPU",
++    "VITASLOP_WEBGL2",
+     // `0`: pass arenas are never dropped (grow-only for the run, the old behaviour).
+     "VITASLOP_ARENA_TRIM",
+     "VITASLOP_ARENA_UPLOAD_PROBE",
+diff --git a/projects/vitaslop-web/Cargo.toml b/projects/vitaslop-web/Cargo.toml
+index 7fb48ca..6b478b5 100644
+--- a/projects/vitaslop-web/Cargo.toml
++++ b/projects/vitaslop-web/Cargo.toml
+@@ -58,7 +58,7 @@ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ # Same wgpu as native, WebGPU backend on the canvas. The shared cube pipeline in
+ # vitaslop-platform is fed the surface's format.
+-wgpu = { workspace = true, features = ["webgpu"] }
++wgpu = { workspace = true, features = ["webgpu", "webgl"] }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dependencies.web-sys]
+ version = "0.3"
+diff --git a/projects/vitaslop-web/src/lib.rs b/projects/vitaslop-web/src/lib.rs
+index 9e1ba54..473671d 100644
+--- a/projects/vitaslop-web/src/lib.rs
++++ b/projects/vitaslop-web/src/lib.rs
+@@ -69,6 +69,12 @@ use web_sys::HtmlCanvasElement;
+ /// The committed clean-room cube (velf), embedded so the page needs no server.
+ const CUBE: &[u8] = include_bytes!("../../vitaslop-conformance-suite-vita/cube-src/cube.velf");
+ 
++// Report the same guest display submission the WebGPU queue observer counts.
++#[wasm_bindgen(inline_js = "export function webgl_presented() { self.postMessage({type:'pvsspw-submit',time:performance.timeOrigin+performance.now()}); }")]
++extern "C" {
++    fn webgl_presented();
++}
++
+ /// The Vita display resolution the cube targets.
+ const WIDTH: u32 = 960;
+ const HEIGHT: u32 = 544;
+@@ -1044,6 +1050,7 @@ impl RttWriteback {
+ /// stays warm across frames), and presents one freshly-executed scene per call
+ /// rather than looping a canned capture.
+ struct LivePlayback {
++    webgl: bool,
+     surface: wgpu::Surface<'static>,
+     device: wgpu::Device,
+     queue: wgpu::Queue,
+@@ -2723,6 +2730,10 @@ async fn probe_webgpu_adapter() -> Option<AdapterProbe> {
+ }
+ 
+ impl LivePlayback {
++    fn backend_name(&self) -> &'static str {
++        if self.webgl { "WebGL2" } else { "WebGPU" }
++    }
++
+     /// Collect a landed GPU timestamp readback. `VITASLOP_TS_DELAY_MS=<ms>` (a TEST RIG) holds
+     /// a landed one until it has been in flight that long: the phone's map callbacks arrive ~1 s
+     /// late (its RTT copies, the same mechanism, averaged 912 ms) while its work-done callbacks
+@@ -2749,7 +2760,11 @@ impl LivePlayback {
+         offscreen: Option<web_sys::OffscreenCanvas>,
+         report: Report,
+     ) -> Result<LivePlayback, JsValue> {
+-        let instance = wgpu::Instance::default();
++        let webgl = vitaslop_runtime::knobs::flag("VITASLOP_WEBGL2");
++        let backend = if webgl { "WebGL2" } else { "WebGPU" };
++        let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
++        desc.backends = if webgl { wgpu::Backends::GL } else { wgpu::Backends::BROWSER_WEBGPU };
++        let instance = wgpu::Instance::new(desc);
+         let surface = instance
+             .create_surface(target)
+             .map_err(|e| JsValue::from_str(&format!("create_surface: {e}")))?;
+@@ -2761,7 +2776,7 @@ impl LivePlayback {
+                 apply_limit_buckets: false,
+             })
+             .await
+-            .map_err(|_| JsValue::from_str("no WebGPU adapter (browser support required)"))?;
++            .map_err(|e| JsValue::from_str(&format!("no {backend} adapter: {e}")))?;
+ 
+         // Say what we got, before anything renders through it, and refuse a CPU
+         // rasteriser unless the run explicitly asked for one. An fps measured on
+@@ -2783,22 +2798,31 @@ impl LivePlayback {
+         // and `isFallbackAdapter` off `GPUAdapterInfo` through reflection, every step of which
+         // returns `None` instead of throwing. `device_type == Cpu` only ever caught a FALLBACK
+         // adapter, which that probe catches by name.
+-        let probe = probe_webgpu_adapter().await;
++        let probe = if webgl {
++            // The GL backend gets this from its own context, without accessing navigator.gpu.
++            let info = adapter.get_info();
++            let name = info.name.to_ascii_lowercase();
++            let software = info.device_type == wgpu::DeviceType::Cpu
++                || SOFTWARE_ADAPTER_MARKERS.iter().any(|m| name.contains(m));
++            Some(AdapterProbe { summary: format!("WebGL2 · {}", info.name), software, compat: true })
++        } else {
++            probe_webgpu_adapter().await
++        };
+         let software = probe.as_ref().is_some_and(|p| p.software);
+         // >>> AND TELL THE RENDERER, BEFORE IT CREATES ITS FIRST TEXTURE. See `AdapterProbe`'s
+         // `compat` field: every sRGB twin in the renderer is gated on this and nothing was ever
+         // setting it.
+-        if probe.as_ref().is_some_and(|p| p.compat) {
+-            vitaslop_platform::gpu::set_compat_mode(true);
++        vitaslop_platform::gpu::set_compat_mode(probe.as_ref().is_some_and(|p| p.compat));
++        if !webgl && probe.as_ref().is_some_and(|p| p.compat) {
+             logging::note(
+                 "adapter: this is a WebGPU COMPATIBILITY-MODE adapter, so no render target                  declares an sRGB twin view - such a texture cannot be created at all under                  compat validation, and one that fails takes every view, bind group, pass and                  submit built on it down with it.",
+             );
+         }
+         let summary = format!(
+-            "adapter: {} | {}{}",
++            "adapter: {}{}{}",
+             probe.as_ref().map(|p| p.summary.as_str()).unwrap_or("navigator.gpu unreadable"),
+-            "wgpu name unavailable",
+-            if software { " | SOFTWARE RASTERISER" } else { " | GPU" },
++            if webgl { "" } else { " | wgpu name unavailable" },
++            if software { " | SOFTWARE RASTERISER" } else if webgl { "" } else { " | GPU" },
+         );
+         logging::note(&summary);
+         report.emit("adapter", &summary);
+@@ -2907,7 +2931,7 @@ impl LivePlayback {
+                 // working, a demanding one goes black, and the fallback count stays zero.
+                 // The native path can only be the browser's pixel oracle if both devices
+                 // are built to the same floor.
+-                required_limits: vitaslop_platform::gpu::device_limits(&adapter),
++                required_limits: if webgl { adapter.limits() } else { vitaslop_platform::gpu::device_limits(&adapter) },
+                 experimental_features: wgpu::ExperimentalFeatures::disabled(),
+                 memory_hints: wgpu::MemoryHints::default(),
+                 trace: wgpu::Trace::Off,
+@@ -2973,8 +2997,8 @@ impl LivePlayback {
+             // Not the WebGPU backend (a native build sharing this path): fall back to
+             // wgpu's own hook, which is correct there - it is only the WEB converter that
+             // panics on an unmapped class.
+-            None => device.on_uncaptured_error(std::sync::Arc::new(|e| {
+-                tracing::error!(target: "vitaslop::gxm", "WebGPU uncaptured error: {e}");
++            None => device.on_uncaptured_error(std::sync::Arc::new(move |e| {
++                tracing::error!(target: "vitaslop::gxm", "{backend} uncaptured error: {e}");
+             })),
+         }
+ 
+@@ -3003,7 +3027,7 @@ impl LivePlayback {
+                 // Kept for `present` to turn into a fatal on the next frame. Reported HERE
+                 // too, because the callback can fire while the run is between presents and
+                 // the earliest possible word is the point.
+-                tracing::error!(target: "vitaslop::gxm", "WebGPU DEVICE LOST - {text}");
++                tracing::error!(target: "vitaslop::gxm", "{backend} DEVICE LOST - {text}");
+                 if let Ok(mut slot) = sink.lock()
+                     && slot.is_none() {
+                         *slot = Some(text);
+@@ -3012,13 +3036,15 @@ impl LivePlayback {
+         }
+ 
+         let caps = surface.get_capabilities(&adapter);
+-        let format = caps.formats[0];
++        let format = if webgl {
++            caps.formats.iter().copied().find(|f| !f.is_srgb()).unwrap_or(caps.formats[0])
++        } else { caps.formats[0] };
+         // The GXM decode yields final display-ready (sRGB-encoded) byte values, matching
+         // the `Rgba8Unorm` software oracle. Render through a non-sRGB view so those bytes
+         // land verbatim rather than getting a second sRGB encode (see the desktop
+         // `RetailGfx` for the full note). WebGPU's preferred canvas format is normally
+         // already non-sRGB, so this is usually a no-op in the browser.
+-        let render_format = format.remove_srgb_suffix();
++        let render_format = if webgl { format } else { format.remove_srgb_suffix() };
+         let view_formats = if render_format == format { vec![] } else { vec![render_format] };
+         // OPAQUE if the platform offers it, rather than whatever it happens to list first.
+         //
+@@ -3135,6 +3161,7 @@ impl LivePlayback {
+             .unwrap_or(0.0);
+         let scaler = present_scale::Scaler::new(&device, render_format);
+         Ok(LivePlayback {
++            webgl,
+             surface,
+             device,
+             queue,
+@@ -3254,6 +3281,10 @@ impl LivePlayback {
+         // target already holds the image (see `Scene::completed_early`). The write-back
+         // capture below still sees ALL of them: a target completed early is still one the
+         // frame rendered into, and its later renders reach guest memory only this way.
++        // GL fences need polling even on frames that the queue budget will skip.
++        if self.webgl {
++            let _ = self.device.poll(wgpu::PollType::Poll);
++        }
+         let all_scenes: &[Scene] = scenes;
+         // Names the renderer's GPU measurements by guest frame - see `set_frame_tag`.
+         vitaslop_platform::gpu::set_frame_tag(vitaslop_runtime::sched::current_frame() as u64);
+@@ -3370,8 +3401,9 @@ impl LivePlayback {
+         // Asked BEFORE any work: once the device is lost, building scenes and encoding a
+         // command buffer is pure cost against a picture that cannot be drawn.
+         if let Some(why) = self.lost.lock().ok().and_then(|s| s.clone()) {
++            let backend = self.backend_name();
+             return PresentOutcome::Fatal(format!(
+-                "THE WebGPU DEVICE WAS LOST and every GPU object built from it is invalid, so \
++                "THE {backend} DEVICE WAS LOST and every GPU object built from it is invalid, so \
+                  nothing this run draws from here can reach the screen. The run is over.\n  \
+                  reason: {why}\n  {}\n  Reload the page to start again. If this repeats on the \
+                  same scene it is this renderer's fault, not the browser's: a device is lost \
+@@ -3945,6 +3977,7 @@ impl LivePlayback {
+         let _ = self.device.poll(wgpu::PollType::Poll);
+         let ts_map = clock(&self.perf);
+         self.queue.present(frame);
++        if self.webgl { webgl_presented(); }
+         let t3 = clock(&self.perf);
+         self.present_span[3] += t2 - t_acq;
+         self.present_span[4] += t3 - t2;
+@@ -4603,9 +4636,9 @@ struct GameSetup {
+ 
+ impl GameSetup {
+     /// The one-line setup status, tagged with where the run lives (main thread / worker).
+-    fn status(&self, home: &str) -> String {
++    fn status(&self, home: &str, backend: &str) -> String {
+         format!(
+-            "retail title live in browser ({home}): {} files, {} modules, image {} KiB | decrypt/link {:.0} ms + transpile {:.0} ms (one-time) | {} imported function(s) unhandled | rendering live via WebGPU",
++            "retail title live in browser ({home}): {} files, {} modules, image {} KiB | decrypt/link {:.0} ms + transpile {:.0} ms (one-time) | {} imported function(s) unhandled | rendering live via {backend}",
+             self.nfiles,
+             self.n_modules,
+             self.image_kib,
+@@ -5611,7 +5644,7 @@ pub async fn run_game(
+     let playback =
+         LivePlayback::new(wgpu::SurfaceTarget::Canvas(canvas), None, report.clone()).await?;
+ 
+-    let status = setup.status("main thread");
++    let status = setup.status("main thread", playback.backend_name());
+     logging::note(&status);
+     // NO PERSISTENCE ON THIS PATH, deliberately. This is the harness page (`game.html`),
+     // which is handed a file map rather than a stored title and so has no title id to key
+@@ -5725,7 +5758,7 @@ pub async fn run_game_worker(
+     let playback =
+         LivePlayback::new(wgpu::SurfaceTarget::OffscreenCanvas(offscreen.clone()), Some(offscreen), report.clone()).await?;
+ 
+-    let status = setup.status("web worker");
++    let status = setup.status("web worker", playback.backend_name());
+     logging::note(&status);
+     // The playbook engine starts before the live loop runs a guest instruction, so it sees the
+     // first pad read.
+@@ -5761,6 +5794,7 @@ async fn live_loop(
+     max_frames: u64,
+     persist: Option<Persist>,
+ ) {
++    let backend = playback.backend_name();
+     // A small render target a title reads on the CPU is completed at its own
+     // `sceGxmEndScene` - asynchronously here, the thread parked meanwhile. See
+     // `VitaState::complete_scene_async` and `browser_sched::EarlyCompleter`.
+@@ -6801,7 +6835,7 @@ async fn live_loop(
+                 slowest.sort_by(|a, b| a.1.total_cmp(&b.1));
+             }
+             let status = format!(
+-                "frame {frames}{} (live via WebGPU) | {:.0} ms, {frame_calls} host calls \
++                "frame {frames}{} (live via {backend}) | {:.0} ms, {frame_calls} host calls \
+                  ({frame_fast} through the non-suspending trap, {}) | \
+                  {report_step:?}",
+                 if fast { format!(" fast-forwarding to {ff_to}") } else { String::new() },
+@@ -6927,7 +6961,7 @@ async fn live_loop(
+                     // from a hang.
+                     report.emit_final(
+                         "status",
+-                        &format!("frame {frames} ENDED (live via WebGPU) | {report_step:?}"),
++                        &format!("frame {frames} ENDED (live via {backend}) | {report_step:?}"),
+                     );
+                     // What the title printed to its debug console (`sceClibPrintf`), the
+                     // tail of it: a title's own log line is often the one that names what it
+@@ -7256,7 +7290,7 @@ async fn live_loop(
+                 report.emit_final(
+                     "status",
+                     &format!(
+-                        "frame {} ENDED - the renderer cannot draw (live via WebGPU)",
++                        "frame {} ENDED - the renderer cannot draw (live via {backend})",
+                         sched.frames()
+                     ),
+                 );

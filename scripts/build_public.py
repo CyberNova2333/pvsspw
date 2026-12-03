@@ -154,7 +154,7 @@ def assemble(source, out, *, test_build):
         (site/"worker.js").write_text('import "/ui/gpu-preference.js";\nimport "/ui/frameflow-worker.js";\nimport "/ui/public/software-present.js";\nimport "/ui/public/presentation-observer.js";\n'+worker)
         engine = (ROOT/"web/engine.html").read_text()
         engine = replace_once(engine, '<script src="/__bench/probe.js"></script>', '')
-        engine = replace_once(engine, '<html lang="zh-CN">', '<html lang="zh-CN" data-public-static>')
+        engine = replace_once(engine, '<html lang="zh-CN">', '<html lang="zh-CN" data-public-static data-webgl2>')
         (site/"engine.html").write_text(engine)
         html = (ROOT/"web/index.html").read_text()
         html = replace_once(html, '<html lang="zh-CN">', '<html lang="zh-CN" data-public-static>')

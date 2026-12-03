@@ -30,7 +30,7 @@ const softwarePresent = query.get('uiPresent') === 'software';
 const initialPreset = PRESETS[query.get('uiFrameflow')] ? query.get('uiFrameflow') : 'off';
 const initialSrPreset = SR_PRESETS[query.get('uiSr')] ? query.get('uiSr') : 'off';
 
-if (globalThis.GPUCanvasContext && globalThis.GPUDevice && globalThis.GPUQueue && globalThis.GPUCommandEncoder && globalThis.GPUTexture) {
+if (query.get('uiMode') !== 'webgl2' && globalThis.GPUCanvasContext && globalThis.GPUDevice && globalThis.GPUQueue && globalThis.GPUCommandEncoder && globalThis.GPUTexture) {
   // Capture raw native prototypes BEFORE worker-probe.js or capture-game.js wraps them.
   const rawRequestDevice = globalThis.GPUAdapter?.prototype?.requestDevice;
   const rawConfigure = GPUCanvasContext.prototype.configure;

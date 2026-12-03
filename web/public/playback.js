@@ -11,7 +11,8 @@ const NativeWorker = window.Worker;
 window.Worker = class extends NativeWorker {
   constructor(url, options) {
     super(url, options);
-    if (new URL(url, location.href).pathname !== '/worker.js') return;
+    const target = new URL(url, location.href);
+    if (target.pathname !== '/worker.js' || target.searchParams.has('uiGraphicsProbe')) return;
     const current = run;
     this.addEventListener('message', ({data}) => {
       if (current !== run || current.started === null) return;

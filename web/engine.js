@@ -2,6 +2,7 @@
 import { createPlayer } from '/workbench-player.js';
 import { effective, saveTitleSettings, titleSettings } from '/store.js';
 import { download } from './files.js';
+import { isGraphicsFailure, probeRendererGraphics } from './graphics.js';
 import { chooseThreadPolicy } from './thread-policy.js';
 // Public playback telemetry is independent of the local benchmark harness.
 if (document.documentElement.hasAttribute('data-public-static')) await import('/ui/public/playback.js');
@@ -43,11 +44,13 @@ window.Worker = class extends NativeWorker {
     if (endpoint.pathname === '/worker.js' && graphics) {
       endpoint.searchParams.set('uiGpu', graphics.power);
       endpoint.searchParams.set('uiMode', graphics.mode);
-      if (graphics.software) endpoint.searchParams.set('uiPresent', 'software');
+      if (graphics.compatibility === false) endpoint.searchParams.set('uiCompatCore', '1');
+      if (graphics.forceFallbackAdapter) endpoint.searchParams.set('uiForceFallback', '1');
+      if (graphics.software && graphics.mode !== 'webgl2') endpoint.searchParams.set('uiPresent', 'software');
       const ff = localStorage.getItem('pvsspw.frameflow') || 'off';
-      if (ff && ff !== 'off') endpoint.searchParams.set('uiFrameflow', ff);
+      if (graphics.mode !== 'webgl2' && ff && ff !== 'off') endpoint.searchParams.set('uiFrameflow', ff);
       const sr = localStorage.getItem('pvsspw.gamesr') || 'off';
-      if (sr && sr !== 'off') endpoint.searchParams.set('uiSr', sr);
+      if (graphics.mode !== 'webgl2' && sr && sr !== 'off') endpoint.searchParams.set('uiSr', sr);
     }
     super(endpoint, options);
     if (endpoint.pathname !== '/worker.js') return;
@@ -83,8 +86,9 @@ window.Worker = class extends NativeWorker {
   postMessage(message, ...transfer) {
     if (message?.type === 'output-size') {
       outputSize = message;
-      const srActive = (localStorage.getItem('pvsspw.gamesr') || 'off') !== 'off';
-      const fsr1 = !srActive && localStorage.getItem('pvsspw.fsr1') === 'on' && localStorage.getItem('pvsspw.output') === 'display';
+      const postProcessing = graphics?.mode !== 'webgl2';
+      const srActive = postProcessing && (localStorage.getItem('pvsspw.gamesr') || 'off') !== 'off';
+      const fsr1 = postProcessing && !srActive && localStorage.getItem('pvsspw.fsr1') === 'on' && localStorage.getItem('pvsspw.output') === 'display';
       message = { ...message, fsr1 };
       if (fsr1 && message.w === 0 && message.h === 0) {
         // Integer layout normally delegates the upscale to CSS. Give the GPU its actual destination.
@@ -137,6 +141,8 @@ async function start(title, selectedGraphics = graphics) {
   const policy = await chooseThreadPolicy(settings.knobs, navigator, { titleId: title.titleId, adapter: graphics });
   if (ticket !== generation) return;
   if (policy.workers) settings.knobs.VITASLOP_SMP_WORKERS = String(policy.workers);
+  if (graphics?.mode === 'webgl2') settings.knobs.VITASLOP_WEBGL2 = '1';
+  else delete settings.knobs.VITASLOP_WEBGL2;
   if (graphics?.software) settings.knobs = { ...settings.knobs, VITASLOP_ALLOW_SOFTWARE_GPU: '1' };
   for (const key of Object.keys(reports)) delete reports[key];
   reports.threading = policy.mode === 'single'
@@ -162,6 +168,8 @@ const controls = {
 };
 window.vitaPlayer = {
   start,
+  probeGraphics: preference => probeRendererGraphics(preference, NativeWorker,
+    document.documentElement.hasAttribute('data-webgl2')),
   stop: () => player.stop(),
   reports,
   choosePad(value) {
@@ -171,10 +179,10 @@ window.vitaPlayer = {
     if (worker && outputSize) worker.postMessage(outputSize);
   },
   setFrameflow(preset) {
-    if (worker) worker.postMessage({ type: 'pvsspw-frameflow', preset });
+    if (worker && graphics?.mode !== 'webgl2') worker.postMessage({ type: 'pvsspw-frameflow', preset });
   },
   setGameSr(preset) {
-    if (worker) worker.postMessage({ type: 'pvsspw-sr', preset });
+    if (worker && graphics?.mode !== 'webgl2') worker.postMessage({ type: 'pvsspw-sr', preset });
   },
   menu() {
     if (el('menu').hidden) el('menubtn').click();
@@ -229,4 +237,18 @@ for (const [id, text] of [
   el(id).addEventListener('click', () => {
     el('m-confirm-text').textContent = text;
   });
+// The core ends a run after device loss. Reuse its normal stop/flush path
+// before probing again and booting the same installed title.
+const retryGraphics = el('fatal-retry-graphics');
+if (retryGraphics) {
+  new MutationObserver(() => {
+    retryGraphics.hidden = !isGraphicsFailure(el('fatal-text').textContent);
+    retryGraphics.disabled = false;
+  }).observe(el('fatal-text'), { childList: true, subtree: true, characterData: true });
+  retryGraphics.onclick = () => {
+    if (!meta || el('fatal').hidden || retryGraphics.hidden || retryGraphics.disabled) return;
+    retryGraphics.disabled = true;
+    notify('graphics-retry', meta.titleId);
+  };
+}
 notify('ready');

@@ -30,8 +30,8 @@ BACKENDS = {
         "profile_dir": "edge-nvidia",
     },
     "opengl": {
-        "label": "纯 OpenGL 后端（ANGLE GL）",
-        "flags": ["--use-gl=angle", "--use-angle=gl"],
+        "label": "OpenGL 兼容模式（WebGPU over OpenGLES）",
+        "flags": ["--use-gl=angle", "--use-angle=gl", "--use-webgpu-adapter=opengles"],
         "icd": None,
         "profile_dir": "edge-opengl",
     },

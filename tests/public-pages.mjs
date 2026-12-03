@@ -8,7 +8,7 @@ import { stat, readFile } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const target=process.argv[2];
-assert.ok(target,'usage: node tests/public-pages.mjs <static-directory|HTTPS-origin>');
+assert.ok(target,'usage: node tests/public-pages.mjs <static-directory|HTTPS-origin> [--msedge]');
 const live=target.startsWith('https://');
 let server,browser,origin;
 const mime={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
@@ -41,6 +41,12 @@ try {
   assert.equal(info.firmwareBundled,false);assert.equal(info.gameBundled,false);
   if(live||process.env.EXPECTED_SOURCE_SHA){assert.equal(info.testBuild,false);assert.match(info.sourceCommit,/^[a-f0-9]{40}$/);}
   if(process.env.EXPECTED_SOURCE_SHA)assert.equal(info.sourceCommit,process.env.EXPECTED_SOURCE_SHA);
+  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2'];
+  const patchHashes = await Promise.all(patchFiles.map(async name => {
+    const patch = await readFile(new URL('../patches/vitaslop-' + name + '.patch', import.meta.url));
+    return createHash('sha256').update(patch).digest('hex');
+  }));
+  assert.deepEqual(info.coreRevision.split('+').slice(1), patchHashes, 'published core patch stack');
   const list=await (await fetch(origin+'/publication-files.json')).json();
   assert.ok(list['pkg/vitaslop_web_bg.wasm']&&list['pkg-threads/vitaslop_web_bg.wasm']);
   for (const name of ['pkg/vitaslop_web_bg.wasm','pkg-threads/vitaslop_web_bg.wasm','worker.js','coi.js','index.html']) {
@@ -52,7 +58,9 @@ try {
   }
   for(const name of Object.keys(list))assert.ok(!/(^|\/)(?:__bench|__input|__local|resources|inputs|os0|vs0|sa0|ux0)(?:\/|$)|\.(?:zip|vpk|suprx|iso|pem|key)$/i.test(name),name);
   const args=['--disable-background-networking','--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
-  browser=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),headless:true,args});
+  const launch = process.argv.includes('--msedge') ? {channel:'msedge'} :
+    (process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:'chrome'});
+  browser=await chromium.launch({...launch,headless:true,args});
   const context=await browser.newContext({locale:'zh-CN',viewport:{width:1280,height:900}});
   const page=await context.newPage(), errors=[], external=[], failed=[], docs=[];
   page.on('pageerror',e=>errors.push(String(e)));
@@ -64,6 +72,7 @@ try {
   const state=await page.evaluate(()=>({isolated:crossOriginIsolated,frameIsolated:document.getElementById('engine').contentWindow.crossOriginIsolated,localLauncherHidden:document.getElementById('backendWindowBox').hidden,benchmarkExposed:!!document.getElementById('engine').contentWindow.PVBench,playback:document.getElementById('engine').contentWindow.PVPlayback?.result(),environment:document.getElementById('environmentResult').textContent,overflow:document.documentElement.scrollWidth>innerWidth}));
   console.log('Public player shell:',JSON.stringify(state));
   assert.equal(state.isolated,true);assert.equal(state.frameIsolated,true);
+  assert.ok(await page.locator('#engine').contentFrame().locator('html[data-webgl2]').count(), 'engine must advertise the WebGL2 build');
   assert.equal(state.localLauncherHidden,true);assert.equal(state.benchmarkExposed,false);assert.equal(state.playback.revision,info.coreRevision);
   assert.ok(docs.some(d=>d.sw&&d.url===origin+'/'),'no Service Worker controlled navigation observed');
   // Actual wasm-bindgen initialization in dedicated Workers, with no title or firmware.

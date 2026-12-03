@@ -78,6 +78,8 @@ class Player(BaseHTTPRequestHandler):
                 data = path.read_bytes().replace(b'<html ', b'<html data-local-edge ', 1)
         elif product and name == "engine.html":
             path = ROOT / "web/engine.html"
+            if self.lock.get("webgl2"):
+                data = path.read_bytes().replace(b'<html ', b'<html data-webgl2 ', 1)
         elif product and name in {"workbench-player.js", "workbench-audio.js"}:
             # Keep the baseline modules intact. A new app window has no user
             # activation and Edge may leave AudioContext.resume() pending until a click.

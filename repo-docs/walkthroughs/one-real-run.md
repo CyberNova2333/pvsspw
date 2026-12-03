@@ -9,7 +9,8 @@
 | 输入或状态 | 动作与结果 |
 | --- | --- |
 | 具有安全上下文、OPFS 同步句柄与硬件 WebGPU | 完成安装与选线程，开启同设备渲染并允许按需启用插帧、超分或 FSR 1 |
-| 浏览器仅有软件渲染适配器（SwiftShader 等） | 自动标记 `uiPresent=software` 并强制关闭 `GameFI` 与 `GameSR`，改走二维画布呈现 |
+| 浏览器仅有软件 WebGPU 适配器（SwiftShader 等） | 自动标记 `uiPresent=software` 并强制关闭 `GameFI` 与 `GameSR`，改走二维画布呈现 |
+| 游戏 Worker 创建 WebGPU 设备失败，但通过 WebGL2 像素校验 | 显示「使用 WebGL2 启动」，软件设备需要确认。此模式关闭 FSR 1、GameFI 与 GameSR |
 | 另一同源标签页持有游戏库 Web Lock | 当场抛出独占冲突提示，拒绝并发导入或覆盖游戏库条目 |
 | 浏览器不支持安全上下文、JSPI 或 OPFS 同步文件句柄 | 运行环境检查返回 `fatal` 级错误条目，阻止进入游戏启动流程 |
 
@@ -23,6 +24,8 @@ flowchart LR
     FF -->|"软件模式"| SW["禁用 AI 后处理<br/>canvas 2D 回退显示"]
     PP --> OC["OffscreenCanvas 呈现 &amp; PVBench 探针"]
     SW --> OC
+    TH -->|WebGL2 像素校验成功| GL[WebGL2 表面]
+    GL --> OC
 ```
 
 ## Step 1: 导入游戏归档并锁定单一操作标签页
@@ -33,7 +36,7 @@ flowchart LR
 
 ## Step 2: 核对致命运行时能力与独立图形适配器
 
-点击启动游戏之前，平台检测模块在安全上下文里确认 `WebAssembly.Suspending`（JSPI）、离屏画布转移能力以及通过专用工作线程检测到的 OPFS 同步文件句柄，任何致命项缺失都将标为 `fatal`。与此同时，图形探测工作线程按偏好顺序依次尝试核心模式、兼容模式与后备模式创建 WebGPU 设备，如遇软件适配器标记则会尽量继续搜寻硬件设备，直至取得可用硬件适配器或退而记录可用软件设备与完整尝试日志。
+点击启动游戏之前，平台检测模块在安全上下文里确认 `WebAssembly.Suspending`（JSPI）、离屏画布转移能力以及通过专用工作线程检测到的 OPFS 同步文件句柄，任何致命项缺失都将标为 `fatal`。与此同时，图形探测工作线程按偏好顺序依次尝试核心模式、兼容模式与后备模式创建 WebGPU 设备，如遇软件适配器标记则会尽量继续搜寻硬件设备，直至取得可用硬件适配器或退而记录可用软件设备与完整尝试日志。 默认构建还提供 WebGL2。WebGPU 设备创建失败时，游戏 Worker 在离屏画布绘制并读回一个像素。校验通过才允许该后端启动。诊断保留两种图形接口的检测结果。
 
 [平台能力检查](../../web/platform.js) 定位 `checkPlatform`、`testFilesystem`；[图形适配器探测](../../web/graphics.js) 定位 `findGraphics`、`probeGraphics`。
 

@@ -4,16 +4,21 @@ function testFilesystem() {
   if (!navigator.storage?.getDirectory) return Promise.resolve({ ok: false, err: '浏览器未开放 OPFS' });
   if (filesystemCheck) return filesystemCheck;
   filesystemCheck = new Promise((resolve) => {
-    const worker = new Worker('/probe-worker.js');
+    let worker, timer;
     const finish = (result) => {
       clearTimeout(timer);
-      worker.terminate();
+      worker?.terminate();
       resolve(result);
     };
-    const timer = setTimeout(() => finish({ ok: false, err: '同步文件句柄检测超时' }), 5000);
-    worker.onmessage = ({ data }) => finish(data);
-    worker.onerror = (e) => finish({ ok: false, err: e.message });
-    worker.postMessage(0);
+    try {
+      worker = new Worker('/probe-worker.js');
+      timer = setTimeout(() => finish({ ok: false, err: '同步文件句柄检测超时' }), 5000);
+      worker.onmessage = ({ data }) => finish(data);
+      worker.onerror = (e) => finish({ ok: false, err: e.message });
+      worker.postMessage(0);
+    } catch (error) {
+      finish({ ok: false, err: error.message });
+    }
   }).finally(() => {
     filesystemCheck = null;
   });

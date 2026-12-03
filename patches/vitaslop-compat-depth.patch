@@ -1,0 +1,181 @@
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/mod.rs b/projects/vitaslop-platform/src/gpu/gxm/mod.rs
+index a04069d..1179fa0 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/mod.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/mod.rs
+@@ -287,6 +287,30 @@ fn fres(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+ }
+ "#;
+ 
++const READ_DEPTH: &str = r#"
++@group(0) @binding(0) var srcDepth: texture_depth_2d;
++@group(0) @binding(2) var srcSamp: sampler;
++fn read_depth(pixel: vec2f) -> f32 {
++    return textureSampleLevel(srcDepth, srcSamp, pixel / vec2f(textureDimensions(srcDepth)), 0);
++}
++"#;
++
++const READ_DEPTH_MS: &str = r#"
++@group(0) @binding(0) var srcDepth: texture_depth_multisampled_2d;
++fn read_depth(pixel: vec2f) -> f32 {
++    return textureLoad(srcDepth, vec2i(pixel), 0);
++}
++"#;
++
++// WebGPU §26.1.2.1 permits a depth-aspect view in a normal float texture
++// binding. Its red channel is the depth; the other channels are unspecified.
++const READ_DEPTH_COMPAT: &str = r#"
++@group(0) @binding(0) var srcDepth: texture_2d<f32>;
++fn read_depth(pixel: vec2f) -> f32 {
++    return textureLoad(srcDepth, vec2i(pixel), 0).r;
++}
++"#;
++
+ /// Convert one render target's DEPTH attachment into the value the GUEST's depth buffer
+ /// would hold, so a later pass that samples that buffer reads a distance rather than a
+ /// colour.
+@@ -304,16 +328,7 @@ fn fres(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+ /// guess.
+ const GXM_DEPTH_SHADER: &str = r#"
+ struct DU { depth_min: f32, depth_scale: f32, mode: u32, konst: f32, fit_a: f32, fit_c: f32, pad0: f32, pad1: f32 };
+-@group(0) @binding(0) var srcDepth: texture_depth_2d;
+ @group(0) @binding(1) var<uniform> du: DU;
+-// >>> A SAMPLER, BECAUSE `textureLoad` IS REFUSED ON DEPTH IN COMPATIBILITY MODE.
+-// `textureSampleLevel` with a NON-FILTERING sampler is legal in both regimes and is exact:
+-// `pos.xy` is already at pixel centres, so dividing by the dimensions lands on the texel centre
+-// and nearest sampling returns that texel unchanged. One path serves both regimes, which is
+-// worth more here than saving an instruction - the alternative was a device where every pass
+-// that reads depth failed to build its pipeline at all.
+-@group(0) @binding(2) var srcSamp: sampler;
+-
+ @vertex
+ fn vdep(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f32> {
+     var p = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
+@@ -329,8 +344,7 @@ fn fdep(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+     if (du.mode == 5u) {
+         return vec4<f32>(du.konst, 0.0, 0.0, 1.0);
+     }
+-    let dims = vec2<f32>(textureDimensions(srcDepth));
+-    let d = textureSampleLevel(srcDepth, srcSamp, pos.xy / dims, 0);
++    let d = read_depth(pos.xy);
+     // mode 4, and the degenerate scale==0 scene, pass the stored depth straight through:
+     // with no range there is no `w` to recover, and inventing one would be worse than
+     // handing back what is actually in the buffer.
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs b/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
+index 10ab967..2e86d06 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/renderer_new.rs
+@@ -418,42 +418,47 @@ impl GxmRenderer {
+         });
+         // The guest-depth conversion pass. Built unconditionally (it is one small
+         // pipeline) but only ever ENCODED for a target whose depth some pass samples.
++        let compat = crate::gpu::compat_mode();
++        let (read_depth, sample_type) = if compat {
++            (READ_DEPTH_COMPAT, wgpu::TextureSampleType::Float { filterable: false })
++        } else {
++            (READ_DEPTH, wgpu::TextureSampleType::Depth)
++        };
+         let gxm_depth_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+             label: Some("gxm-depth-convert"),
+-            source: wgpu::ShaderSource::Wgsl(GXM_DEPTH_SHADER.into()),
++            source: wgpu::ShaderSource::Wgsl([read_depth, GXM_DEPTH_SHADER].concat().into()),
+         });
+-        let gxm_depth_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+-            label: Some("gxm-depth-convert-layout"),
+-            entries: &[
+-                wgpu::BindGroupLayoutEntry {
+-                    binding: 0,
+-                    visibility: wgpu::ShaderStages::FRAGMENT,
+-                    ty: wgpu::BindingType::Texture {
+-                        sample_type: wgpu::TextureSampleType::Depth,
+-                        view_dimension: wgpu::TextureViewDimension::D2,
+-                        multisampled: false,
+-                    },
+-                    count: None,
+-                },
+-                wgpu::BindGroupLayoutEntry {
+-                    binding: 1,
+-                    visibility: wgpu::ShaderStages::FRAGMENT,
+-                    ty: wgpu::BindingType::Buffer {
+-                        ty: wgpu::BufferBindingType::Uniform,
+-                        has_dynamic_offset: false,
+-                        min_binding_size: wgpu::BufferSize::new(GXM_DEPTH_UNIFORM_BYTES),
+-                    },
+-                    count: None,
++        let depth_bindings = [
++            wgpu::BindGroupLayoutEntry {
++                binding: 0,
++                visibility: wgpu::ShaderStages::FRAGMENT,
++                ty: wgpu::BindingType::Texture {
++                    sample_type,
++                    view_dimension: wgpu::TextureViewDimension::D2,
++                    multisampled: false,
+                 },
+-                wgpu::BindGroupLayoutEntry {
+-                    binding: 2,
+-                    visibility: wgpu::ShaderStages::FRAGMENT,
+-                    // NON-filtering: a depth buffer is data, and this pass must return the
+-                    // stored texel rather than a blend of its neighbours.
+-                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::NonFiltering),
+-                    count: None,
++                count: None,
++            },
++            wgpu::BindGroupLayoutEntry {
++                binding: 1,
++                visibility: wgpu::ShaderStages::FRAGMENT,
++                ty: wgpu::BindingType::Buffer {
++                    ty: wgpu::BufferBindingType::Uniform,
++                    has_dynamic_offset: false,
++                    min_binding_size: wgpu::BufferSize::new(GXM_DEPTH_UNIFORM_BYTES),
+                 },
+-            ],
++                count: None,
++            },
++            wgpu::BindGroupLayoutEntry {
++                binding: 2,
++                visibility: wgpu::ShaderStages::FRAGMENT,
++                ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::NonFiltering),
++                count: None,
++            },
++        ];
++        let gxm_depth_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
++            label: Some("gxm-depth-convert-layout"),
++            entries: if compat { &depth_bindings[..2] } else { &depth_bindings },
+         });
+         let gxm_depth_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+             label: Some("gxm-depth-convert-pl"),
+@@ -488,12 +493,7 @@ impl GxmRenderer {
+         // The multisampled twin: the same shader with its source declared multisampled and
+         // read by `textureLoad` at sample 0, which compatibility mode refuses on depth.
+         let gxm_depth_ms = (!crate::gpu::compat_mode()).then(|| {
+-            let src = GXM_DEPTH_SHADER
+-                .replace("var srcDepth: texture_depth_2d;", "var srcDepth: texture_depth_multisampled_2d;")
+-                .replace(
+-                    "textureSampleLevel(srcDepth, srcSamp, pos.xy / dims, 0)",
+-                    "textureLoad(srcDepth, vec2<i32>(pos.xy), 0)",
+-                );
++            let src = [READ_DEPTH_MS, GXM_DEPTH_SHADER].concat();
+             let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                 label: Some("gxm-depth-convert-ms"),
+                 source: wgpu::ShaderSource::Wgsl(src.into()),
+diff --git a/projects/vitaslop-platform/src/gpu/gxm/renderer_rtt.rs b/projects/vitaslop-platform/src/gpu/gxm/renderer_rtt.rs
+index e04f9ef..a55ce21 100644
+--- a/projects/vitaslop-platform/src/gpu/gxm/renderer_rtt.rs
++++ b/projects/vitaslop-platform/src/gpu/gxm/renderer_rtt.rs
+@@ -497,7 +497,7 @@ impl GxmRenderer {
+         enc(&ENC.bind_group_sets, 1);
+         enc(&ENC.draw_calls, 1);
+         queue.write_buffer(&self.gxm_depth_uniform, 0, &u);
+-        // A multisampled source is read by the `textureLoad` twin, which takes no sampler.
++        // Multisampled and compatibility-mode depth readers fetch an exact texel without a sampler.
+         // `ensure_rtt` grants a depth-sampled target its multisampled attachments only where
+         // that twin exists, so a multisampled source without it cannot occur.
+         let (layout, pipe) = match (&self.gxm_depth_ms, multisampled) {
+@@ -513,7 +513,7 @@ impl GxmRenderer {
+         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+             label: Some("gxm-depth-convert-bind"),
+             layout,
+-            entries: if multisampled { &entries[..2] } else { &entries[..] },
++            entries: if multisampled || crate::gpu::compat_mode() { &entries[..2] } else { &entries },
+         });
+         let pipe = pipe.clone();
+         let view = view.clone();

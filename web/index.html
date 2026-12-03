@@ -700,7 +700,7 @@
                   <option value="low-power">节能</option>
                 </select></label
               >
-              <div class="tools backend-launcher-shortcut">
+              <div id="backendWindowShortcut" class="tools backend-launcher-shortcut" hidden>
                 <button id="openBackendDiagnosticsBtn" type="button">以特定后端打开新窗口…</button>
               </div>
               <label class="setting-field"
@@ -826,19 +826,19 @@
           <div class="pane">
             <div class="panel-intro">
               <h2>系统诊断</h2>
-              <p>检查 WebGPU、浏览器能力和当前游玩的呈现记录。</p>
+              <p>查看游戏使用的图形设备、浏览器能力和画面提交记录。</p>
             </div>
             <section class="settings-section">
               <h3>启动环境</h3>
               <p id="environmentResult" role="status">正在检测…</p>
               <div id="environmentHelp"></div>
-              <div id="backendWindowBox" class="backend-window-box">
+              <div id="backendWindowBox" class="backend-window-box" hidden>
                 <label class="setting-field" for="backendWindowSelect"
                   >以特定图形后端打开新窗口<select id="backendWindowSelect">
                     <option value="webgpu">WebGPU + GL 合成（Vulkan + Intel 核显）</option>
                     <option value="vulkan">纯 Vulkan 后端（Vulkan + ANGLE Vulkan）</option>
                     <option value="nvidia">NVIDIA 独显后端（ANGLE Vulkan）</option>
-                    <option value="opengl">纯 OpenGL 后端（ANGLE GL）</option>
+                    <option value="opengl">OpenGL 兼容模式（WebGPU over OpenGLES）</option>
                     <option value="software">软件渲染后端（SwiftShader）</option>
                   </select></label
                 >

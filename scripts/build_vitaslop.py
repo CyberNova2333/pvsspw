@@ -16,7 +16,10 @@ PATCH = ROOT / "patches/vitaslop-firmware.patch"
 PLAYBACK = ROOT / "patches/vitaslop-playback.patch"
 BATTLE = ROOT / "patches/vitaslop-battle.patch"
 FSR1 = ROOT / "patches/vitaslop-fsr1.patch"
-PLAYER_PATCHES = [PATCH, PLAYBACK, BATTLE, FSR1]
+COMPAT_DEPTH = ROOT / "patches/vitaslop-compat-depth.patch"
+WEBGL2 = ROOT / "patches/vitaslop-webgl2.patch"
+BATTLE_PATCHES = [PATCH, PLAYBACK, BATTLE, FSR1]
+PLAYER_PATCHES = [*BATTLE_PATCHES, COMPAT_DEPTH, WEBGL2]
 SOURCE = ROOT / ".cache/vitaslop-src"
 BUILD = CACHE / "builds/vitaslop"
 MODULE = "vs0/sys/external/libsas.suprx"
@@ -122,7 +125,8 @@ def publish(battle=False):
                 shutil.copyfile(file, dst)
             files[name] = sha(dst)
     manifest = {"deploymentCommit": revision, "files": files, "firmwareModuleSha256": MODULE_SHA,
-                "overlaySha256": sha(make_overlay()), "directionSteps": True, "fsr1": True}
+                "overlaySha256": sha(make_overlay()), "directionSteps": True, "fsr1": True,
+                "webgl2": WEBGL2 in PLAYER_PATCHES}
     with tempfile.NamedTemporaryFile(mode="w", dir=BUILD, delete=False) as tmp:
         tmp.write(json.dumps(manifest, indent=2) + "\n")
     Path(tmp.name).replace(BUILD / "manifest.json")
@@ -134,6 +138,7 @@ if __name__ == "__main__":
     parser.add_argument("--battle", action="store_true", help="build the battle trial in a separate checkout")
     args = parser.parse_args()
     if args.battle:
+        PLAYER_PATCHES = BATTLE_PATCHES
         SOURCE = ROOT / ".cache/vitaslop-battle-src"
         BUILD = CACHE / "builds/vitaslop-battle"
     build(args.battle)

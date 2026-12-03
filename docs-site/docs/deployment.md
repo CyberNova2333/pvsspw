@@ -14,7 +14,7 @@ python3 scripts/prepare.py players
 python3 scripts/prepare.py inputs --archive /path/to/TheBattlePentagram_JPN.zip
 ```
 
-## 2. 四段源码补丁重编与独立 `libsas` 覆盖包
+## 2. 源码补丁重编与独立 `libsas` 覆盖包
 
 本地重新生成单线程 `pkg/` 与多线程 `pkg-threads/` Wasm 核心需安装锁定的 Rust 工具链与 `wasm-bindgen-cli`：
 
@@ -44,8 +44,8 @@ npm ci --ignore-scripts
 node tests/public-pages.mjs /path/to/new-site
 ```
 
-`build_public.py` 还原锁定播放器快照，并在新的临时目录检出固定 Vitaslop 上游提交、应用四段补丁、编译单线程与共享内存双核心。它不会执行 `prepare.py inputs` 或 `make_overlay()`，也不会打包任何游戏、系统固件、测试样例清单或本机服务端点。仅用户自行导入其合法拥有的游戏与必要固件；公共站不提供这些素材。
+`build_public.py` 还原锁定播放器快照，并在新的临时目录检出固定 Vitaslop 上游提交、应用六段补丁（固件、播放、战斗、FSR 1、兼容深度采样、WebGL2），编译单线程与共享内存双核心。它不会执行 `prepare.py inputs` 或 `make_overlay()`，也不会打包任何游戏、系统固件、测试样例清单或本机服务端点。仅用户自行导入其合法拥有的游戏与必要固件；公共站不提供这些素材。
 
-静态构建保留产品壳层、WebGPU、OPFS 和游戏 Worker；原本由回环服务动态注入的生产呈现适配在构建期生成。软件适配器的实际呈现回读与硬件零拷贝路径仍然分离，公开播放统计不依赖基准测试控制器。新浏览器由 `coi.js` 补充同源隔离响应头，最多三次自动刷新尝试；若隔离不可用则原 UI 如实显示能力检测结果。不能把静态托管的 HTML CSP 等同于原生服务器所有安全响应头。
+静态构建保留产品壳层、WebGPU / WebGL2、OPFS 和游戏 Worker；原本由回环服务动态注入的生产呈现适配在构建期生成。软件适配器的实际呈现回读与硬件零拷贝路径仍然分离，公开播放统计不依赖基准测试控制器。新浏览器由 `coi.js` 补充同源隔离响应头，最多三次自动刷新尝试；若隔离不可用则原 UI 如实显示能力检测结果。不能把静态托管的 HTML CSP 等同于原生服务器所有安全响应头。
 
-`player-pages.yml` 仅在 main 手动触发；`skip_deploy` 可仅验证编译产物。浏览器门禁检查空库、iframe 隔离、两个真实 WASM 模块、文件摘要与不存在的测试端点。该验收不代表商业游戏兼容性、真机或物理 GPU 性能测试。正式域名为 `https://pvsspw.cbnv.me/`，统一文档入口为 `https://docs.cbnv.me/pvsspw/`；旧文档 URL 不设置重定向。
+`player-pages.yml` 仅在 main 手动触发；`skip_deploy` 可仅验证编译产物。浏览器门禁检查空库、iframe 隔离、两个真实 WASM 模块、文件摘要与不存在的测试端点。该验收不代表商业游戏兼容性、真机或物理 GPU 性能测试。正式域名为 `https://pvsspw.cbnv.me/`，统一文档入口为 `https://docs.cbnv.me/pvsspw/`。旧入口 `/docs/` 和 `/en/` 会将查询与锚点带到中央文档。

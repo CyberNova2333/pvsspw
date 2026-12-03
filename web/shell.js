@@ -259,6 +259,7 @@ window.addEventListener('vita-frameflow', (e) => {
 function updateFrameflowStatus(s) {
   const node = $('frameflowStatus');
   if (!node) return;
+  if (adapter?.mode === 'webgl2') { node.textContent = 'GameFI 需要 WebGPU。'; return; }
   if (!s || s.preset === 'off') {
     node.textContent = s?.error
       ? 'GameFI 初始化失败：' + s.error
@@ -288,6 +289,7 @@ function updateFrameflowStatus(s) {
 function updateGamesrStatus(s) {
   const node = $('gamesrStatus');
   if (!node) return;
+  if (adapter?.mode === 'webgl2') { node.textContent = 'GameSR 需要 WebGPU。'; return; }
   if (!s || !s.srPreset || s.srPreset === 'off') {
     node.textContent = s?.srError
       ? 'GameSR 初始化失败：' + s.srError
@@ -360,10 +362,14 @@ function syncGpuBadgeMarquee() {
 window.addEventListener('resize', syncGpuBadgeMarquee, { passive: true });
 function updateGpuBadge() {
   $('gpuBadge').querySelector('.badge-marquee-text').textContent = adapter
-    ? 'WebGPU · ' +
-      (adapter.vendor || '可用') +
-      (adapter.software ? ' · 软件' : adapter.mode === 'compatibility' ? ' · 兼容' : '')
-    : 'WebGPU 不可用';
+    ? (adapter.mode === 'webgl2' ? 'WebGL2 · ' : 'WebGPU · ') +
+      (adapter.vendor || adapter.renderer || '可用') +
+      (adapter.software ? ' · 软件' : adapter.mode === 'compatibility' && adapter.compatibility !== false ? ' · 兼容' : '')
+    : graphicsResult.webgl2?.reason ? 'WebGPU / WebGL2 均不可用'
+    : ({ insecure: 'WebGPU · 需要 HTTPS', timeout: 'WebGPU · 检测超时',
+      'worker-failed': 'WebGPU · 检测失败', 'device-failed': 'WebGPU · 设备创建失败',
+      'no-adapter': 'WebGPU · 无可用适配器', 'window-only': 'WebGPU · 仅网页主线程可用',
+      'worker-unverified': 'WebGPU · 未能验证游戏线程' }[graphicsResult.code] || 'WebGPU 不可用');
   requestAnimationFrame(syncGpuBadgeMarquee);
 }
 window.addEventListener('vita-adapter', (e) => {
@@ -562,7 +568,7 @@ async function launch(t) {
   }
   if (
     graphicsResult.adapter.software &&
-    !confirm('当前只有软件 WebGPU 设备，游戏可能很慢。使用软件渲染启动？')
+    !confirm(`当前使用软件 ${graphicsResult.adapter.mode === 'webgl2' ? 'WebGL2' : 'WebGPU'}，游戏可能很慢。使用软件渲染启动？`)
   )
     return;
   selected = active = t;
@@ -594,7 +600,7 @@ async function launch(t) {
     throw e;
   }
 }
-function ended() {
+function ended(recheck = true) {
   if (!active) return;
   if (measurement?.running) stopMeasurement('已退出游戏');
   releaseSession?.();
@@ -603,12 +609,28 @@ function ended() {
   frame.hidden = true;
   document.body.classList.remove('emulator-started');
   status('已退出游戏');
-  if (graphicsResult.preference !== (localStorage.getItem('pvsspw.gpu') || ''))
+  if (recheck && graphicsResult.preference !== (localStorage.getItem('pvsspw.gpu') || ''))
     detectEnvironment().catch(fail);
   state();
   refreshLibrary().catch(fail);
 }
-window.addEventListener('vita-exit', ended);
+let retryTitle = null;
+window.addEventListener('vita-graphics-retry', e => {
+  if (!active || e.detail !== active.titleId || retryTitle) return;
+  retryTitle = active;
+  player().stop();
+});
+window.addEventListener('vita-exit', async () => {
+  const title = retryTitle;
+  retryTitle = null;
+  ended(!title);
+  if (title) {
+    try {
+      await detectEnvironment();
+      await launch(title);
+    } catch (error) { fail(error); }
+  }
+});
 $('emuMenu').onclick = () => {
   panel(false);
   player().menu();
@@ -634,9 +656,11 @@ async function showSettings() {
   $('gpuPreference').value = localStorage.getItem('pvsspw.gpu') || '';
   $('scaling').value = v.scaling;
   $('outputResolution').value = localStorage.getItem('pvsspw.output') || 'native';
-  $('fsr1').checked = localStorage.getItem('pvsspw.fsr1') === 'on';
-  $('frameflow').value = localStorage.getItem('pvsspw.frameflow') || 'off';
-  $('gamesr').value = localStorage.getItem('pvsspw.gamesr') || 'off';
+  const gl = adapter?.mode === 'webgl2';
+  for (const id of ['fsr1', 'frameflow', 'gamesr']) $(id).disabled = gl;
+  $('fsr1').checked = !gl && localStorage.getItem('pvsspw.fsr1') === 'on';
+  $('frameflow').value = gl ? 'off' : localStorage.getItem('pvsspw.frameflow') || 'off';
+  $('gamesr').value = gl ? 'off' : localStorage.getItem('pvsspw.gamesr') || 'off';
   updateFrameflowStatus(active ? player()?.reports?.frameflow : null);
   updateGamesrStatus(active ? player()?.reports?.frameflow : null);
   $('dpadBehavior').value = localStorage.getItem('pvsspw.dpad') || 'step';
@@ -868,9 +892,9 @@ function showInfo() {
   rows('deviceInfo', [
     ['核心', 'Vitaslop · ' + (p.revision || '').slice(0, 12)],
     [
-      'WebGPU',
+      adapter?.mode === 'webgl2' ? 'WebGL2' : 'WebGPU',
       adapter
-        ? [adapter.vendor, adapter.architecture].filter(Boolean).join(' / ') || '可用'
+        ? adapter.renderer || [adapter.vendor, adapter.architecture].filter(Boolean).join(' / ') || '可用'
         : '未检测到适配器',
     ],
     ['回退适配器', adapter ? String(adapter.isFallbackAdapter ?? '未知') : '—'],
@@ -968,14 +992,16 @@ setInterval(() => {
   if (tab === 'info' && document.body.classList.contains('panel-open')) showInfo();
 }, 1000);
 
+const localWorkbench = !document.documentElement.hasAttribute('data-public-static') &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 function backendLaunchCommand(backend) {
   return `python3 scripts/open-edge.py --backend ${backend}`;
 }
 function updateBackendWindowUi(message) {
-  if (document.documentElement.hasAttribute('data-public-static')) {
-    $('backendWindowBox').hidden = true;
-    return;
-  }
+  $('backendWindowBox').hidden = !localWorkbench;
+  const shortcut = $('backendWindowShortcut') || $('openBackendDiagnosticsBtn')?.parentElement;
+  if (shortcut) shortcut.hidden = !localWorkbench;
+  if (!localWorkbench) return;
   const select = $('backendWindowSelect');
   const btn = $('openBackendWindowBtn');
   const hint = $('backendWindowStatus');
@@ -995,7 +1021,7 @@ function updateBackendWindowUi(message) {
   }
 }
 async function requestOpenBackendWindow(backend, titleId = '') {
-  if (document.documentElement.hasAttribute('data-public-static')) throw Error('公共体验站不支持本机窗口启动器');
+  if (!localWorkbench) throw Error('此网页不提供本机窗口启动器');
   const validTitle = /^[A-Z0-9]{9}$/.test(titleId) ? titleId : '';
   const localEdge = document.documentElement.hasAttribute('data-local-edge');
   if (!localEdge) {
@@ -1048,15 +1074,32 @@ updateBackendWindowUi();
 function playLabel() {
   if (!featuresReady) return '正在检测…';
   if (!canPlay(features) || !player()) return '查看启动问题';
+  if (graphicsResult.adapter?.mode === 'webgl2') return '使用 WebGL2 启动';
   return graphicsResult.adapter?.software ? '使用软件渲染启动' : '开始游玩';
 }
 const fixes = {
   secure: '请用 HTTPS 或本机 127.0.0.1 打开工作台。',
-  jspi: '当前浏览器缺少 WebAssembly JSPI，请更新 Edge 并重启。',
+  jspi: '当前浏览器缺少 WebAssembly JSPI，请更新至支持 JSPI 的浏览器版本。',
   wasm: '当前浏览器缺少 WebAssembly。',
   opfs: '请允许此站点使用浏览器本地存储，并确认磁盘可用空间。',
   offscreen: '此浏览器不能将画布交给渲染线程，请更新浏览器。',
 };
+async function probeGameWorker(preference) {
+  if (!player()) {
+    await new Promise(resolve => {
+      const ready = () => {
+        clearTimeout(timer);
+        window.removeEventListener('vita-ready', ready);
+        resolve();
+      };
+      const timer = setTimeout(ready, 5000);
+      window.addEventListener('vita-ready', ready);
+    });
+  }
+  return player()?.probeGraphics?.(preference) ?? {
+    attempts: [], code: 'worker-failed', reason: '游戏播放器尚未就绪，请刷新后重新检测',
+  };
+}
 async function detectEnvironment() {
   const ticket = ++checking;
   const preference = localStorage.getItem('pvsspw.gpu') || '';
@@ -1067,14 +1110,17 @@ async function detectEnvironment() {
   $('retryEnvironment').disabled = true;
   $('environmentResult').textContent = '正在检测游戏工作线程和浏览器能力…';
   try {
-    const [checks, graphics] = await Promise.all([checkPlatform(), probeGraphics(preference)]);
+    const [checks, graphics] = await Promise.all([checkPlatform(), probeGraphics(preference, { renderer: probeGameWorker })]);
     if (ticket !== checking) return;
     graphicsResult = { ...graphics, preference };
     adapter = graphics.adapter || null;
     const info = adapter
       ? { id: 'webgpu', level: 'ok', text: 'WebGPU 设备可用' }
       : { id: 'webgpu', level: 'fatal', text: graphics.reason };
-    features = [...checks, info];
+    features = adapter?.mode === 'webgl2'
+      ? [...checks, { id: 'webgpu', level: 'warn', text: '游戏线程未取得 WebGPU 设备' },
+        { id: 'webgl2', level: 'ok', text: '游戏线程 WebGL2 像素检测通过' }]
+      : [...checks, info];
   } catch (e) {
     if (ticket !== checking) return;
     adapter = null;
@@ -1086,46 +1132,70 @@ async function detectEnvironment() {
   $('retryEnvironment').disabled = !!active;
   const bad = features.filter((f) => f.level === 'fatal');
   updateGpuBadge();
-  const reason = bad.map((f) => fixes[f.id] || f.text).join(' ');
+  const reason = graphicsResult.code === 'insecure' ? fixes.secure : bad.map((f) => fixes[f.id] || f.text).join(' ');
   $('launchProblem').hidden = !reason;
   $('launchProblem').querySelector('span').textContent = reason;
   $('environmentResult').textContent =
     reason ||
-    (adapter.software
+    (adapter.mode === 'webgl2' ? '已在游戏线程验证 WebGL2，将使用此后端绘制游戏。' : adapter.software
       ? '检测到软件 WebGPU，可选择以软件渲染启动。此模式最多每秒显示 30 帧。'
-      : '游戏工作线程已成功创建 WebGPU 设备。');
+      : graphicsResult.source === 'render-worker' ? '已在游戏工作线程中创建 WebGPU 设备。'
+      : '独立检测线程已成功创建 WebGPU 设备。');
   const help = $('environmentHelp');
   help.replaceChildren();
+  const contextLabels = { 'probe-worker': '独立检测线程', 'render-worker': '游戏线程', window: '网页主线程' };
+  for (const check of graphicsResult.history || []) {
+    const line = document.createElement('p');
+    line.textContent = contextLabels[check.context] + ' · ' + (check.adapter
+      ? (check.adapter.software ? '软件 WebGPU 设备可用' : 'WebGPU 设备可用')
+      : check.reason);
+    if (check.webgl2) line.textContent += ' · ' + (check.webgl2.reason || 'WebGL2 像素校验通过');
+    help.append(line);
+  }
+  if (graphicsResult.code === 'window-only' || graphicsResult.code === 'worker-unverified') {
+    const line = document.createElement('p');
+    line.textContent = '游戏在独立工作线程中绘制。请先重新检测。若持续失败，可更新浏览器后在支持工作线程 WebGPU 的浏览器中打开此页。';
+    help.append(line);
+  }
+  if (graphicsResult.code === 'no-adapter' && !localWorkbench) {
+    const line = document.createElement('p');
+    line.textContent = '已尝试标准模式、兼容模式和软件回退。可用设备由浏览器决定。点「导出诊断报告」可保存各线程的请求结果。';
+    help.append(line);
+  }
   if ((!adapter || adapter.software) && isSecureContext) {
     const p = document.createElement('p');
     p.textContent = /EdgA\//.test(navigator.userAgent)
       ? '请更新 Android 版 Edge 和系统，重启 Edge 后重新检测。在 edge://gpu 可查看此设备的图形状态。'
       : /Edg\//.test(navigator.userAgent)
-      ? '在桌面 Edge 的 edge://settings/system 开启图形加速，重启后在 edge://gpu 查看 WebGPU 状态，再回到这里重新检测。'
+      ? '在桌面 Edge 的 edge://gpu 可查看 Dawn 适配器和 GPU 进程重启记录。回到此页可重新检测。'
       : '请检查浏览器的图形加速设置和显卡驱动，重启浏览器后重新检测。';
     help.append(p);
     if (
-      !document.documentElement.hasAttribute('data-public-static') &&
+      localWorkbench &&
       /Linux/.test(navigator.userAgent) &&
       !/Android/.test(navigator.userAgent) &&
       /Edg\//.test(navigator.userAgent)
     ) {
-      const hint = document.createElement('p'),
-        cmd = document.createElement('code');
-      hint.textContent = '专用 Edge 窗口使用独立的游戏库和存档，可与当前浏览器同时打开。';
+      const hint = document.createElement('p');
+      hint.textContent = '若 Dawn 只列出 OpenGLES 兼容设备，可选 OpenGL 兼容窗口。专用窗口使用独立的游戏库和存档。';
+      help.append(hint);
       if (document.documentElement.hasAttribute('data-local-edge')) {
-        const open = action('打开 WebGPU 游玩窗口', async () => {
-          open.disabled = true;
-          try {
-            await requestOpenBackendWindow('webgpu', selected?.titleId || '');
-          } finally {
-            open.disabled = false;
-          }
-        });
-        help.prepend(open, hint);
+        const buttons = document.createElement('div');
+        buttons.className = 'tools';
+        for (const [backend, label] of [['webgpu', '打开 WebGPU 游玩窗口'], ['opengl', '打开 OpenGL 兼容窗口']]) {
+          const open = action(label, async () => {
+            open.disabled = true;
+            try {
+              await requestOpenBackendWindow(backend, selected?.titleId || '');
+            } finally {
+              open.disabled = false;
+            }
+          });
+          buttons.append(open);
+        }
+        help.append(buttons);
       } else {
-        cmd.textContent = 'python3 scripts/open-edge.py --backend webgpu';
-        help.append(hint, document.createTextNode('在本机 pvsspw 项目目录运行 '), cmd);
+        hint.append(' 可在下方选择后端并复制对应的本机启动命令。');
       }
     }
   }
@@ -1134,13 +1204,15 @@ async function detectEnvironment() {
   for (const a of graphicsResult.attempts || []) {
     const li = document.createElement('li');
     li.textContent = [
+      contextLabels[a.context],
       a.powerPreference || '默认',
-      a.featureLevel || (a.forceFallbackAdapter ? '软件回退' : '标准'),
+      [a.forceFallbackAdapter && '软件回退', a.featureLevel || '标准'].filter(Boolean).join(' · '),
       a.result,
-    ].join(' · ');
+    ].filter(Boolean).join(' · ');
     list.append(li);
   }
   $('gpuAttempts').hidden = !list.children.length;
+  if (tab === 'settings') await showSettings();
   if (reason) status(reason);
   else if (!active) status('启动环境已就绪');
   state();
