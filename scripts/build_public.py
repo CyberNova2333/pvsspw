@@ -46,6 +46,31 @@ def replace_once(data, old, new):
     require(data.count(old) == 1, "source adapter contract changed: " + old[:90])
     return data.replace(old, new, 1)
 
+def documentation_redirects(site):
+    # 只兼容已知旧文档入口；目标固定，查询与锚点不能改变目标来源或路径。
+    entries = (
+        ("docs", "https://docs.cbnv.me/pvsspw/docs/", "zh-CN", "文档已迁移", "打开中央文档"),
+        ("en", "https://docs.cbnv.me/pvsspw/en/", "en", "Documentation moved", "Open central documentation"),
+    )
+    for folder, target, language, title, label in entries:
+        page = site/folder
+        page.mkdir()
+        (page/"index.html").write_text(f"""<!doctype html>
+<html lang="{language}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PVSSPW · {title}</title><link rel="canonical" href="{target}">
+<meta name="referrer" content="no-referrer">
+<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript></head>
+<body><p>{title}</p><p><a id="documentation" href="{target}">{label}</a></p>
+<script>
+const target = new URL({json.dumps(target)});
+target.search = location.search;
+target.hash = location.hash;
+document.getElementById("documentation").href = target.href;
+location.replace(target.href);
+</script></body></html>
+""", encoding="utf-8")
+
 def build_source(source):
     require(not source.exists(), "fresh upstream checkout required")
     source.mkdir()
@@ -140,6 +165,7 @@ def assemble(source, out, *, test_build):
         html=replace_once(html, '本地工作台沿用 PPSSPW', '公开体验站沿用 PPSSPW')
         html=replace_once(html, '<div class="about-links">', '<div class="about-links"><a href="https://docs.cbnv.me/pvsspw/" target="_blank" rel="noopener">项目文档</a><a href="/licenses/LICENSE.txt" target="_blank" rel="noopener">PVSSPW 许可</a><a href="/licenses/LICENSE-ADDITIONAL_TERMS-zh-CN.md.txt" target="_blank" rel="noopener">项目附加条款</a><a href="/licenses/ASSETS_LICENSES.md.txt" target="_blank" rel="noopener">完整资产清单</a><a href="https://github.com/CyberNova2333/pvsspw/tree/'+commit+'" target="_blank" rel="noopener">对应源码</a>')
         (site/"index.html").write_text(html)
+        documentation_redirects(site)
         for name in NOTICE:
             copy(ROOT/name, site, "licenses/"+name+".txt")
         copy(ROOT/"web/vitaslop-license.txt", site, "licenses/vitaslop-license.txt")
