@@ -1,0 +1,946 @@
+{
+  "site": "local-static",
+  "titleId": "PCSG00214",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "browser": "158.0.4370.45",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+  "physicalAndroid": false,
+  "baselinePatchStackPublicCommit": "cd51b09406f94e545d92d4d9a022d3223054d5a3",
+  "publicThreadedWasmSha256": "90d3bef83d15da60b0bd791f470d6b2030703927752e4fe595820c16b2c0f1a4",
+  "fixture": {
+    "early": {
+      "slots": {
+        "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd"
+      },
+      "bytes": 18955,
+      "sha256": "a7f0d6c92689e87fb09251df93d29328469099884b6eb00ecbae3ca750d2ea9a"
+    },
+    "both": {
+      "slots": {
+        "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+        "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+      },
+      "bytes": 34150,
+      "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+    },
+    "references": {
+      "early": {
+        "jpegSha256": "a1934f0edbb604da6145cb8dbbf460596f8642e5dd6569bace3132f0679f7a84",
+        "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcb9fd7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+      },
+      "late": {
+        "jpegSha256": "887800a95d41ed860c6e3e5028a3a0ff0b4445d2c03360e6e149498f51346f03",
+        "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+      }
+    }
+  },
+  "trials": {
+    "old-natural": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb",
+      "threadedWasmSha256": "9ab7387f7494bc0f9e769ac18707c493c84a81816bf2aae7e2dfd807f47f9d94",
+      "before": {
+        "slots": {
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "reopened": {
+        "slots": {
+          "1": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "601f9d3c6482f80da1230e764ad99aa12ed14c11ab7cfc518cede11633b764e2"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 1,
+      "question": "保存游戏进度\n\n确认保存这个存档？\n\n否\n确认",
+      "oldOriginTime": 1796308737174,
+      "newOriginTime": 1796308782448.185,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796308782359.725
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796308782394.6401
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796308782399.625,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 1,
+          "phase": "committed",
+          "epochMs": 1796308782399.94,
+          "delayMs": 0,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796308782420.4001,
+      "closeRequestMs": 1796308782421,
+      "closedMs": 1796308782431,
+      "completionMinusCommitMs": -5.3,
+      "waitingMs": null,
+      "closeAfterCompletionMs": 26.36,
+      "offered": [
+        1,
+        4
+      ]
+    },
+    "old-delay": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb",
+      "threadedWasmSha256": "9ab7387f7494bc0f9e769ac18707c493c84a81816bf2aae7e2dfd807f47f9d94",
+      "before": {
+        "slots": {
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "reopened": {
+        "slots": {
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 1,
+      "question": "保存游戏进度\n\n确认保存这个存档？\n\n否\n确认",
+      "oldOriginTime": 1796308648820.855,
+      "newOriginTime": 1796308702470.115,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796308702391.505
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796308702421.505
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796308702411.8599,
+          "delayMs": 1200,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796308702439.865,
+      "closeRequestMs": 1796308702441,
+      "closedMs": 1796308702452,
+      "completionMinusCommitMs": null,
+      "waitingMs": null,
+      "closeAfterCompletionMs": 19.495,
+      "offered": [
+        4
+      ]
+    },
+    "new-natural": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+      "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+      "before": {
+        "slots": {
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "reopened": {
+        "slots": {
+          "1": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "f216742562cbfa70212e1c0f6be3d863d9702a8bee2b9115cf3e17f89d00b8b0"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 1,
+      "question": "保存游戏进度\n\n确认保存这个存档？\n\n否\n确认",
+      "oldOriginTime": 1796309656189.37,
+      "newOriginTime": 1796309705611.745,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796309705496.65
+        },
+        {
+          "text": "正在将游戏进度写入浏览器，请稍候…",
+          "epochMs": 1796309705530.3198
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796309705536.7998
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796309705525.665,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 1,
+          "phase": "committed",
+          "epochMs": 1796309705527.7148,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 2,
+          "phase": "begin",
+          "epochMs": 1796309705535.15,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 2,
+          "phase": "committed",
+          "epochMs": 1796309705535.825,
+          "delayMs": 0,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796309705566.5798,
+      "closeRequestMs": 1796309705568,
+      "closedMs": 1796309705581,
+      "completionMinusCommitMs": 0.975,
+      "waitingMs": 6.48,
+      "closeAfterCompletionMs": 31.2,
+      "offered": [
+        1,
+        4
+      ],
+      "loaded": {
+        "chapter": "late",
+        "jpegSha256": "989b246dce19a681de336680b2443809685622936c3ad6f1a4e95d370ebed3cf",
+        "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7",
+        "distance": {
+          "early": 83.708,
+          "late": 0.0
+        }
+      }
+    },
+    "new-delay": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+      "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+      "before": {
+        "slots": {
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 18955,
+        "sha256": "a23e6ffadbd2361717cda5ec21e7add89fcd58a56bbec4d4f0e559867b7019b3"
+      },
+      "reopened": {
+        "slots": {
+          "1": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 1,
+      "question": "保存游戏进度\n\n确认保存这个存档？\n\n否\n确认",
+      "oldOriginTime": 1796309656199,
+      "newOriginTime": 1796309753830.25,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796309752533.595
+        },
+        {
+          "text": "正在将游戏进度写入浏览器，请稍候…",
+          "epochMs": 1796309752565.365
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796309753773.415
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796309752571.54,
+          "delayMs": 1200,
+          "fail": false
+        },
+        {
+          "n": 1,
+          "phase": "committed",
+          "epochMs": 1796309753772.75,
+          "delayMs": 1200,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796309753798.68,
+      "closeRequestMs": 1796309753799,
+      "closedMs": 1796309753809,
+      "completionMinusCommitMs": 0.665,
+      "waitingMs": 1208.05,
+      "closeAfterCompletionMs": 25.585,
+      "offered": [
+        1,
+        4
+      ],
+      "loaded": {
+        "chapter": "late",
+        "jpegSha256": "35ac2a45fd3146406c63e28af4c5bd0509795942487d6e28e05f27239681cdd4",
+        "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7",
+        "distance": {
+          "early": 83.708,
+          "late": 0.0
+        }
+      }
+    },
+    "new-dual": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+      "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+      "before": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+      },
+      "reopened": {
+        "slots": {
+          "0": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "4f3b70010653e9d5c46b4ae038d01c2b1d143b4d7e26c9b815f5a879d3892c0f"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 0,
+      "question": "保存游戏进度\n\n覆盖已有存档？\n\n否\n确认",
+      "oldOriginTime": 1796309719368.65,
+      "newOriginTime": 1796309760283.33,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796309760184.61
+        },
+        {
+          "text": "正在将游戏进度写入浏览器，请稍候…",
+          "epochMs": 1796309760215.975
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796309760231.365
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796309760204.5051,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 1,
+          "phase": "committed",
+          "epochMs": 1796309760205.8052,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 2,
+          "phase": "begin",
+          "epochMs": 1796309760230.135,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 2,
+          "phase": "committed",
+          "epochMs": 1796309760230.76,
+          "delayMs": 0,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796309760247.8252,
+      "closeRequestMs": 1796309760249,
+      "closedMs": 1796309760260,
+      "completionMinusCommitMs": 0.605,
+      "waitingMs": 15.39,
+      "closeAfterCompletionMs": 17.635,
+      "offered": [
+        0,
+        4
+      ],
+      "loaded": {
+        "chapter": "late",
+        "jpegSha256": "fd47efc32b16eece95cdbff6a57151bca7f99c6eefabe3e8cfb961f47b0d6f29",
+        "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7",
+        "distance": {
+          "early": 83.708,
+          "late": 0.0
+        }
+      },
+      "cancelled": {
+        "slot": 4,
+        "archiveSha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+      }
+    },
+    "new-fault": {
+      "mode": "webgpu",
+      "adapter": "compatibility",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+      "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+      "before": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+      },
+      "reopened": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd"
+        },
+        "bytes": 34150,
+        "sha256": "36990ba186815ecfc172d00792827effa1e90b6b530115cb453bcf35666032aa"
+      },
+      "sourceSlot": 0,
+      "targetSlot": 4,
+      "question": "保存游戏进度\n\n进度尚未保存。浏览器存储空间不足。请保持页面打开，处理后重试。\n\n重试保存",
+      "oldOriginTime": 1796309656207.075,
+      "newOriginTime": 1796309727828.42,
+      "changes": [
+        {
+          "text": "进度尚未保存。浏览器存储空间不足。请保持页面打开，处理后重试。",
+          "epochMs": 1796309727730.1301
+        },
+        {
+          "text": "正在将游戏进度写入浏览器，请稍候…",
+          "epochMs": 1796309727734.95
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796309727741.27
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796309726697.28,
+          "delayMs": 400,
+          "fail": true
+        },
+        {
+          "n": 1,
+          "phase": "reject",
+          "epochMs": 1796309727097.51,
+          "delayMs": 400,
+          "fail": true
+        },
+        {
+          "n": 2,
+          "phase": "begin",
+          "epochMs": 1796309727108.505,
+          "delayMs": 400,
+          "fail": true
+        },
+        {
+          "n": 2,
+          "phase": "reject",
+          "epochMs": 1796309727509.03,
+          "delayMs": 400,
+          "fail": true
+        },
+        {
+          "n": 3,
+          "phase": "begin",
+          "epochMs": 1796309727739.295,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 3,
+          "phase": "committed",
+          "epochMs": 1796309727740.305,
+          "delayMs": 0,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796309727765.7651,
+      "closeRequestMs": 1796309727768,
+      "closedMs": 1796309727786,
+      "completionMinusCommitMs": 0.965,
+      "waitingMs": 6.32,
+      "closeAfterCompletionMs": 26.73,
+      "offered": [
+        0,
+        4
+      ],
+      "loaded": {
+        "chapter": "early",
+        "jpegSha256": "da27011d3ac86827d962e0830d2439c3a32f1967f37b15f22663cf650eb4477e",
+        "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcba0d7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d",
+        "distance": {
+          "early": 0.014,
+          "late": 83.694
+        }
+      },
+      "failure": {
+        "prompt": "保存游戏进度\n\n进度尚未保存。浏览器存储空间不足。请保持页面打开，处理后重试。\n\n重试保存",
+        "archiveSha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+        "events": [
+          {
+            "n": 1,
+            "phase": "begin",
+            "epochMs": 1796309726697.28,
+            "delayMs": 400,
+            "fail": true
+          },
+          {
+            "n": 1,
+            "phase": "reject",
+            "epochMs": 1796309727097.51,
+            "delayMs": 400,
+            "fail": true
+          },
+          {
+            "n": 2,
+            "phase": "begin",
+            "epochMs": 1796309727108.505,
+            "delayMs": 400,
+            "fail": true
+          },
+          {
+            "n": 2,
+            "phase": "reject",
+            "epochMs": 1796309727509.03,
+            "delayMs": 400,
+            "fail": true
+          }
+        ]
+      }
+    },
+    "touch-slots": {
+      "mode": "webgl2",
+      "adapter": "webgl2",
+      "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+      "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+      "before": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+      },
+      "reopened": {
+        "slots": {
+          "0": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 34150,
+        "sha256": "8f3608c716eb214e794b138d160da99781aa3a3f4e3741610aa0800a7a351a44"
+      },
+      "sourceSlot": 4,
+      "targetSlot": 0,
+      "question": "保存游戏进度\n\n覆盖已有存档？\n\n否\n确认",
+      "oldOriginTime": 1796309399452.29,
+      "newOriginTime": 1796309455087.465,
+      "changes": [
+        {
+          "text": "正在保存…",
+          "epochMs": 1796309454994.435
+        },
+        {
+          "text": "正在将游戏进度写入浏览器，请稍候…",
+          "epochMs": 1796309455024.445
+        },
+        {
+          "text": "保存完成",
+          "epochMs": 1796309455030.1401
+        }
+      ],
+      "opfs": [
+        {
+          "n": 1,
+          "phase": "begin",
+          "epochMs": 1796309455029.09,
+          "delayMs": 0,
+          "fail": false
+        },
+        {
+          "n": 1,
+          "phase": "committed",
+          "epochMs": 1796309455029.72,
+          "delayMs": 0,
+          "fail": false
+        }
+      ],
+      "afterPaintMs": 1796309455060.5352,
+      "closeRequestMs": 1796309455062,
+      "closedMs": 1796309455070,
+      "completionMinusCommitMs": 0.42,
+      "waitingMs": 5.695,
+      "closeAfterCompletionMs": 31.86,
+      "offered": [
+        0,
+        4
+      ],
+      "loaded": {
+        "chapter": "late",
+        "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+        "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8",
+        "distance": {
+          "early": 83.597,
+          "late": 0.667
+        }
+      },
+      "cancelled": {
+        "slot": 4,
+        "archiveSha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+      },
+      "touch": {
+        "viewport": [
+          844,
+          390
+        ],
+        "output": [
+          600,
+          340
+        ],
+        "steps": [
+          {
+            "before": 0,
+            "after": 1,
+            "selected": "1"
+          },
+          {
+            "before": 1,
+            "after": 0,
+            "selected": "0"
+          },
+          {
+            "before": 1,
+            "after": 0,
+            "selected": "0"
+          }
+        ],
+        "stepContactMs": [
+          149.4,
+          149.5,
+          133.2
+        ],
+        "documents": [
+          {
+            "originTime": 1796309399452.29,
+            "events": [
+              {
+                "type": "pointerdown",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 38055.85500000045
+              },
+              {
+                "type": "pointerup",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 38220.90000000037
+              },
+              {
+                "type": "pointerdown",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 41153.94000000134
+              },
+              {
+                "type": "pointerup",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 41324.16000000015
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 44236.96499999985
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 44386.59500000067
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 45086.94000000134
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 45219.895000001416
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 45920.11000000127
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 46053.31000000052
+              },
+              {
+                "type": "pointerdown",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 49203.9299999997
+              },
+              {
+                "type": "pointerup",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 49370.47499999963
+              },
+              {
+                "type": "pointerdown",
+                "control": "circle",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 51070.515000000596
+              },
+              {
+                "type": "pointerup",
+                "control": "circle",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 51236.33999999985
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 52155.00999999978
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 52303.515000000596
+              },
+              {
+                "type": "pointerdown",
+                "control": "cancel",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 53003.49000000022
+              },
+              {
+                "type": "pointerup",
+                "control": "cancel",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 53136.794999999925
+              },
+              {
+                "type": "pointerdown",
+                "control": "next-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 53920.085000000894
+              },
+              {
+                "type": "pointerup",
+                "control": "next-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54069.47499999963
+              },
+              {
+                "type": "pointerdown",
+                "control": "previous-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54153.69000000134
+              },
+              {
+                "type": "pointerup",
+                "control": "previous-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54303.21499999985
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54403.47000000067
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54536.78500000015
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 55286.15500000119
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 55419.75999999978
+              }
+            ]
+          },
+          {
+            "points": 1,
+            "viewport": [
+              844,
+              390
+            ],
+            "originTime": 1796309455087.465,
+            "events": [
+              {
+                "type": "pointerdown",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 51152.64499999955
+              },
+              {
+                "type": "pointerup",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 51318.27500000037
+              },
+              {
+                "type": "pointerdown",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54218.48500000127
+              },
+              {
+                "type": "pointerup",
+                "control": "start",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 54385.64499999955
+              },
+              {
+                "type": "pointerdown",
+                "control": "previous-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 90400.22000000067
+              },
+              {
+                "type": "pointerup",
+                "control": "previous-slot",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 90533.42500000075
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 90633.28500000015
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 90766.75999999978
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 91467.28000000119
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 91599.65000000037
+              },
+              {
+                "type": "pointerdown",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 92299.57500000112
+              },
+              {
+                "type": "pointerup",
+                "control": "ok",
+                "pointer": "touch",
+                "trusted": true,
+                "at": 92433.1950000003
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,487 @@
+{
+  "schema": 1,
+  "site": "local-static",
+  "titleId": "PCSG00214",
+  "browser": "158.0.4370.45",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "ranking": "original",
+  "gameThreads": 3,
+  "queueLagRuleMs": 150,
+  "physicalAndroid": false,
+  "desktopTouchEmulation": false,
+  "sustainedFpsMeasured": false,
+  "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed+b2c8ec900ca5ebeb6ef613b5ee0988781dccc2893e97cf875d14da2a27439a47+8329a464552cb15ec2871c68165240879a8cb7b1fba8092133d4dd8b679be1e9",
+  "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf",
+  "uiGraphicsSha256": "1440b5c35949cc84d701f63168e7e149d6b388c65c870ab01383e78ca4d7ded8",
+  "patches": {
+    "vitaslop-yuv-chroma-shift.patch": "b2c8ec900ca5ebeb6ef613b5ee0988781dccc2893e97cf875d14da2a27439a47",
+    "vitaslop-portable-integer-shaders.patch": "8329a464552cb15ec2871c68165240879a8cb7b1fba8092133d4dd8b679be1e9"
+  },
+  "installed": {
+    "count": 63,
+    "bytes": 932007417,
+    "sha256": "1a3cc215e3f983fc5bce7067faf237896f78a049a555449a8834be12e33687e9"
+  },
+  "drawProbeControl": {
+    "scope": "startup-probe-only",
+    "source": "pinned-upstream-portable.wgsl",
+    "sha256": "a34ada113259a24f68a71856bbb85091f42c790fd4bdcc5f03f62e078b23e35d",
+    "gameCoreUnchanged": true
+  },
+  "trials": {
+    "virgl": {
+      "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+      "backend": "compatibility",
+      "source": "render-worker",
+      "selected": {
+        "mode": "compatibility",
+        "power": "high-performance",
+        "vendor": "",
+        "architecture": "",
+        "isFallbackAdapter": false,
+        "software": false,
+        "compatibility": true,
+        "texturePipeline": true,
+        "textureChroma": "shift",
+        "drawPipeline": true
+      },
+      "controls": {
+        "shift": {
+          "created": true,
+          "wgslErrors": []
+        },
+        "division": {
+          "created": false,
+          "wgslErrors": [],
+          "name": "GPUPipelineError",
+          "reason": "internal",
+          "diagnostic": "0:8(2): error: could not implicitly convert return value to uint, in function `_uv_2'"
+        }
+      },
+      "drawPipelineFailures": 0,
+      "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf",
+      "uiGraphicsSha256": "1440b5c35949cc84d701f63168e7e149d6b388c65c870ab01383e78ca4d7ded8",
+      "gameWorkerQuery": "?smp=1&uiSaveDialog=1&uiGpu=high-performance&uiMode=compatibility",
+      "pictureEvidence": {
+        "warningSha256": "71597d48b50c1d8f18252c5068263a6b2113ec99a39ca806ef67aa22ba7dd589",
+        "warningCapturedByMs": 15816,
+        "openingSha256": "96cafd7ccb74210c2f3902fc3ddfd33ef18fb01b493340b1a78fdd0ab356188e",
+        "nextOpeningSha256": "ff7023d802058b9c16fca1be7ca1052f6c1decbffdb77fad67adf22b1eb9d124",
+        "opCapturedByMs": 116256,
+        "nextOpCapturedByMs": 118199,
+        "sampleWidth": 160,
+        "sampleHeight": 90,
+        "meanRgbDifference": 37.85025462962963,
+        "sampleDelayRequestedMs": 1600
+      },
+      "openingScreenshotMeanRgbDifference": 38.721,
+      "loadedSlot": 4,
+      "chapter": "いつかの１ヶ月間",
+      "chapterSha256": "e7115a03c16fb08c93a14c2e2af7a0a6cae8108cf67876a4896e3c5ba3f6ce46",
+      "chapterArtDistance": {
+        "early": 83.681,
+        "late": 0.028
+      },
+      "graphicsValidationErrorsDuringGame": 0,
+      "renderDiagnostics": {
+        "reports": 225,
+        "errorReports": 0
+      },
+      "sameOriginStaticRequests": 296,
+      "sourceRecords": {
+        "probe.json": "4ba1d9caf0dc760dabd4d56e1fd13dd14c5e06879b94667453f92181f5eeef4f",
+        "diagnostics.json": "4bb2fbf510b1c77a9fc367b0a22b04ab6e5a73a50d24470f5c56954afce88e1b",
+        "game.json": "85ce59e5959faf3c2ee0ecb67da203ed4d066c5ba3874ef30036817c677763db",
+        "chapter.json": "571c3047ccf0f607b959a8c27e538892ec5fdf43c7e6360502a62eb24745a580"
+      }
+    },
+    "desktop": {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "backend": "compatibility",
+      "source": "render-worker",
+      "selected": {
+        "mode": "compatibility",
+        "power": "high-performance",
+        "vendor": "nvidia",
+        "architecture": "",
+        "isFallbackAdapter": false,
+        "software": false,
+        "compatibility": true,
+        "texturePipeline": true,
+        "textureChroma": "shift",
+        "drawPipeline": true
+      },
+      "controls": {
+        "shift": {
+          "created": true,
+          "wgslErrors": []
+        },
+        "division": {
+          "created": true,
+          "wgslErrors": []
+        }
+      },
+      "drawPipelineFailures": 0,
+      "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf",
+      "uiGraphicsSha256": "1440b5c35949cc84d701f63168e7e149d6b388c65c870ab01383e78ca4d7ded8",
+      "gameWorkerQuery": "?smp=1&uiSaveDialog=1&uiGpu=high-performance&uiMode=compatibility",
+      "pictureEvidence": {
+        "warningSha256": "9994c8e056728fd21da837d92d1d58aed795187aec1a5710ea725ed9c7d404f4",
+        "warningCapturedByMs": 9776,
+        "openingSha256": "901cd049fa7ab1bf6bf90f55842eae8149df481aa6796291e78533d1a44e4ea2",
+        "nextOpeningSha256": "510e7e360e582b0e27f92bba7fcd76bcd297b8540ba2a641d2c9fe2e114afce5",
+        "opCapturedByMs": 43264,
+        "nextOpCapturedByMs": 45073,
+        "sampleWidth": 160,
+        "sampleHeight": 90,
+        "meanRgbDifference": 34.604745370370374,
+        "sampleDelayRequestedMs": 1600
+      },
+      "openingScreenshotMeanRgbDifference": 35.529,
+      "loadedSlot": 4,
+      "chapter": "いつかの１ヶ月間",
+      "chapterSha256": "cfc57ec3bc1e692a1083e9dabcbf1afc631ff1ad83600d5e067ac096f0671bc5",
+      "chapterArtDistance": {
+        "early": 83.694,
+        "late": 0.014
+      },
+      "graphicsValidationErrorsDuringGame": 0,
+      "renderDiagnostics": {
+        "reports": 91,
+        "errorReports": 0
+      },
+      "sameOriginStaticRequests": 315,
+      "sourceRecords": {
+        "probe.json": "25bc2f8f2fc69e6d18f7189be43e5f9b3cdc65e8af0ef1468dd8f7231131c08d",
+        "diagnostics.json": "4e77b2bf0d72ce09ad1cbddcf7ba7e2ab71862d7cd70617fd7c8cc08e75c2795",
+        "game.json": "834265ce059a85f54b55da2daf3bc41da1e9dc138106e00fe726b522638981a1",
+        "chapter.json": "51e5141083dca31012441a3cefb14291ecb5001d94e40b9a76f62cbe56b8496c"
+      }
+    },
+    "fallback": {
+      "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+      "backend": "webgl2",
+      "source": "render-worker",
+      "selected": {
+        "mode": "webgl2",
+        "power": "",
+        "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3)",
+        "software": false
+      },
+      "controls": {
+        "shift": {
+          "created": true,
+          "wgslErrors": []
+        },
+        "division": {
+          "created": false,
+          "wgslErrors": [],
+          "name": "GPUPipelineError",
+          "reason": "internal",
+          "diagnostic": "0:8(2): error: could not implicitly convert return value to uint, in function `_uv_2'"
+        }
+      },
+      "drawPipelineFailures": 3,
+      "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf",
+      "uiGraphicsSha256": "1440b5c35949cc84d701f63168e7e149d6b388c65c870ab01383e78ca4d7ded8",
+      "gameWorkerQuery": "?smp=1&uiSaveDialog=1&uiGpu=&uiMode=webgl2",
+      "pictureEvidence": {
+        "warningSha256": "3bfdf4767fb8eaa5e6d83f3f5191c36758b462c435c2c593bca5069f737d00ff",
+        "warningCapturedByMs": 3643,
+        "openingSha256": "aa3e451b180b16f80b07c5e8af174d62af5c60270ce5736dc37051240d1ab702",
+        "nextOpeningSha256": "99b4798d51d0cb7d8aaab862ee416a716661f4f7d01839d9569d1440d009b739",
+        "opCapturedByMs": 50534,
+        "nextOpCapturedByMs": 52438,
+        "sampleWidth": 160,
+        "sampleHeight": 90,
+        "meanRgbDifference": 31.48238425925926,
+        "sampleDelayRequestedMs": 1600
+      },
+      "openingScreenshotMeanRgbDifference": 32.209,
+      "loadedSlot": 4,
+      "chapter": "いつかの１ヶ月間",
+      "chapterSha256": "fea17029b4646b5f4aa56e3a5d5043be8caef529048a2e4aff933e662c6c7f56",
+      "chapterArtDistance": {
+        "early": 83.681,
+        "late": 0.028
+      },
+      "graphicsValidationErrorsDuringGame": 0,
+      "renderDiagnostics": {
+        "reports": 115,
+        "errorReports": 0
+      },
+      "sameOriginStaticRequests": 312,
+      "sourceRecords": {
+        "probe.json": "7fd106dfdb163f0b79697f135a0990d2203112905f24a911f8ac92afee1eb02d",
+        "diagnostics.json": "8fed12a15075e9e5b1a3c681986f55fb45e717d9b90e90d307ce3426514cfe18",
+        "game.json": "46a9f58421305c8f93f0aff37289458cfec51965353d99366343ffc585a2d621",
+        "chapter.json": "94a52568e1b62407708f29d60fa2df5660bb3877df7e737f93ce92a4e5d5f94c"
+      },
+      "drawControlSha256": "a34ada113259a24f68a71856bbb85091f42c790fd4bdcc5f03f62e078b23e35d",
+      "webgpuFailure": "draw-pipeline-failed"
+    }
+  },
+  "numericValidation": {
+    "testScript": {
+      "path": "tests/portable-shaders.mjs",
+      "sha256": "f84e21fbb0e4207817bc3ee503dfcd3f1c86f7eb3153fc383488d8ff56d59a3f"
+    },
+    "sourceShaders": {
+      "texenc": {
+        "path": "projects/vitaslop-platform/src/texenc.wgsl",
+        "sha256": "9c39346385c00d5019e758ed8080d8f39478b12b539ca2bbea18ef8bd2222c1e"
+      },
+      "portable": {
+        "path": "projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl",
+        "sha256": "4264fe8ecf9bc52f1aea262edeca1bfcd9f8e54f7f966aa2b5bba9fcb2f07d9f"
+      }
+    },
+    "buildReceipt": {
+      "sha256": "1c015b1cd27ec2444d4c6f14342bc554e0ee8eed33762f94123aa696c816af0c",
+      "upstream": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e",
+      "sourceTree": "47bcc196e7a5ade7a8dc461b80e22e506cdd7d7d",
+      "patches": [
+        {
+          "name": "vitaslop-firmware.patch",
+          "sha256": "8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8"
+        },
+        {
+          "name": "vitaslop-playback.patch",
+          "sha256": "d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8"
+        },
+        {
+          "name": "vitaslop-battle.patch",
+          "sha256": "00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee"
+        },
+        {
+          "name": "vitaslop-fsr1.patch",
+          "sha256": "43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8"
+        },
+        {
+          "name": "vitaslop-compat-depth.patch",
+          "sha256": "541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9"
+        },
+        {
+          "name": "vitaslop-webgl2.patch",
+          "sha256": "ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30"
+        },
+        {
+          "name": "vitaslop-rtt-window-views.patch",
+          "sha256": "c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef"
+        },
+        {
+          "name": "vitaslop-save-dialog.patch",
+          "sha256": "291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb"
+        },
+        {
+          "name": "vitaslop-save-commit.patch",
+          "sha256": "04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba"
+        },
+        {
+          "name": "vitaslop-save-profiles.patch",
+          "sha256": "5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed"
+        },
+        {
+          "name": "vitaslop-yuv-chroma-shift.patch",
+          "sha256": "b2c8ec900ca5ebeb6ef613b5ee0988781dccc2893e97cf875d14da2a27439a47"
+        },
+        {
+          "name": "vitaslop-portable-integer-shaders.patch",
+          "sha256": "8329a464552cb15ec2871c68165240879a8cb7b1fba8092133d4dd8b679be1e9"
+        }
+      ],
+      "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf"
+    },
+    "reference": "Node Float16Array plus guest finite saturation and signed canonical NaN; independent CPU integer division and bit counting",
+    "scope": "Content-free numeric correctness only; no game assets, no frame-rate or performance claim",
+    "groups": {
+      "virgl": {
+        "timestamp": "2026-12-04T11:30:11.142Z",
+        "browser": "158.0.4370.45",
+        "node": "v26.14.0",
+        "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+        "adapter": {
+          "vendor": "",
+          "architecture": "",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "devices": [
+          {
+            "vendorId": 6900,
+            "deviceId": 4176,
+            "vendorString": "Google Inc. (Mesa)",
+            "deviceString": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+            "driverVendor": "Mesa",
+            "driverVersion": "25.2.8"
+          }
+        ],
+        "features": [
+          "dual-source-blending",
+          "float32-blendable",
+          "texture-component-swizzle",
+          "texture-compression-bc"
+        ],
+        "compiledEntries": [
+          "convert_yuv420p2_tex",
+          "convert_yuv420p2",
+          "decode_raw",
+          "halve",
+          "decode_bc",
+          "decode_pvrtc",
+          "copy_rows"
+        ],
+        "comparedWords": 1690171,
+        "mismatchCount": 0,
+        "validationErrors": [],
+        "cases": [
+          {
+            "name": "f16-rounding-and-packing",
+            "invocations": 253978,
+            "comparedWords": 507956,
+            "inputSha256": "bfc17a5a924f0033930ba06ab7358b742ebca072c2583a08ec22d7539dca7760",
+            "expectedSha256": "9139808c2d5c81b294a4ae653b98cff293e719088fe441cacd86cc770a5480e5",
+            "actualSha256": "9139808c2d5c81b294a4ae653b98cff293e719088fe441cacd86cc770a5480e5",
+            "mismatchCount": 0
+          },
+          {
+            "name": "rgb565-all-65536-colours",
+            "invocations": 65536,
+            "comparedWords": 65536,
+            "inputSha256": "4a35a59aabf394adb1d83cda6d3c2e799553e35ba7e4ee55537c8add209532a7",
+            "expectedSha256": "0c46b163e4523fd252c8d5b3322911a25bf8d22d8201f8eada6e61905f4c38d0",
+            "actualSha256": "0c46b163e4523fd252c8d5b3322911a25bf8d22d8201f8eada6e61905f4c38d0",
+            "mismatchCount": 0
+          },
+          {
+            "name": "trailing-zero-count",
+            "invocations": 65613,
+            "comparedWords": 65613,
+            "inputSha256": "77879296f4790d9d788dae2d87232c177823f3373caab57a723e3c954a54daa1",
+            "expectedSha256": "993a65bcb5b289f7d335d8f13d68b271cee5c89c0389869dd34c9bc7fccf0d7d",
+            "actualSha256": "993a65bcb5b289f7d335d8f13d68b271cee5c89c0389869dd34c9bc7fccf0d7d",
+            "mismatchCount": 0
+          },
+          {
+            "name": "pvrtc-wrap-boundaries",
+            "invocations": 2490,
+            "comparedWords": 2490,
+            "inputSha256": "6c1107031fa98ed2f9f798d6e0370b4279567b31dcf263c2acc3ec073d5d3f4c",
+            "expectedSha256": "fec846e381463a617c88a557e016a86ca817558637d67cc1e418007c412adb11",
+            "actualSha256": "fec846e381463a617c88a557e016a86ca817558637d67cc1e418007c412adb11",
+            "mismatchCount": 0
+          },
+          {
+            "name": "bc3-all-endpoints-and-selectors",
+            "invocations": 65536,
+            "comparedWords": 1048576,
+            "inputSha256": "2d892784190ccc86c807d7df1c0b69742f5e8cbc39bb2ad00ebe97c545bd861c",
+            "expectedSha256": "e31ea06bb2ccaa7c88bb32722de693ccc76bed67f2715866d400e16aec0dc1c0",
+            "actualSha256": "e31ea06bb2ccaa7c88bb32722de693ccc76bed67f2715866d400e16aec0dc1c0",
+            "mismatchCount": 0
+          }
+        ],
+        "sourceRecordSha256": "a4d7f1c2286bed91691fc85f46d6891a5029cf11043c53929def6562a9b32d86"
+      },
+      "desktop": {
+        "timestamp": "2026-12-04T11:30:09.384Z",
+        "browser": "158.0.4370.45",
+        "node": "v26.14.0",
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "devices": [
+          {
+            "vendorId": 4318,
+            "deviceId": 12056,
+            "vendorString": "",
+            "deviceString": "",
+            "driverVendor": "Nvidia",
+            "driverVersion": "595.99.02"
+          },
+          {
+            "vendorId": 32902,
+            "deviceId": 32103,
+            "vendorString": "",
+            "deviceString": "",
+            "driverVendor": "",
+            "driverVersion": ""
+          }
+        ],
+        "features": [
+          "dual-source-blending",
+          "float32-blendable",
+          "texture-component-swizzle",
+          "texture-compression-bc"
+        ],
+        "compiledEntries": [
+          "convert_yuv420p2_tex",
+          "convert_yuv420p2",
+          "decode_raw",
+          "halve",
+          "decode_bc",
+          "decode_pvrtc",
+          "copy_rows"
+        ],
+        "comparedWords": 1690171,
+        "mismatchCount": 0,
+        "validationErrors": [],
+        "cases": [
+          {
+            "name": "f16-rounding-and-packing",
+            "invocations": 253978,
+            "comparedWords": 507956,
+            "inputSha256": "bfc17a5a924f0033930ba06ab7358b742ebca072c2583a08ec22d7539dca7760",
+            "expectedSha256": "9139808c2d5c81b294a4ae653b98cff293e719088fe441cacd86cc770a5480e5",
+            "actualSha256": "9139808c2d5c81b294a4ae653b98cff293e719088fe441cacd86cc770a5480e5",
+            "mismatchCount": 0
+          },
+          {
+            "name": "rgb565-all-65536-colours",
+            "invocations": 65536,
+            "comparedWords": 65536,
+            "inputSha256": "4a35a59aabf394adb1d83cda6d3c2e799553e35ba7e4ee55537c8add209532a7",
+            "expectedSha256": "0c46b163e4523fd252c8d5b3322911a25bf8d22d8201f8eada6e61905f4c38d0",
+            "actualSha256": "0c46b163e4523fd252c8d5b3322911a25bf8d22d8201f8eada6e61905f4c38d0",
+            "mismatchCount": 0
+          },
+          {
+            "name": "trailing-zero-count",
+            "invocations": 65613,
+            "comparedWords": 65613,
+            "inputSha256": "77879296f4790d9d788dae2d87232c177823f3373caab57a723e3c954a54daa1",
+            "expectedSha256": "993a65bcb5b289f7d335d8f13d68b271cee5c89c0389869dd34c9bc7fccf0d7d",
+            "actualSha256": "993a65bcb5b289f7d335d8f13d68b271cee5c89c0389869dd34c9bc7fccf0d7d",
+            "mismatchCount": 0
+          },
+          {
+            "name": "pvrtc-wrap-boundaries",
+            "invocations": 2490,
+            "comparedWords": 2490,
+            "inputSha256": "6c1107031fa98ed2f9f798d6e0370b4279567b31dcf263c2acc3ec073d5d3f4c",
+            "expectedSha256": "fec846e381463a617c88a557e016a86ca817558637d67cc1e418007c412adb11",
+            "actualSha256": "fec846e381463a617c88a557e016a86ca817558637d67cc1e418007c412adb11",
+            "mismatchCount": 0
+          },
+          {
+            "name": "bc3-all-endpoints-and-selectors",
+            "invocations": 65536,
+            "comparedWords": 1048576,
+            "inputSha256": "2d892784190ccc86c807d7df1c0b69742f5e8cbc39bb2ad00ebe97c545bd861c",
+            "expectedSha256": "e31ea06bb2ccaa7c88bb32722de693ccc76bed67f2715866d400e16aec0dc1c0",
+            "actualSha256": "e31ea06bb2ccaa7c88bb32722de693ccc76bed67f2715866d400e16aec0dc1c0",
+            "mismatchCount": 0
+          }
+        ],
+        "sourceRecordSha256": "0f2a39b52025ecf84d81b0c4df7596c16db0dbff0df93cc1df353a2bf4cf24a9"
+      }
+    }
+  }
+}

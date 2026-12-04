@@ -1,0 +1,797 @@
+{
+  "site": "local-static",
+  "browser": "158.0.4370.45",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+  "titleId": "PCSG00214",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "physicalAndroid": false,
+  "ranking": "original",
+  "gameThreads": 3,
+  "queueLagRuleMs": 150,
+  "coreRevisions": {
+    "baseline": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba",
+    "candidate": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed"
+  },
+  "staticAssetSha256": {
+    "baseline": {
+      "ui/shell.js": "7cebd074acae237375fac33595b3788a35ae03b8b1eb602e3091956a5f4aa8eb",
+      "ui/files.js": "b2c7fdcb7c799525c13b492b920fa2b376876abfee2bc15881ca250437a4aa57",
+      "gamedata.js": "cc28865f366a061de20adf7b76b7bce2612a1b6ab43cbb98d57305989e087184"
+    },
+    "candidate": {
+      "ui/shell.js": "05508280328b5622b3c1341bdb6b946da2e256b3371d4ab8b11debb26146e5b2",
+      "ui/files.js": "e64a9f79fc25a4c19e0a47988642783f6b7c81fdda6e24bb6e765da3fea7364e",
+      "gamedata.js": "e24cc8987882d2f5159f61620c56910d30ba8032c51cd137a02412a0655b3101",
+      "ui/library-lock.js": "25f440e101b15d4e65fb0a1d04857e02e635c6edad961ebe558a849a04d20e28",
+      "ui/library-lock-worker.js": "eaa1465608bf6dee37457f10036efda22ecef98688edcefdaf19d6cc449d2b2a"
+    }
+  },
+  "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+  "fixture": {
+    "slots": {
+      "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+      "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+    },
+    "bytes": 34150,
+    "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+  },
+  "exportedBackup": {
+    "slots": {
+      "1": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+      "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+    },
+    "bytes": 34150,
+    "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870"
+  },
+  "trials": {
+    "old-native": {
+      "backend": "webgl2",
+      "output": [
+        960,
+        544
+      ],
+      "windowWebLocks": [
+        true,
+        true
+      ],
+      "documents": [
+        1796360768910.93,
+        1796360779254.58
+      ],
+      "attempts": {
+        "second-start": {
+          "status": "另一标签页正在游玩或写入文件，请稍后再试",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        },
+        "other-restore": {
+          "status": "另一标签页正在游玩或写入文件，请稍后再试",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "490f259c2d9fbe6aabb79d89884be8eb7717074178426d34d8001f5ed72f3b6a"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "06e198cf8b599e0aff5edf1f82d75428af97f37318e66436960ff9d9c499c0b3",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "cf4e0aeab8aa24bcb7e0fa1065891eacdb855bc884dc284260e7d7dbcec016df",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        }
+      },
+      "release": "quit",
+      "finalLoadSlots": [
+        0,
+        2,
+        4
+      ]
+    },
+    "old-missing": {
+      "backend": "webgl2",
+      "output": [
+        960,
+        544
+      ],
+      "windowWebLocks": [
+        false,
+        false
+      ],
+      "documents": [
+        1796360755384.54,
+        1796360765736.4,
+        1796360806933.03
+      ],
+      "attempts": {
+        "other-restore": {
+          "status": "已恢复游戏存档",
+          "confirmations": [
+            "恢复到配置 default 并覆盖同名游戏的存档？\nPCSG00214 · 3 file(s), 30292 bytes, 0 dir(s), 3 slot(s), 0 trophy set(s)"
+          ],
+          "after": {
+            "slots": {
+              "1": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "dcc463641ef75a7f148e48e3ed6d05b2de801523f5f4910f7b0db11edd941459",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        }
+      },
+      "finalLoadSlots": [
+        0,
+        2,
+        4
+      ],
+      "lostRestoredSlot": 1
+    },
+    "new-native": {
+      "backend": "webgl2",
+      "output": [
+        960,
+        544
+      ],
+      "windowWebLocks": [
+        true,
+        true
+      ],
+      "documents": [
+        1796362436149.33,
+        1796362447219.34,
+        1796362580765.335
+      ],
+      "attempts": {
+        "second-start": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        },
+        "other-restore": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "31300f040305570f5220ff1329cf846a3a3ddc7ffff73ce36fb2be0745018e6e"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "4962802e5964f90648c176e2f6cb6713b3b61dc5ac14d2eb3838d665c1ed3806",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "4de380286ae242c5bca560e7e1084cf63467723af04aaf0fc1fcbd44dedcd5a4",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.0,
+            "late": 83.708
+          },
+          "jpegSha256": "95d61702c42d3001c6133de685bd2873782261b420002ca0ee548b4a821bf152",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcb9fd7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        },
+        "final-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.0,
+            "late": 83.708
+          },
+          "jpegSha256": "6e92a00a92db3014210355246befbb2e4f4df39a0f3fbdf0efff7dada286a2b0",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcb9fd7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        }
+      },
+      "release": "quit",
+      "finalLoadSlots": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "reopened": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "3": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 64540,
+        "sha256": "1474390917b43733ff9db4351067d1308ae105f7ebb63535cd78e72f2c5c1e51"
+      }
+    },
+    "new-missing": {
+      "backend": "webgl2",
+      "output": [
+        960,
+        544
+      ],
+      "windowWebLocks": [
+        false,
+        false
+      ],
+      "documents": [
+        1796362435975.355,
+        1796362446339.58,
+        1796362569148.275
+      ],
+      "attempts": {
+        "second-start": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        },
+        "other-restore": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "1fdae4fa33c630d2d1962165b0d9efb074c4e007c97b7bd308b59746e229350e"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "fc8c211920968951683bd063616a33d44e54a5b91577eeac6852e23d0b121eef",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.708,
+            "late": 0.0
+          },
+          "jpegSha256": "525d13d9a74f9ae46b193d0e1dcd25b7341427d5e0706a5045fbac422eed3528",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.0,
+            "late": 83.708
+          },
+          "jpegSha256": "15b6c956edd9c2dd63aaebc25663e502b89c9bce74f06070fe7b0c9a95ce5750",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcb9fd7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        },
+        "final-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.0,
+            "late": 83.708
+          },
+          "jpegSha256": "30a067befed601f7b53229eb28b323d9cd79299a20232c32322ee0bdb318352d",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcb9fd7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        }
+      },
+      "release": "quit",
+      "finalLoadSlots": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "reopened": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "3": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 64540,
+        "sha256": "3a737279254501aa0a4e0e61bf7b10b92a40418ace4f854c5425598c2269cf7a"
+      }
+    },
+    "new-mixed": {
+      "backend": "compatibility",
+      "output": [
+        960,
+        544
+      ],
+      "windowWebLocks": [
+        true,
+        false
+      ],
+      "documents": [
+        1796362436229.58,
+        1796362446793.89,
+        1796362671400.605
+      ],
+      "attempts": {
+        "second-start": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        },
+        "other-restore": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "dbb9239d4f8604d74538cd9aa66c167e57758a0eb592fcf283785cd8f270e547"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.694,
+            "late": 0.014
+          },
+          "jpegSha256": "bc4abbab07432b0c9379536b060fa6cdd1579b0584938b580c49373005120b66",
+          "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.694,
+            "late": 0.014
+          },
+          "jpegSha256": "72fe262e4f4309bc133788e7b99bb5397ac1f68eb4f57010d3a2f055534af5e2",
+          "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "peer-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.014,
+            "late": 83.694
+          },
+          "jpegSha256": "3dae1712f3c81268c444019902ad27b001de80b2b9eef44d4264d85b5be0c198",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcba0d7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        },
+        "final-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.014,
+            "late": 83.694
+          },
+          "jpegSha256": "7aaa5f214acf566eb31938cf7a4c342e856c3501ef749def369985f5d904c02c",
+          "artRGB": "262a2d9b7c6e958573b19a78f3ddafcbcba94c403eaf907aeccfa4bfa27cbc8668debb8888604c9c5d49ebcba0d7ba8b9e7258be895c9f795c413027bb8e70e9ce9fb39b77a4714d"
+        }
+      },
+      "release": "close",
+      "finalLoadSlots": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "reopened": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "3": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 64540,
+        "sha256": "4c55bb6573634a0cb2637ed44a02beeadf4addce9936daa478a2077b1ef92a80"
+      }
+    },
+    "new-touch": {
+      "backend": "webgl2",
+      "output": [
+        600,
+        340
+      ],
+      "windowWebLocks": [
+        false,
+        false
+      ],
+      "documents": [
+        1796362436053.17,
+        1796362447112.265,
+        1796362595757.37
+      ],
+      "attempts": {
+        "second-start": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        },
+        "other-restore": {
+          "status": "另一标签页正在游玩或写入文件。请先在该页保存并退出，再回到这里重试。",
+          "confirmations": [],
+          "after": {
+            "slots": {
+              "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+              "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+            },
+            "bytes": 34150,
+            "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+          }
+        }
+      },
+      "ownerSaved": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 49345,
+        "sha256": "23116749c37a9613c2e5ec6016b58a2bb0292329ede674918785265a09248d74"
+      },
+      "pictures": {
+        "owner-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.597,
+            "late": 0.667
+          },
+          "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+          "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+        },
+        "peer-late": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.597,
+            "late": 0.667
+          },
+          "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+          "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+        },
+        "peer-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.722,
+            "late": 83.736
+          },
+          "jpegSha256": "bce8c7f994979efb5aaed842cf9d5dbeeaaf63913a99cee64a3a83888c9567cb",
+          "artRGB": "25282d9c7d6f958572b29b79f3ddb0cbcba84d403eb0927aedd0a4bea27bbc8667debb8888604c9e5f4bebcca0d6b98ba07359be895c9e785c433128bc8f72e8cd9fb29b76a3704c"
+        },
+        "final-early": {
+          "chapter": "early",
+          "distance": {
+            "early": 0.722,
+            "late": 83.736
+          },
+          "jpegSha256": "bce8c7f994979efb5aaed842cf9d5dbeeaaf63913a99cee64a3a83888c9567cb",
+          "artRGB": "25282d9c7d6f958572b29b79f3ddb0cbcba84d403eb0927aedd0a4bea27bbc8667debb8888604c9e5f4bebcca0d6b98ba07359be895c9e785c433128bc8f72e8cd9fb29b76a3704c"
+        }
+      },
+      "release": "close",
+      "finalLoadSlots": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "reopened": {
+        "slots": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "3": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "bytes": 64540,
+        "sha256": "e255bb1242d3600237f644174021779bd853694c9f720e92c090841553b1dddc"
+      },
+      "touch": {
+        "viewport": [
+          844,
+          390
+        ],
+        "gameContactsByDocument": [
+          12,
+          20,
+          6
+        ],
+        "peerWorkbenchContacts": [
+          {
+            "button": "panelCloseBtn",
+            "type": "touch",
+            "trusted": true
+          },
+          {
+            "button": "idleStartBtn",
+            "type": "touch",
+            "trusted": true
+          },
+          {
+            "button": "panelToggleBtn",
+            "type": "touch",
+            "trusted": true
+          },
+          {
+            "button": "panelTabSaves",
+            "type": "touch",
+            "trusted": true
+          },
+          {
+            "button": "恢复此游戏",
+            "type": "touch",
+            "trusted": true
+          }
+        ],
+        "slotSelections": {
+          "owner-source": [
+            4
+          ],
+          "owner-select": [
+            4,
+            3,
+            2
+          ],
+          "takeover-slot": [
+            4,
+            2
+          ],
+          "peer-early-slot": [
+            4,
+            2,
+            0
+          ],
+          "peer-select": [
+            4,
+            3
+          ],
+          "final-slot": [
+            4,
+            3
+          ]
+        },
+        "stepHoldMs": [
+          133.0,
+          133.6,
+          132.9,
+          133.3,
+          132.9,
+          133.6,
+          133.4
+        ]
+      }
+    }
+  },
+  "profileDeletion": {
+    "baseline": {
+      "profile": "handoff-test",
+      "prompts": [
+        "恢复到配置 handoff-test 并覆盖同名游戏的存档？\nPCSG00214 · 3 file(s), 30292 bytes, 0 dir(s), 3 slot(s), 0 trophy set(s)",
+        "永久删除 PCSG00214 在 handoff-test 中的游戏存档？"
+      ],
+      "initial": {
+        "default": {
+          "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0000.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        },
+        "named": null
+      },
+      "restored": {
+        "default": {
+          "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0000.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        },
+        "named": {
+          "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0001.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        }
+      },
+      "deleted": {
+        "default": null,
+        "named": {
+          "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0001.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "profile": "handoff-test",
+      "prompts": [
+        "恢复到配置 handoff-test 并覆盖同名游戏的存档？\nPCSG00214 · 3 file(s), 30292 bytes, 0 dir(s), 3 slot(s), 0 trophy set(s)",
+        "永久删除 PCSG00214 在 handoff-test 中的游戏存档？"
+      ],
+      "initial": {
+        "default": {
+          "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0000.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        },
+        "named": null
+      },
+      "restored": {
+        "default": {
+          "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0000.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        },
+        "named": {
+          "sha256": "24a644ee23c88de61496b7616ba66bfad2a7476284e8fe826f0931acea51f870",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0001.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        }
+      },
+      "deleted": {
+        "default": {
+          "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b",
+          "bytes": 34150,
+          "slots": [
+            "files/savedata0%3A/game0000.bin",
+            "files/savedata0%3A/game0004.bin"
+          ]
+        },
+        "named": null
+      }
+    }
+  },
+  "shellChecks": {
+    "lockChecks": {
+      "excludedThenAcquired": [
+        "both-to-sync",
+        "sync-to-both",
+        "sync-to-sync",
+        "writer-to-sync",
+        "sync-to-writer"
+      ],
+      "afterOwnerClose": "acquired"
+    },
+    "retainedProfile": "pending-profile",
+    "pinned": {
+      "namedListed": true,
+      "value": 2,
+      "cleared": true,
+      "named": null,
+      "original": 1
+    }
+  }
+}

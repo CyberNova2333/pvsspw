@@ -1,0 +1,554 @@
+{
+  "site": "local-static",
+  "browser": "158.0.4370.45",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+  "titleId": "PCSG00214",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "physicalAndroid": false,
+  "ranking": "original",
+  "gameThreads": 3,
+  "queueLagRuleMs": 150,
+  "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+  "fixture": {
+    "slots": {
+      "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+      "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+    },
+    "bytes": 34150,
+    "sha256": "041c02e5ee306be7b129e31a95a7a45b851c97dc4ea530949a53d3188668035b"
+  },
+  "method": "chrome.tabs.discard",
+  "shellSha256": {
+    "baseline": "05508280328b5622b3c1341bdb6b946da2e256b3371d4ab8b11debb26146e5b2",
+    "candidate": "f8de8f6b9654072877e2ae94ccd5d49b5d6fa855611d0ccbeb1f5c8e08243e00"
+  },
+  "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed",
+  "trials": {
+    "baseline": {
+      "gl": {
+        "backend": "webgl2",
+        "output": [
+          960,
+          544
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372144936.22,
+            1796372207056.83
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "启动环境已就绪"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "60d60673350311f421e3cc1f09dbe4ab8a1d1be4125e43eb42978381a87467ce",
+          "reactivated": "60d60673350311f421e3cc1f09dbe4ab8a1d1be4125e43eb42978381a87467ce",
+          "loaded": "60d60673350311f421e3cc1f09dbe4ab8a1d1be4125e43eb42978381a87467ce"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.708,
+              "late": 0.0
+            },
+            "jpegSha256": "9dadf43e2c26b592b082d1614347a841bb93541b5b0f3315cec321faa5c890d6",
+            "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.708,
+              "late": 0.0
+            },
+            "jpegSha256": "0b2d1dfc2109e05da904951f7182d3d62e005c8b79e87f3c973eacac4405b24b",
+            "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          }
+        }
+      },
+      "gpu": {
+        "backend": "compatibility",
+        "output": [
+          960,
+          544
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372269771.555,
+            1796372328430.83
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "启动环境已就绪"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "reactivated": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "loaded": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.694,
+              "late": 0.014
+            },
+            "jpegSha256": "1be442b94f7f4c4d26f7847e09bc464117e82a04c1d7b51feb19e11aeb0d9a1e",
+            "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.694,
+              "late": 0.014
+            },
+            "jpegSha256": "c2ea48c81729de9e3cb67796d42df4016b774135d2ca2e092387dbe2e9133c85",
+            "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          }
+        }
+      },
+      "touch-gl": {
+        "backend": "webgl2",
+        "output": [
+          600,
+          340
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372382420.98,
+            1796372441274.365
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "启动环境已就绪"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "reactivated": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "loaded": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          }
+        },
+        "touchContactsByDocument": [
+          11,
+          6
+        ]
+      },
+      "touch-gpu": {
+        "backend": "compatibility",
+        "output": [
+          600,
+          340
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372487556.275,
+            1796372605521.01
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "启动环境已就绪"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "37f4a20e4b6267a50fa170e0ed4809fed8f19c27b9d11825a20a8aa753cb5772",
+          "reactivated": "37f4a20e4b6267a50fa170e0ed4809fed8f19c27b9d11825a20a8aa753cb5772",
+          "loaded": "37f4a20e4b6267a50fa170e0ed4809fed8f19c27b9d11825a20a8aa753cb5772"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          }
+        },
+        "touchContactsByDocument": [
+          11,
+          6
+        ]
+      }
+    },
+    "candidate": {
+      "gl": {
+        "backend": "webgl2",
+        "output": [
+          960,
+          544
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796373045126.77,
+            1796373105216.125
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "浏览器已回收后台游戏页。重新启动游戏后，可在游戏内读取已有存档。"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "7438825fe963b5af219148d1bca58fb7d2551d9c5ed3f680688cee5732f3bde6",
+          "reactivated": "7438825fe963b5af219148d1bca58fb7d2551d9c5ed3f680688cee5732f3bde6",
+          "loaded": "7438825fe963b5af219148d1bca58fb7d2551d9c5ed3f680688cee5732f3bde6"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.708,
+              "late": 0.0
+            },
+            "jpegSha256": "5c07eae84f5ffe71cd23e24ccfe5cb08c262265f7ae5394ccabfc7417670fb11",
+            "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.708,
+              "late": 0.0
+            },
+            "jpegSha256": "f2fa46fa993a79343d977121e7907cb7d2972e40c7015c68003835964fd857a1",
+            "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          }
+        }
+      },
+      "gpu": {
+        "backend": "compatibility",
+        "output": [
+          960,
+          544
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372916417.815,
+            1796372968583.315
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "浏览器已回收后台游戏页。重新启动游戏后，可在游戏内读取已有存档。"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "2c26475ddb1130735d6eadc32e1fd250bd1455a387c133669fa44396df39aa7a",
+          "reactivated": "2c26475ddb1130735d6eadc32e1fd250bd1455a387c133669fa44396df39aa7a",
+          "loaded": "2c26475ddb1130735d6eadc32e1fd250bd1455a387c133669fa44396df39aa7a"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.694,
+              "late": 0.014
+            },
+            "jpegSha256": "27b2114c55a385b0c4c30b06e941a2b9d2444693e41d3c97666c4029608fe40e",
+            "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.694,
+              "late": 0.014
+            },
+            "jpegSha256": "e301047f4ff44e14b8aabf49a72fe7d9676a06d6b15d4f533bfaff22a48b599c",
+            "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+          }
+        }
+      },
+      "touch-gl": {
+        "backend": "webgl2",
+        "output": [
+          600,
+          340
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796372811606.945,
+            1796372866874.685
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "浏览器已回收后台游戏页。重新启动游戏后，可在游戏内读取已有存档。"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "reactivated": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+          "loaded": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          }
+        },
+        "touchContactsByDocument": [
+          11,
+          6
+        ]
+      },
+      "touch-gpu": {
+        "backend": "compatibility",
+        "output": [
+          600,
+          340
+        ],
+        "lifecycle": {
+          "documentOrigins": [
+            1796373068104.735,
+            1796373150212.41
+          ],
+          "tabSessionMarkerRetained": true,
+          "tabPositionRetained": true,
+          "discardCount": [
+            0,
+            1
+          ],
+          "browserState": "discarded (external)",
+          "wasDiscarded": true,
+          "returnedToWorkbench": true,
+          "status": "浏览器已回收后台游戏页。重新启动游戏后，可在游戏内读取已有存档。"
+        },
+        "archiveBytes": 49345,
+        "archiveSha256": {
+          "confirmed": "b14bf6acbdfc14dfc941dbd00e3beee1ce091f10eb05edb89e13073d9ad70efe",
+          "reactivated": "b14bf6acbdfc14dfc941dbd00e3beee1ce091f10eb05edb89e13073d9ad70efe",
+          "loaded": "b14bf6acbdfc14dfc941dbd00e3beee1ce091f10eb05edb89e13073d9ad70efe"
+        },
+        "slotSha256": {
+          "0": "175eaf67bf16d4e5211f76bcd9dbd47c22f8e03f0c23d4128355bcbfefb587fd",
+          "2": "eb3aae1fd93ee2ea12f864069e93bcd7b04db9ac40b6903b8a3ef2aa8acd42d4",
+          "4": "0766e857408cc122d874f2004f430cfbdaea6a8d722c3cb320594cf69c3529e0"
+        },
+        "loadMenu": [
+          0,
+          2,
+          4
+        ],
+        "loadedSlot": 2,
+        "pictures": {
+          "source": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          },
+          "restored": {
+            "chapter": "late",
+            "distance": {
+              "early": 83.597,
+              "late": 0.667
+            },
+            "jpegSha256": "a4d94b00013929751aa1eb626903b54c7ad92ffc715c45f58545e213586cadad",
+            "artRGB": "67bfe75a738c48555b817f7e4032346a25285bb1e55c4246708494484c545916156314117db5e13a8fe42176cc3e4a7b65181778494c2f55883f6aa11978dd3e609b82737a8ca4b8"
+          }
+        },
+        "touchContactsByDocument": [
+          11,
+          6
+        ]
+      }
+    }
+  },
+  "controls": {
+    "ordinaryReload": {
+      "origin": 1796373156865.345,
+      "wasDiscarded": false,
+      "playing": false,
+      "status": "启动环境已就绪",
+      "home": "劇場版 魔法少女まどか☆マギカ　The Battle Pentagram · PCSG00214"
+    },
+    "idleDiscard": {
+      "documentOrigins": [
+        1796373156865.345,
+        1796373158574.515
+      ],
+      "tabSessionMarkerRetained": true,
+      "tabPositionRetained": true,
+      "discardCount": [
+        1,
+        2
+      ],
+      "browserState": "discarded (external)",
+      "wasDiscarded": true,
+      "returnedToWorkbench": true,
+      "status": "启动环境已就绪"
+    }
+  }
+}

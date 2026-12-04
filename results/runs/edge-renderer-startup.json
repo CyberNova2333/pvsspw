@@ -1,0 +1,1862 @@
+{
+  "schema": 1,
+  "scope": "empty-library-static-startup-detection",
+  "gameplayMeasured": false,
+  "navigationTimingMeasured": false,
+  "sustainedFpsMeasured": false,
+  "physicalAndroid": false,
+  "browser": "158.0.4370.45",
+  "gpu": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+    "devices": [
+      {
+        "vendorId": 4318,
+        "deviceId": 12056,
+        "vendorString": "",
+        "deviceString": "",
+        "driverVendor": "Nvidia",
+        "driverVersion": "595.99.02"
+      },
+      {
+        "vendorId": 32902,
+        "deviceId": 32103,
+        "vendorString": "",
+        "deviceString": "",
+        "driverVendor": "",
+        "driverVersion": ""
+      }
+    ]
+  },
+  "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed+b2c8ec900ca5ebeb6ef613b5ee0988781dccc2893e97cf875d14da2a27439a47+8329a464552cb15ec2871c68165240879a8cb7b1fba8092133d4dd8b679be1e9",
+  "threadedWasmSha256": "85daa8a8b50c1381e29186166f6ab27ea353e1e70e5a3c4d519420677bea79cf",
+  "graphicsSha256": {
+    "baseline": "1440b5c35949cc84d701f63168e7e149d6b388c65c870ab01383e78ca4d7ded8",
+    "candidate": "7f04c3662230ef18f1d5a3181209aa07d563da63408bba5fb294bb44d62811c0"
+  },
+  "benchmark": {
+    "path": "bench/renderer-startup.mjs",
+    "sha256": "4314687cf8c620e0d135fd9fbc08b60df842449d5fa1e58406c9d76565f46134",
+    "measurement": "From first probe Worker construction to the final document reporting detection complete; milliseconds",
+    "normalSamplesPerVersionAndMode": 1,
+    "faultSamplesPerVersionAndMode": 2,
+    "faultOrder": [
+      "baseline",
+      "candidate",
+      "candidate",
+      "baseline"
+    ]
+  },
+  "modes": {
+    "webgpu": {
+      "timestamp": "2026-12-04T12:06:40.969Z",
+      "requestedGpuArgs": [
+        "--use-gl=angle",
+        "--use-angle=gl",
+        "--use-webgpu-adapter=opengles"
+      ],
+      "trials": [
+        {
+          "version": "baseline",
+          "fault": "none",
+          "observedDetectionMs": 121.010009765625,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "probe-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true
+              }
+            },
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "device",
+              "result": "设备可用",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "message",
+              "at": 43.175048828125
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 43.26513671875
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 43.505126953125
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 76.025146484375
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 94.31005859375
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 94.375
+            }
+          ]
+        },
+        {
+          "version": "candidate",
+          "fault": "none",
+          "observedDetectionMs": 78.244873046875,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 40.150146484375
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 55.545166015625
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 55.670166015625
+            }
+          ]
+        },
+        {
+          "version": "baseline",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 18107.445068359375,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "probe-worker",
+              "code": "worker-failed",
+              "reason": "图形检测工作线程未响应"
+            },
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "request-received",
+              "at": 19.324951171875
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 18000.364990234375
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 18000.784912109375
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18044.31494140625
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18069.739990234375
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 18069.875
+            }
+          ],
+          "auxiliaryRequestReceivedMs": 19.324951171875,
+          "rendererStartedMs": 18000.784912109375,
+          "waitAfterRequestMs": 17981.4599609375
+        },
+        {
+          "version": "candidate",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 79.889892578125,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 42.940185546875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 58.525146484375
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 58.605224609375
+            }
+          ]
+        },
+        {
+          "version": "candidate",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 131.235107421875,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 53.025146484375
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 89.570068359375
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 89.755126953125
+            }
+          ]
+        },
+        {
+          "version": "baseline",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 18117.14501953125,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "webgpuFailure": null,
+          "history": [
+            {
+              "context": "probe-worker",
+              "code": "worker-failed",
+              "reason": "图形检测工作线程未响应"
+            },
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "request-received",
+              "at": 29.68505859375
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 18000.465087890625
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 18001.044921875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18044.074951171875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18080.73486328125
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 18080.820068359375
+            }
+          ],
+          "auxiliaryRequestReceivedMs": 29.68505859375,
+          "rendererStartedMs": 18001.044921875,
+          "waitAfterRequestMs": 17971.35986328125
+        }
+      ],
+      "faultMeans": {
+        "baselineMs": 18112.295043945312,
+        "candidateMs": 105.5625,
+        "savedMs": 18006.732543945312
+      },
+      "sourceRecordSha256": "9ed47636761bbc24c77b30fd65db6dd685958036f4016d6f96b1c9be309e0ab5"
+    },
+    "webgl2": {
+      "timestamp": "2026-12-04T12:05:11.671Z",
+      "requestedGpuArgs": [
+        "--use-gl=angle",
+        "--use-angle=gl",
+        "--disable-blink-features=WebGPU"
+      ],
+      "trials": [
+        {
+          "version": "baseline",
+          "fault": "none",
+          "observedDetectionMs": 215.594970703125,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "probe-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器"
+            },
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "probe-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "message",
+              "at": 34.114990234375
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 34.18994140625
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 34.39013671875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 64.705078125
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 183.89013671875
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 183.93994140625
+            }
+          ]
+        },
+        {
+          "version": "candidate",
+          "fault": "none",
+          "observedDetectionMs": 278.980224609375,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 31.85498046875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 253.280029296875
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 253.3798828125
+            }
+          ]
+        },
+        {
+          "version": "baseline",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 18263.27490234375,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "probe-worker",
+              "code": "worker-failed",
+              "reason": "图形检测工作线程未响应"
+            },
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "request-received",
+              "at": 13.7998046875
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 18000.2548828125
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 18001.14501953125
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18021.494873046875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18240.659912109375
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 18240.849853515625
+            }
+          ],
+          "auxiliaryRequestReceivedMs": 13.7998046875,
+          "rendererStartedMs": 18001.14501953125,
+          "waitAfterRequestMs": 17987.34521484375
+        },
+        {
+          "version": "candidate",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 80.010009765625,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 35.094970703125
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 41.679931640625
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 41.760009765625
+            }
+          ]
+        },
+        {
+          "version": "candidate",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 118.41015625,
+          "auxiliaryWorkers": 0,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 29.860107421875
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 99.455078125
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 99.56494140625
+            }
+          ]
+        },
+        {
+          "version": "baseline",
+          "fault": "silent-auxiliary",
+          "observedDetectionMs": 18079.31494140625,
+          "auxiliaryWorkers": 1,
+          "rendererWorkers": 1,
+          "selected": {
+            "mode": "webgl2",
+            "power": "",
+            "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+            "software": false
+          },
+          "webgpuFailure": "no-adapter",
+          "history": [
+            {
+              "context": "probe-worker",
+              "code": "worker-failed",
+              "reason": "图形检测工作线程未响应"
+            },
+            {
+              "context": "render-worker",
+              "code": "no-adapter",
+              "reason": "浏览器未提供可用的 WebGPU 适配器",
+              "webgl2": {
+                "mode": "webgl2",
+                "power": "",
+                "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0)",
+                "software": false
+              }
+            }
+          ],
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "forceFallbackAdapter": true,
+              "featureLevel": "compatibility",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            }
+          ],
+          "events": [
+            {
+              "kind": "auxiliary",
+              "event": "start",
+              "at": 0
+            },
+            {
+              "kind": "auxiliary",
+              "event": "request-received",
+              "at": 19.655029296875
+            },
+            {
+              "kind": "auxiliary",
+              "event": "terminate",
+              "at": 18000.304931640625
+            },
+            {
+              "kind": "renderer",
+              "event": "start",
+              "at": 18000.579833984375
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18040.554931640625
+            },
+            {
+              "kind": "renderer",
+              "event": "message",
+              "at": 18053.1298828125
+            },
+            {
+              "kind": "renderer",
+              "event": "terminate",
+              "at": 18053.19482421875
+            }
+          ],
+          "auxiliaryRequestReceivedMs": 19.655029296875,
+          "rendererStartedMs": 18000.579833984375,
+          "waitAfterRequestMs": 17980.9248046875
+        }
+      ],
+      "faultMeans": {
+        "baselineMs": 18171.294921875,
+        "candidateMs": 99.2100830078125,
+        "savedMs": 18072.084838867188
+      },
+      "sourceRecordSha256": "728bbed3589bfd8a31ea0d999a1353d5ad77550646594e5138e5c32e441012bd"
+    }
+  },
+  "readiness": {
+    "testScript": {
+      "path": "tests/player-readiness.mjs",
+      "sha256": "d60822cab2f774a9652e6ed68a0ca667233198487b1d764057725fd33860655e"
+    },
+    "sourceRecordSha256": "36d4f8e1c5ba8f662d87ecaf93683e0d7eb0ba7645aa148b4473142e4cf0b76c",
+    "fixtures": [
+      {
+        "scenario": "ready-after-timeout",
+        "passed": true,
+        "moduleDelayMs": 6500.164794921875,
+        "observedAfterModuleHoldMs": 6639.849853515625,
+        "rendererWorkers": 1,
+        "auxiliaryWorkers": 0,
+        "outcome": "compatibility",
+        "graphics": {
+          "adapter": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "history": [
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "source": "render-worker",
+          "preference": ""
+        }
+      },
+      {
+        "scenario": "ready-during-platform-check",
+        "passed": true,
+        "moduleDelayMs": 6500.1650390625,
+        "observedAfterModuleHoldMs": 8641.330078125,
+        "rendererWorkers": 1,
+        "auxiliaryWorkers": 0,
+        "outcome": "compatibility",
+        "graphics": {
+          "adapter": {
+            "mode": "compatibility",
+            "power": "high-performance",
+            "vendor": "nvidia",
+            "architecture": "",
+            "isFallbackAdapter": false,
+            "software": false,
+            "compatibility": true,
+            "texturePipeline": true,
+            "textureChroma": "shift",
+            "drawPipeline": true
+          },
+          "attempts": [
+            {
+              "powerPreference": "high-performance",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "low-power",
+              "stage": "adapter",
+              "result": "未找到适配器",
+              "context": "render-worker"
+            },
+            {
+              "powerPreference": "high-performance",
+              "featureLevel": "compatibility",
+              "stage": "draw-pipeline",
+              "result": "设备可用",
+              "context": "render-worker"
+            }
+          ],
+          "history": [
+            {
+              "context": "render-worker",
+              "adapter": {
+                "mode": "compatibility",
+                "power": "high-performance",
+                "vendor": "nvidia",
+                "architecture": "",
+                "isFallbackAdapter": false,
+                "software": false,
+                "compatibility": true,
+                "texturePipeline": true,
+                "textureChroma": "shift",
+                "drawPipeline": true
+              }
+            }
+          ],
+          "source": "render-worker",
+          "preference": ""
+        }
+      },
+      {
+        "scenario": "player-never-ready",
+        "passed": true,
+        "moduleDelayMs": null,
+        "observedAfterModuleHoldMs": 5079.544921875,
+        "rendererWorkers": 0,
+        "auxiliaryWorkers": 0,
+        "outcome": "player-loading",
+        "graphics": {
+          "attempts": [],
+          "code": "player-loading",
+          "reason": "游戏播放器仍在加载，完成后会自动重新检测。",
+          "history": [
+            {
+              "context": "render-worker",
+              "code": "player-loading",
+              "reason": "游戏播放器仍在加载，完成后会自动重新检测。"
+            }
+          ],
+          "source": "render-worker",
+          "preference": ""
+        }
+      }
+    ]
+  },
+  "initialCoordinatorReadinessFailure": {
+    "scope": "initial-renderer-first-change-in-this-iteration",
+    "sourceRecordSha256": "e6cd564e5028442bf707b963f75b08962be3dbde34ca29d7adf4e2abc5366f8a",
+    "testScriptSha256": "d60822cab2f774a9652e6ed68a0ca667233198487b1d764057725fd33860655e",
+    "scenario": "ready-after-timeout",
+    "outcome": "worker-unverified",
+    "moduleDelayMs": 6500.22509765625,
+    "rendererWorkers": 0,
+    "auxiliaryWorkers": 1
+  },
+  "playRoute": {
+    "scope": "synthetic-shell-routing-without-gpu-wasm-game-or-opfs",
+    "timingMeasured": false,
+    "gpuMeasured": false,
+    "gameplayMeasured": false,
+    "browser": "158.0.4370.45",
+    "testScript": {
+      "path": "tests/play-route.mjs",
+      "sha256": "c46b4302b2880c7a1cf0b2409d175f541e52d68d9193632b5a14f72fa8b9abf9"
+    },
+    "shell": {
+      "path": "web/shell.js",
+      "sha256": "45d9880bf19fc20b636e199260f60e00660d6ae46038ed4ee06e8912ff372600"
+    },
+    "sourceRecordSha256": "20b6438bd06e2d36497c838ccb37043150f782f5ce08a68e6f8dbf8e29be8e66",
+    "scenarios": [
+      {
+        "scenario": "late-ready",
+        "passed": true,
+        "pending": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 0,
+          "platformChecks": 1,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": false
+        },
+        "ready": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        },
+        "repeated": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        }
+      },
+      {
+        "scenario": "navigate-away",
+        "passed": true,
+        "pending": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 0,
+          "platformChecks": 1,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": false
+        },
+        "ready": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": true
+        },
+        "repeated": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": true
+        }
+      },
+      {
+        "scenario": "replace-pending-title",
+        "passed": true,
+        "pending": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 0,
+          "platformChecks": 1,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": false
+        },
+        "ready": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "B"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        },
+        "repeated": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "B"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        }
+      },
+      {
+        "scenario": "ready-before-platform",
+        "passed": true,
+        "ready": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        },
+        "repeated": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        }
+      },
+      {
+        "scenario": "initial-ready",
+        "passed": true,
+        "ready": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        },
+        "repeated": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 0,
+          "running": true,
+          "panelOpen": false
+        }
+      },
+      {
+        "scenario": "renderer-failure",
+        "passed": true,
+        "pending": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 0,
+          "platformChecks": 1,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": false
+        },
+        "ready": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": true
+        },
+        "repeated": {
+          "startCalls": 0,
+          "fixtureTargets": [],
+          "probeCalls": 1,
+          "platformChecks": 2,
+          "lockCalls": 0,
+          "stopCalls": 0,
+          "running": false,
+          "panelOpen": true
+        }
+      },
+      {
+        "scenario": "start-reject",
+        "passed": true,
+        "ready": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 1,
+          "running": false,
+          "panelOpen": false
+        },
+        "repeated": {
+          "startCalls": 1,
+          "fixtureTargets": [
+            "A"
+          ],
+          "probeCalls": 1,
+          "platformChecks": 1,
+          "lockCalls": 1,
+          "stopCalls": 1,
+          "running": false,
+          "panelOpen": false
+        }
+      }
+    ],
+    "baselineFailure": {
+      "scope": "initial-player-readiness-change-in-this-iteration",
+      "shellSha256": "a0735fa7371721d3e381f59f72775b55290d1c5dda0d4aaaf97544b35bb2507a",
+      "sourceRecordSha256": "ccc66e2031cb4ac06185fa4f46fadc94f42415298eae73ea140287ec1d60d845",
+      "scenario": "late-ready",
+      "pending": {
+        "startCalls": 0,
+        "fixtureTargets": [],
+        "probeCalls": 0,
+        "platformChecks": 1,
+        "lockCalls": 0,
+        "stopCalls": 0,
+        "running": false,
+        "panelOpen": true
+      },
+      "ready": {
+        "startCalls": 0,
+        "fixtureTargets": [],
+        "probeCalls": 1,
+        "platformChecks": 2,
+        "lockCalls": 0,
+        "stopCalls": 0,
+        "running": false,
+        "panelOpen": true
+      }
+    }
+  }
+}

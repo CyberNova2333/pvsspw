@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02T12:27:00.297Z",
+  "browser": "158.0.4370.45",
+  "channel": "msedge",
+  "headless": true,
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+  "sample": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "workerQuery": "?smp=1&uiGpu=high-performance&uiMode=compatibility",
+  "core": "pkg-threads",
+  "wasmSha256": "08c91ca350df860fe117b98d0ee85318861481fc1900cb55d2c0d06fa55c2850",
+  "revision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9",
+  "depthPatchSha256": "541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9",
+  "snap": {
+    "adapter": "adapter: vendor=nvidia arch=? device=? desc=? featureLevel=compatibility COMPATIBILITY-MODE | wgpu name unavailable | GPU",
+    "hasVideo": true,
+    "events": 2318
+  },
+  "webgpuValidationErrors": 0,
+  "imageSha256": {
+    "warning": "ccdea9cd0342c5e8649a67fb20cc9ca9622b2305b6f9bcae12037eab06a1d25e",
+    "op": "62a38d5eb28d6abce2fb27f7b3fab0837e419f2b6557b6e164244535eab5b7d0",
+    "op-next": "fc667cd6c50a70313b112c26cc7e991c18a7bd3df557786d3e44eaa198c06795"
+  },
+  "titleId": "PCSG00214",
+  "backend": "Dawn OpenGLES",
+  "launchFlags": [
+    "--use-gl=angle",
+    "--use-angle=gl",
+    "--use-webgpu-adapter=opengles"
+  ],
+  "pictureCheck": {
+    "scenes": [
+      "Japanese copyright notice",
+      "opening movie"
+    ],
+    "opSampleWidth": 480,
+    "opSampleHeight": 270,
+    "opResample": "bicubic",
+    "opCaptureDelayRequestedMs": 1600,
+    "opRgbMeanAbsoluteDifference": [
+      17.67,
+      43.54,
+      50.45
+    ]
+  }
+}

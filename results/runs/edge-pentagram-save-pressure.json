@@ -1,0 +1,309 @@
+{
+  "site": "local-static",
+  "titleId": "PCSG00214",
+  "browser": "158.0.4370.45",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed",
+  "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+  "ranking": "original",
+  "gameThreads": 3,
+  "queueLagRuleMs": 150,
+  "physicalAndroid": false,
+  "desktopTouchEmulation": false,
+  "intelDirectEglInitFailed": true,
+  "incompleteAttempts": [
+    {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "outcome": "incomplete",
+      "stage": "waiting-for-allocator-release",
+      "observedLoadSeconds": 28.64
+    }
+  ],
+  "trials": {
+    "gl": {
+      "isolation": "vm",
+      "backend": "webgl2",
+      "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+      "environment": {
+        "guest": "pv-pressure-guest",
+        "machine": "Standard PC (Q35 + ICH9, 2009)",
+        "release": "6.8.0-149-generic",
+        "vcpus": 6,
+        "totalKiB": 5034488,
+        "swapTotalKiB": 786428
+      },
+      "outcome": "completed",
+      "settledAfterMs": 601554,
+      "capacity": {
+        "startedAt": 1796375373064,
+        "releasedAt": 1796375499399,
+        "sampleCount": 389,
+        "loadSeconds": 126.33,
+        "peakAllocatedMiB": 3744,
+        "psiSomeMs": 926.8,
+        "psiFullMs": 917.7,
+        "guestRamKiB": 5034488,
+        "guestSwapKiB": 786428,
+        "startAvailableKiB": 3136604,
+        "leastAvailableKiB": 90900,
+        "releasedAvailableKiB": 3889000,
+        "swapOutPages": 201644,
+        "pagesScanned": 7027233,
+        "oomKills": 0
+      },
+      "warnings": [
+        {
+          "afterStartMs": 31283,
+          "level": 255
+        },
+        {
+          "afterStartMs": 31486,
+          "level": 100
+        }
+      ],
+      "browserPressureHistogram": {
+        "name": "Memory.PressureLevel2",
+        "beforeAt": 1796374916061,
+        "afterAt": 1796375620006,
+        "newSamplesByBucket": {
+          "0": 600
+        },
+        "newSamples": 600
+      },
+      "tabs": {
+        "game": {
+          "before": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "after": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "firstObservedMs": null
+        },
+        "control": {
+          "before": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "after": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "firstObservedMs": null
+        }
+      },
+      "wasDiscarded": false,
+      "sameTabSession": true,
+      "playingOnReturn": true,
+      "newDocument": false,
+      "loadPath": "retained-dialog-then-manual-restart",
+      "controllerReattachedForLoad": true,
+      "restoredSlot": 2,
+      "archiveBytes": 49345,
+      "archiveSha256": "69fbe6e822ba85caff2e49520c3eec832089c9e9616441181b481aafb758c234",
+      "originalSlotsUnchanged": true,
+      "chapter": "いつかの１ヶ月間",
+      "chapterImages": {
+        "source": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.681,
+            "late": 0.028
+          },
+          "jpegSha256": "7847fabecc0ceb5e9ed11cc5cf7449a910a4ad76c3f902b89a7f5c9e51c772be",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181777484b2f5689406ba11978dd3e619d8272798ca4b7"
+        },
+        "restored": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.681,
+            "late": 0.028
+          },
+          "jpegSha256": "2eae9e9d2cda552b7d390e3bc8545dea83d5a427b42750717fc5c11774073444",
+          "artRGB": "67c0e85a748e47545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181777484b2f5689406ba11978dd3e619d8272798ca4b7"
+        }
+      }
+    },
+    "gpu": {
+      "isolation": "vm",
+      "backend": "compatibility",
+      "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+      "environment": {
+        "guest": "pv-pressure-guest",
+        "machine": "Standard PC (Q35 + ICH9, 2009)",
+        "release": "6.8.0-149-generic",
+        "vcpus": 6,
+        "totalKiB": 5034488,
+        "swapTotalKiB": 786428
+      },
+      "outcome": "blocked-before-pressure",
+      "openingTimeoutSeconds": 180,
+      "shader": "convert_yuv420p2_tex",
+      "driverError": "could not implicitly convert return value to uint",
+      "invalidCommandBuffer": true,
+      "generatedUnsignedDivision": "return (v_45 / mix(v_46, 1u, (v_46 == 0u)));",
+      "centralRegion": [
+        320,
+        180,
+        960,
+        540
+      ],
+      "blackScreens": {
+        "opening-inspection": {
+          "shareBelowLuma8": 1.0,
+          "jpegSha256": "f0884a9a4b6a3e5b419e5232dd2d9059d396c5cc7064d91265a60e4e7a5290ba"
+        },
+        "virgl-before": {
+          "shareBelowLuma8": 1.0,
+          "jpegSha256": "5815a6bcb9084354cc5566e356c1a8e7284f0179fec545708450e484886cb39b"
+        }
+      },
+      "existingLoadDialogReached": true
+    },
+    "direct-gpu": {
+      "isolation": "cgroup",
+      "backend": "compatibility",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "environment": {
+        "highBytes": 3758096384,
+        "maxBytes": 5368709120,
+        "swapMaxBytes": 805306368,
+        "hostTotalKiB": 32307080
+      },
+      "outcome": "completed",
+      "settledAfterMs": 601433,
+      "capacity": {
+        "startedAt": 1796377718411,
+        "releasedAt": 1796377845029,
+        "sampleCount": 352,
+        "loadSeconds": 126.62,
+        "peakAllocatedMiB": 1424,
+        "psiSomeMs": 8.4,
+        "psiFullMs": 8.3,
+        "highBytes": 3758096384,
+        "maxBytes": 5368709120,
+        "swapMaxBytes": 805306368,
+        "peakCurrentBytes": 3757682688,
+        "peakSwapBytes": 69996544,
+        "events": {
+          "high": 247,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0
+        },
+        "hostLeastAvailableKiB": 4776568,
+        "oomKills": 0
+      },
+      "warnings": null,
+      "browserPressureHistogram": {
+        "name": "Memory.PressureLevel2",
+        "beforeAt": 1796377718332,
+        "afterAt": 1796377846285,
+        "newSamplesByBucket": {
+          "0": 0
+        },
+        "newSamples": 0
+      },
+      "tabs": {
+        "game": {
+          "before": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "after": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "firstObservedMs": null
+        },
+        "control": {
+          "before": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "after": {
+            "visibility": "hidden",
+            "loading": "loaded",
+            "lifecycle": "hidden",
+            "eligible": true,
+            "restrictions": "",
+            "discardCount": 0
+          },
+          "firstObservedMs": null
+        }
+      },
+      "wasDiscarded": false,
+      "sameTabSession": true,
+      "playingOnReturn": true,
+      "newDocument": false,
+      "loadPath": "retained-dialog-then-manual-restart",
+      "controllerReattachedForLoad": false,
+      "restoredSlot": 2,
+      "archiveBytes": 49345,
+      "archiveSha256": "a6b817109f95049ec62134d43c1f3a0b49b750ed71aab43ac3540452b3124693",
+      "originalSlotsUnchanged": true,
+      "chapter": "いつかの１ヶ月間",
+      "chapterImages": {
+        "source": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.694,
+            "late": 0.014
+          },
+          "jpegSha256": "a5ede5ee1eb598d39528e1b978f0a987ad7bdfa430ed69a0fcddb6519b9cb34d",
+          "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        },
+        "restored": {
+          "chapter": "late",
+          "distance": {
+            "early": 83.694,
+            "late": 0.014
+          },
+          "jpegSha256": "22de3f275680da1a8ad5340b0bdedb32f4e2ed44ed3f684eeb021b972b5a03a8",
+          "artRGB": "67c0e85a748e48545b817f7e4032346a25295ab2e75d43476f8191494e555916156314117cb5e23b8fe42076ce3e4b7d65181677484b2f5589406ba11978dd3e619d8272798ca4b7"
+        }
+      },
+      "verifiedProcesses": [
+        "browser",
+        "renderer",
+        "GPU"
+      ]
+    }
+  },
+  "trace": {
+    "file": "edge-pentagram-save-pressure-trace.json.gz",
+    "sha256": "ce4577368279af113b79b12c16313911bf497ce8ef3d8f9c3b7d2ce02c31ebed",
+    "bytes": 27952
+  }
+}

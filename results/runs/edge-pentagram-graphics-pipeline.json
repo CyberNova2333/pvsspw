@@ -1,0 +1,153 @@
+{
+  "site": "local-static",
+  "titleId": "PCSG00214",
+  "browser": "158.0.4370.45",
+  "sampleSha256": "e99a19869e9c83a5fce6862286a3541a997ec6e5fecd336aa7ecc5d8b1d4fd88",
+  "overlaySha256": "76ee9f3bb4f821588e611e2647674a211a7ef7b57d009ad821bbc41c418e3719",
+  "coreRevision": "a6bd7788c9205ab9208f1970bc2de8e49e3ccd2e+8fa6cd62f5e0e79ab07cdb95fad0761b91f450ef87ccef1e9b0486074bd322c8+d1aab43f4be0a16a7c2c6ebc04ceac22817c3f7f1b507613867dd07bbb604eb8+00f61b90b2b15e9ee43ca9103df167c6a39cd140be2a4070d1c3b6db91b919ee+43d04335f9b36f6eae7854cfc551a9cd9a7312a1c72671ffd6050249c84781f8+541d7823390d7cc8008ca6e9c0ab5507aaa797c039a54caa3c36cce6a0a289f9+ca3abaf314385891f1d8d3ae03d3e725f6f9e443ec727be87e3e67651f386e30+c2e9bf762e22f7516e2cc5c9b203eb507980fa64e618d09181abb95e69ea22ef+291dec7c28b9cf3a13938e94e832a8038399944697480ca1bd791322ef61e2bb+04592922f3b31456a48116353d806e5bd48199017cf54733da24c9fb54a285ba+5e6b8ead836e373fcef1101642eb147bb436fbdc8a1baef22097c86ee87373ed",
+  "threadedWasmSha256": "86f95ba96f20a1f3a3379390bef0482da5ed89dd8b7fb3161717a37d7934ae21",
+  "ranking": "original",
+  "gameThreads": 3,
+  "queueLagRuleMs": 150,
+  "physicalAndroid": false,
+  "desktopTouchEmulation": false,
+  "installed": {
+    "count": 63,
+    "bytes": 932007417,
+    "sha256": "1a3cc215e3f983fc5bce7067faf237896f78a049a555449a8834be12e33687e9"
+  },
+  "baseline": {
+    "sourceRecord": "edge-pentagram-save-pressure.json",
+    "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+    "backend": "compatibility",
+    "waitSeconds": 180,
+    "shader": "convert_yuv420p2_tex",
+    "compilerError": "could not implicitly convert return value to uint"
+  },
+  "trials": {
+    "virgl": {
+      "renderer": "ANGLE (Mesa, virgl (Mesa Intel(R) Graphics (ARL)), OpenGL 4.3 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)",
+      "backend": "webgl2",
+      "source": "render-worker",
+      "controls": {
+        "shift": {
+          "created": true,
+          "wgslErrors": []
+        },
+        "division": {
+          "created": false,
+          "wgslErrors": [],
+          "name": "GPUPipelineError",
+          "reason": "internal",
+          "diagnostic": "0:8(2): error: could not implicitly convert return value to uint, in function `_uv_2'"
+        }
+      },
+      "emptyProfileInstalledTitles": 0,
+      "graphicsArgs": [
+        "--use-gl=angle",
+        "--use-angle=gl",
+        "--use-webgpu-adapter=opengles"
+      ],
+      "fullTexture": {
+        "entryPoint": "convert_yuv420p2_tex",
+        "sourceSha256": "ea02034b0f9bf033a37741a3d72a39b5991a69d45284ce3c6ffe33aa55994363",
+        "rightShiftSha256": "51f5a9d20d48e501be87f372904c132a8f047442a75a1e537a3462f6d02324ea",
+        "controls": {
+          "shift": {
+            "created": true,
+            "wgslErrors": []
+          },
+          "division": {
+            "created": false,
+            "wgslErrors": [],
+            "name": "GPUPipelineError",
+            "reason": "internal",
+            "diagnostic": "0:77(2): error: could not implicitly convert return value to uint, in function `_uv_44'"
+          }
+        }
+      },
+      "pipelineFailures": 3,
+      "pictureEvidence": {
+        "warningSha256": "58c1e1a7d2d6d37727c17b485d819ad42f6fb31e9ad816fdbf837329213b721d",
+        "warningCapturedByMs": 10889,
+        "openingSha256": "05db784ab2811262a276c0a3e7057c35fd9d765ff59fd1bfdd83fd996d46f931",
+        "nextOpeningSha256": "2c2cde53cbdbde839ea23d0b5ec1781dfb39db3d7e2c7ba7ef97dbd23c33c1ea",
+        "opCapturedByMs": 43377,
+        "nextOpCapturedByMs": 45581,
+        "sampleWidth": 160,
+        "sampleHeight": 90,
+        "meanRgbDifference": 52.73462962962963,
+        "sampleDelayRequestedMs": 1600
+      },
+      "gameWorkerQuery": "?smp=1&uiSaveDialog=1&uiGpu=&uiMode=webgl2",
+      "graphicsValidationErrorsDuringGame": 0,
+      "loadedSlot": 4,
+      "chapterSha256": "bf57110cf4b0ad7645d0af131f6b41eda68feda8e3d9beb60dfbf941c34a9df7",
+      "chapterArtDistance": {
+        "early": 83.68,
+        "late": 0.03
+      },
+      "sameOriginStaticRequests": 308,
+      "uiGraphicsSha256": "b6cc1e6b58ba0d9750d711e8ab99959c7d7909030723cb621df0f8285ddd73aa"
+    },
+    "desktop": {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5070 Ti Laptop GPU/PCIe/SSE2, OpenGL 4.5.0 NVIDIA 595.99.02)",
+      "backend": "compatibility",
+      "source": "render-worker",
+      "controls": {
+        "shift": {
+          "created": true,
+          "wgslErrors": []
+        },
+        "division": {
+          "created": true,
+          "wgslErrors": []
+        }
+      },
+      "emptyProfileInstalledTitles": 0,
+      "graphicsArgs": [
+        "--use-gl=angle",
+        "--use-angle=gl",
+        "--use-webgpu-adapter=opengles"
+      ],
+      "fullTexture": {
+        "entryPoint": "convert_yuv420p2_tex",
+        "sourceSha256": "ea02034b0f9bf033a37741a3d72a39b5991a69d45284ce3c6ffe33aa55994363",
+        "rightShiftSha256": "51f5a9d20d48e501be87f372904c132a8f047442a75a1e537a3462f6d02324ea",
+        "controls": {
+          "shift": {
+            "created": true,
+            "wgslErrors": []
+          },
+          "division": {
+            "created": true,
+            "wgslErrors": []
+          }
+        }
+      },
+      "pipelineFailures": 0,
+      "pictureEvidence": {
+        "warningSha256": "8a26f27c4aae0bec4b0ace83afe284eb9d1b18be8302e460cb7610de42254ec6",
+        "warningCapturedByMs": 9811,
+        "openingSha256": "7bdeac610b43c9f4a8a8ee6d82c6680599d066562304df1816e761c5ab418b80",
+        "nextOpeningSha256": "c3d40b9193cf50d14719b2fe3327d0552b6c6402de51a58eddd33ff4b72f073b",
+        "opCapturedByMs": 56117,
+        "nextOpCapturedByMs": 57963,
+        "sampleWidth": 160,
+        "sampleHeight": 90,
+        "meanRgbDifference": 43.99261574074074,
+        "sampleDelayRequestedMs": 1600
+      },
+      "gameWorkerQuery": "?smp=1&uiSaveDialog=1&uiGpu=high-performance&uiMode=compatibility",
+      "graphicsValidationErrorsDuringGame": 0,
+      "loadedSlot": 4,
+      "chapterSha256": "5d7170c29b9660f0142e646fc055f5988fc3f176eda3af210563009b35f9e5c7",
+      "chapterArtDistance": {
+        "early": 83.69,
+        "late": 0.01
+      },
+      "sameOriginStaticRequests": 300,
+      "uiGraphicsSha256": "b6cc1e6b58ba0d9750d711e8ab99959c7d7909030723cb621df0f8285ddd73aa"
+    }
+  }
+}

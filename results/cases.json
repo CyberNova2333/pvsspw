@@ -4,7 +4,13 @@
     "saveDialogComparison": "runs/edge-pentagram-save-dialog.json",
     "battleComparison": "runs/edge-pentagram-battle.json",
     "threadPolicy": "runs/edge-thread-policy.json",
-    "fsrComparison": "runs/edge-pentagram-fsr1.json"
+    "fsrComparison": "runs/edge-pentagram-fsr1.json",
+    "saveCommitComparison": "runs/edge-pentagram-save-commit.json",
+    "saveHandoffComparison": "runs/edge-pentagram-save-handoff.json",
+    "saveDiscardComparison": "runs/edge-pentagram-save-discard.json",
+    "graphicsPipelineComparison": "runs/edge-pentagram-graphics-pipeline.json",
+    "portableShaderComparison": "runs/edge-pentagram-portable-shaders.json",
+    "rendererStartupComparison": "runs/edge-renderer-startup.json"
   },
   {
     "device": "桌面 Edge 157 无头 · Intel Xe-LPG · 触摸模拟 · 游戏内方向键",
