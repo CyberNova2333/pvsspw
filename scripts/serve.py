@@ -103,7 +103,8 @@ class Player(BaseHTTPRequestHandler):
                 if product:
                     data = b'import "/ui/frameflow-worker.js";\n' + data
                 if product and query.get("uiMode") in (["core"], ["compatibility"], ["fallback"]):
-                    data = b'import "/ui/gpu-preference.js?yuv=shift";\n' + data
+                    suffix = b"?yuv=shift" if self.lock.get("yuvChromaShift") else b""
+                    data = b'import "/ui/gpu-preference.js' + suffix + b'";\n' + data
                 if "captureGame" in query or (product and query.get("uiPresent") == ["software"]):
                     data = (ROOT / "bench/capture-game.js").read_bytes() + b"\n" + data
         elif name == "__bench/probe.js":
