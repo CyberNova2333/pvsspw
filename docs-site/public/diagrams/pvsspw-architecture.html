@@ -127,9 +127,9 @@
 
           <g class="node" tabindex="0" role="button" data-id="patches">
             <rect class="box" x="284" y="54" width="182" height="82" />
-            <text x="298" y="76" class="node-kicker">3. 四段补丁 Wasm</text>
+            <text x="298" y="76" class="node-kicker">3. 12 段补丁 Wasm</text>
             <text x="298" y="96" class="node-title">Patched Vitaslop (MIT)</text>
-            <text x="298" y="115" class="node-sub">firmware/playback/battle/fsr1</text>
+            <text x="298" y="115" class="node-sub">存档 · 兼容图形 · 构建校验</text>
           </g>
 
           <g class="node" tabindex="0" role="button" data-id="ffworker">
@@ -179,7 +179,7 @@
       <div class="inspector-main">
         <span id="ins-title" class="inspector-title">1. 入口锁与库管理</span>
         <span id="ins-file" class="inspector-file">web/shell.js · library.js · files.js</span>
-        <span id="ins-desc" class="inspector-desc">通过 pvsspw-library 独占 Web Lock 防止多标签页破坏游戏库，并在导入/恢复存档时经独立 Worker 结构校验。</span>
+        <span id="ins-desc" class="inspector-desc">结合 pvsspw-library Web Lock 与 OPFS 文件句柄排他访问游戏库；存档操作绑定目标配置，恢复前经独立 Worker 结构校验。</span>
       </div>
       <div class="controls">
         <button type="button" class="ctrl-btn" id="zoom-out" title="缩小">−</button>
@@ -194,17 +194,17 @@
         shell: {
           title: '1. 工作台外壳、并发锁与存档导出',
           file: 'web/shell.js · library.js · files.js',
-          desc: '以 pvsspw-library Web Lock 互斥访问游戏库，安装 ZIP/VPK/rePatch 并经 /gamedata-worker.js 检验存档 ZIP。'
+          desc: '结合 Web Lock 与 OPFS 文件句柄互斥访问游戏库；缺少 Web Locks 仍须取得文件锁。存档操作绑定配置，保存成功等待实际持久化。'
         },
         gates: {
           title: '2. 平台门禁、显卡探测与 SMP 策略',
           file: 'web/platform.js · graphics.js · thread-policy.js',
-          desc: '缺失安全上下文/JSPI/OPFS 同步句柄即报 fatal；并行微测速按峰值吞吐九折选最少线程（Xe-LPG PCSG00214 固定 3 线程）。'
+          desc: '缺失安全上下文/JSPI/OPFS 同步句柄即报 fatal；先验证实际游戏 Worker 的纹理与绘制管线，失败才补辅助诊断。慢 iframe 就绪后自动恢复；SMP 按既定策略选线程。'
         },
         patches: {
-          title: '3. 四段递增源码补丁与 libsas 覆盖',
+          title: '3. 默认 12 段补丁与构建收据',
           file: 'patches/vitaslop-*.patch · scripts/build_vitaslop.py',
-          desc: '经 apply_stack 无状态树验证重编单/多线程 Wasm，并单独提取验证过 SHA-256 的 libsas.suprx 生成 vitaslop-sas.zip。'
+          desc: '默认 12 段补丁，历史 --battle 保留前四段；收据绑定源码、补丁、双 Wasm/JS 与探针 WGSL。本地固件覆盖包独立生成，公共构建不包含它。'
         },
         ffworker: {
           title: '4. 同设备 WebGPU 三槽纹理环与 AI 协调',

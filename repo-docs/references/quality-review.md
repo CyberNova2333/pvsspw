@@ -9,6 +9,9 @@
 | 打开页面到画面呈现在屏幕上经历哪几个主要阶段？核心参数怎么传过去？ | [一次真实主流程](../walkthroughs/one-real-run.md) | 已按安装锁、平台与显卡探测、自适应线程计算、拦截器挂载和提交探针五步交代清楚，`window.Worker` 传参点清晰明确。 |
 | 哪些情况或关键难点会导致无法进入游戏、画质功能禁用或并行卡顿？ | [主流程拒绝边界](../walkthroughs/one-real-run.md)、[补丁与线程模块](../modules/core-patching-and-smp.md) | 详列缺失 JSPI/OPFS 的致命拦截、并发标签页互斥锁、软件渲染关闭 AI 开关以及六线程争用倒退原因。 |
 | 改一个 UI 控件、调后处理顺序或增补 Vitaslop 源码分别该在哪个位置下手并跑什么测试？ | [按职责找代码](../code-map.md)、[FSR 与 FrameFlow 模块](../modules/frameflow-and-fsr1-pipeline.md) | 对照表格拆分到具体文件路径及 `apply_stack` 补丁顺序，同时提示与 `frameflow` 上游真源的同步边界。 |
+| 创建设备成功为什么仍不允许 WebGPU？慢 iframe 为什么不会丢失游玩请求？ | [图形与启动模块](../modules/graphics-and-startup.md) | 区分实际纹理/绘制编译与 Window 设备诊断，解释 `player-loading` 两种恢复时序及当前 URL 门控。 |
+| 保存成功、跨页交接和配置切换分别保证什么？ | [存档与复测模块](../modules/benchmark-and-workbench.md) | 说明提交等待、重试、目标配置捕获与文件句柄所有权，不把回收提示解释为未保存状态恢复。 |
+| 这些结果是否证明手机兼容或更高 FPS？ | [图形证据边界](../modules/graphics-and-startup.md#已归档的验证与局限) | 明确只有 Linux 桌面与 virgl；数值、指定实游、检测计时和合成路由各自单列，普通启动一个样本不推断普遍加速。 |
 
 ## 剩余风险与未覆盖边界
 
@@ -19,6 +22,6 @@
 ## 反证条件与读者下一问
 
 - **反证检查**：若软件光栅模式下核心工作器仍未关闭 AI 后处理或仍请求 `shader-f16`，或者启动器对缺失 OPFS 同步文件句柄或缺失同源头的请求未能拦截放行，则说明本文档陈述的门禁与安全隔离边界不再成立。
-- **读者下一问**：若仅更换新编译的 Vitaslop Wasm 核心而保持外壳不变，需要重新运行哪些核验？需重新校验 `apply_stack` 补丁栈与 `manifest.json` 摘要，并在安装同版覆盖包后通过[对测与工作台模块](../modules/benchmark-and-workbench.md)及[源码证据](source-evidence.md)记录的探针与战斗流复核真实画面。
+- **读者下一问**：若仅更换新编译的 Vitaslop Wasm 核心而保持外壳不变，需要重新运行哪些核验？先校验补丁树、构建收据与公共文件清单，确保探针 WGSL 与实际核心一致，再通过[图形和启动模块](../modules/graphics-and-startup.md)及[存档复测](../modules/benchmark-and-workbench.md)对应的用例复核。旧摘要和旧实测不能代替新构建证据。
 
 证据状态：除特别标注外，本页基于当前源码已确认。

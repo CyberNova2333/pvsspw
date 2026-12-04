@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | 理解一次真实运行 | [主流程与拒绝边界](walkthroughs/one-real-run.md) | 能解释导入、能力探测、选线程、启动核心和画质呈现的交接与失败位置 |
 | 定位修改入口 | [按职责找代码](code-map.md) | 在已声明范围内找到界面、补丁、脚本、探针与单测的修改位置 |
-| 排查核心补丁与并发调度 | [Vitaslop 补丁栈与自适应线程策略](modules/core-patching-and-smp.md) | 掌握四段源码补丁、系统模块覆盖以及按硬件选线程数量的计算方式 |
+| 排查核心补丁与并发调度 | [Vitaslop 补丁栈与自适应线程策略](modules/core-patching-and-smp.md) | 掌握默认 12 段补丁、历史四段构建、产物收据以及线程数量的选择 |
+| 排查图形检测与慢加载 | [游戏图形探测与启动恢复](modules/graphics-and-startup.md) | 理解真实管线编译、WebGL2 回退、辅助诊断与待启动深链恢复 |
 | 了解 FSR 1 与 AI 后处理 | [FSR 1 与 FrameFlow 同设备零拷贝管线](modules/frameflow-and-fsr1-pipeline.md) | 理清同设备三槽纹理环、`shader-f16` 拦截以及超分与空间锐化的互斥约定 |
 | 核对预览服务与自动对测 | [工作台存档、预览服务与自动对测](modules/benchmark-and-workbench.md) | 理解指纹锁定输入、回环安全响应头、存档导出校验及战斗对测方法 |
 | 统一核心概念与符号含义 | [术语表](glossary.md) | 快速查对 OPFS、JSPI、SMP、FSR 1、`GameFI`/`GameSR` 与对测探针术语 |
@@ -42,5 +43,7 @@ VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_icd.json node tests/workbench.mjs 
 ```
 
 独立文档站仅展示项目介绍、操作指引与源码导览，构建产物不打包模拟器二进制核心、游戏文件、固件或测试运行时归档。
+
+2026-12-04 更新补齐存档持久化确认、配置绑定与跨页 OPFS 锁，并加入真实绘制管线编译检查和播放器延迟就绪恢复。已归档的桌面 Linux、virgl 虚拟机、数值 GPU 测试与无 GPU 路由回归各有独立验证范围；线上部署状态与 Android、持续 FPS 结论不从这些记录推定。
 
 证据状态：除特别标注外，本页基于当前源码已确认。

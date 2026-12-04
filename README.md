@@ -27,6 +27,16 @@
 
 沿用隔壁 PPSSPW 的做法，每次试跑记录构建指纹、设备类别和固定场景，先保存原始结果，再生成比较表。对应的参考入口是 [PPSSPW 场景会话](../ppsspw/scripts/browser-scene-session.mjs) 和 [PPSSPW 性能比较](../ppsspw/scripts/compare-browser-performance.mjs)。两个 PSV 核心使用各自的渲染提交信号。
 
+## 本次更新（2026-12-04）
+
+本次更新在已发布播放器基础上，合入以下经过本地验证的改进。线上版本以公开站的 `demo-info.json` 为准。
+
+- **构建与保存可核对**：默认 Vitaslop 使用 12 段补丁。构建收据绑定上游源码树、补丁和两套 Wasm/JS 产物，公共打包会拒绝过期或混合的产物。游戏显示「保存完成」前等待浏览器持久化；失败保留重试，存档操作绑定所选配置，跨页写入同时受 OPFS 文件锁保护。[构建契约](repo-docs/modules/core-patching-and-smp.md) · [存档与跨页交接](repo-docs/modules/benchmark-and-workbench.md)
+- **验证实际游戏图形管线**：启动检测在游戏 Worker 编译纹理转换与实际 GXP 半精度寄存器代码的绘制管线。失败可回退到经过像素校验的硬件 WebGL2。整数着色器兼容修复已在 Linux 桌面 RTX 与 virgl 虚拟机验证片头两帧变化、槽 4 章节读回和零 GPU 错误；两组数值测试各核对 1,690,171 个输出值，零差异。[图形实现与边界](repo-docs/modules/graphics-and-startup.md)
+- **先检测实际渲染线程**：成功后不启动辅助 GPU 探针。受控辅助 Worker 不响应时，WebGPU 检测均值从 18,112.3 ms 降至 105.6 ms，WebGL2 从 18,171.3 ms 降至 99.2 ms。播放器较慢载入时会自动恢复检测，并接续仍有效的游玩深链。[启动检测与播放器延迟就绪](results/COMPARISON.md#启动检测与播放器延迟就绪)
+
+以上耗时仅度量图形检测阶段，普通启动每版每后端只有一个样本；它们不代表页面导航总耗时、游戏首帧或持续 FPS。深链的七项回归使用无 GPU、无游戏数据的浏览器替身，另列于报告。Android 实体设备与本次更新的持续战斗帧率仍待测。
+
 ## 能力边界与明确非目标
 
 - **能做到什么程度**：

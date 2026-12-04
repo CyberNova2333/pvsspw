@@ -6,6 +6,7 @@ const guideRouteMap: Record<string, string> = {
   'walkthroughs/one-real-run.md': 'docs/walkthrough',
   'code-map.md': 'docs/code-map',
   'modules/core-patching-and-smp.md': 'docs/contracts',
+  'modules/graphics-and-startup.md': 'docs/performance',
   'modules/frameflow-and-fsr1-pipeline.md': 'docs/performance',
   'modules/benchmark-and-workbench.md': 'docs/performance',
   'glossary.md': 'docs/architecture',

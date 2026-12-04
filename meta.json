@@ -43,14 +43,18 @@
       "静态网页优先使用 WebGPU，游戏 Worker 可在 WebGPU 不可用时验证 WebGL2 并启动。桌面 Edge 的硬件 WebGL2 与兼容 WebGPU 均已打完日版样例首战、选择存档槽，并在新标签页从游戏标题读回解锁章节，Android 真机待测",
       "复用 PPSSPW 风格纯浏览器工作台界面，支持 ZIP/VPK 导入、HTTP Range 206 断点清单下载、rePatch/附加内容管理与逐游戏/全局存档 ZIP 导出恢复",
       "集成基于 WebGPU 零拷贝共享设备的 FSR 1 空间超分、GameFI 光流插帧（2×/3×）与 GameSR 2× 超分，可独立开启或串联使用",
-      "配套 Playwright 无头 Edge/Chromium 与 Android Firefox/Chromium 自动化冷启动、首帧、600 秒战斗帧率及像素采样评测流水线"
+      "配套 Playwright 无头 Edge/Chromium 与 Android Firefox/Chromium 自动化冷启动、首帧、600 秒战斗帧率及像素采样评测流水线",
+      "本次更新采用 12 段核心补丁与产物收据校验，补齐存档落盘确认、配置绑定与跨页 OPFS 锁",
+      "本次更新验证游戏纹理转换与绘制管线，成功时跳过辅助 GPU 检测；慢加载自动重检并接续有效游玩深链。Linux 桌面与 virgl 虚拟机已有实测，Android 与持续 FPS 待测"
     ],
     "en": [
       "Patches locked Vitaslop to resolve ARM jump-table and thread-signal wakeups, supporting single- and multi-threaded Wasm builds with per-session thread-pool benchmarking",
       "The static player verifies WebGL2 in the game worker when WebGPU is unavailable. Desktop Edge on hardware WebGL2 and compatibility WebGPU cleared the first battle, saved to a slot, and loaded the unlocked chapter in a new tab. Physical phone testing is pending.",
       "Provides a unified browser workbench UI with ZIP/VPK library imports, HTTP Range 206 resumable downloads, rePatch/DLC management, and confirmed per-game/full save ZIP export and restore",
       "Integrates zero-copy shared-GPUDevice WebGPU post-processing: FSR 1 spatial scaling, FrameFlow GameFI optical-flow frame interpolation (2x/3x), and GameSR 2x neural super-resolution",
-      "Includes reproducible headless Edge/Chromium and Android WebDriver/CDP benchmarks measuring cold start, first frame, 600-second sustained battle FPS, and per-pixel frame updates"
+      "Includes reproducible headless Edge/Chromium and Android WebDriver/CDP benchmarks measuring cold start, first frame, 600-second sustained battle FPS, and per-pixel frame updates",
+      "This update uses 12 core patches and build receipts, confirms persisted saves, pins save profiles, and enforces cross-tab OPFS locking",
+      "This update verifies game texture and draw pipelines, skips auxiliary GPU checks after renderer success, and resumes slow player loading and valid play deep links. Linux desktop and virgl VM evidence is available; physical Android and sustained FPS remain untested"
     ]
   },
   "quickStart": [
@@ -70,5 +74,5 @@
   "additionalTermsConsent": {
     "CyberNova": true
   },
-  "updatedAt": "2026-12-03"
+  "updatedAt": "2026-12-04"
 }

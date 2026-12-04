@@ -23,6 +23,16 @@
 
 The online player prefers WebGPU. If the game worker cannot create a WebGPU device, it draws and reads a pixel on an offscreen WebGL2 canvas before offering WebGL2 playback. Software rendering requires confirmation. FSR 1, GameFI and GameSR require WebGPU. Headless desktop Edge on an RTX 5070 Ti Laptop reached the first playable battle and showed the character jumping and landing with both WebGL2 and compatibility WebGPU. This build supports the native save picker. On both hardware backends, the Japanese game loaded the newly unlocked “いつかの１ヶ月間” from the title screen in a new tab after the first battle. Physical Android testing is pending. [Save and reload results](results/COMPARISON.md#首战后存档与关页读回)
 
+## Update (2026-12-04)
+
+This update adds the locally verified changes below to the published player. The public player's `demo-info.json` identifies the deployed version.
+
+- **Verifiable builds and saves.** The default Vitaslop build uses 12 patches. A build receipt binds the upstream source tree, patches, and both Wasm/JS bundles; public packaging rejects stale or mixed outputs. The game waits for browser persistence before reporting a completed save, keeps failed writes retryable, pins save operations to their selected profile, and uses an OPFS file lock for cross-tab exclusion. [Build contract (ZH)](repo-docs/modules/core-patching-and-smp.md) · [Save lifecycle (ZH)](repo-docs/modules/benchmark-and-workbench.md)
+- **Real game-pipeline checks.** The game worker compiles texture conversion and a render pipeline using the core's actual GXP half-register code. A failure can select pixel-verified hardware WebGL2. Linux desktop RTX and virgl VM trials verified changing opening frames, slot 4 chapter loads, and zero GPU errors after the integer-shader compatibility fix. Numerical tests checked 1,690,171 output values per environment with zero mismatches. [Graphics implementation and limits (ZH)](repo-docs/modules/graphics-and-startup.md)
+- **Renderer-first detection.** A successful renderer skips the auxiliary GPU probe. With an intentionally unresponsive auxiliary worker, mean detection time changed from 18,112.3 to 105.6 ms for WebGPU and from 18,171.3 to 99.2 ms for WebGL2. A slowly loaded player resumes detection automatically and continues the still-current play deep link. [Startup evidence (ZH)](results/COMPARISON.md#启动检测与播放器延迟就绪)
+
+These timings cover graphics detection only. Ordinary startup has one sample per version and backend, so no general speedup is claimed. The timings do not measure page navigation, game first frame, or sustained FPS. Seven deep-link cases use browser stubs without GPU work or game data and are reported separately. Physical Android devices and sustained battle FPS for this update remain untested.
+
 ## Capability Scope & Explicit Non-Goals
 
 - **What it delivers**:

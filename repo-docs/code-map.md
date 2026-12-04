@@ -18,12 +18,14 @@
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
-| [游戏内存档槽](../web/save-dialog.js) | 接收游戏提供的槽列表，将玩家选中的槽号交还给核心 | `saveDialogView / pv-save-answer` | 游戏内 SAVE 和 LOAD |
-| [工作台外壳控制](../web/shell.js) | 管理栏目页签、游戏库 `pvsspw-library` 并发锁、日志与 toast 反馈 | `storageLock / tab` | 工作台主界面 |
+| [游戏内存档槽](../web/save-dialog.js) | 接收槽列表、覆盖确认和持久化状态；写入失败保留重试，提供触摸选槽 | `pv-save-answer / pv-save-retry` | 游戏内 SAVE 和 LOAD；配合 `engine.html / engine.css` |
+| [工作台外壳控制](../web/shell.js) | 管理栏目、配置绑定、回收提示和延迟播放器的单次恢复，接续仍有效的游玩深链 | `probeGameWorker / detectEnvironment / route` | 工作台主界面；`tests/player-readiness.mjs / tests/play-route.mjs` |
+| [跨页游戏库锁](../web/library-lock.js) | 兼容 Web Locks 与 OPFS 排他文件句柄；页签退出后释放所有权 | `storageLock / withFileLock` | `shell.js` 排他操作与[锁 Worker](../web/library-lock-worker.js)；`tests/library-lock-check.mjs` |
 | [游戏库与补丁管理](../web/library.js) | 解析压缩包元信息并登记至本地数据库，支持附加 `rePatch` 覆盖包 | `install / patch / removeGame` | 工作台外壳事件回调 |
-| [游戏存档导出与检验](../web/files.js) | 打包单游戏或全部存档 ZIP，恢复前调用专用 Worker 检验内容 | `exportSaves / restoreSaves / validateSave` | 游玩配置面板与存档导出 |
+| [游戏存档导出与检验](../web/files.js) | 以显式配置打包单游戏或全部存档，恢复前调用专用 Worker 检验内容 | `exportSaves / restoreSaves / validateSave` | 游玩配置面板与存档导出 |
 | [安全上下文与 OPFS 检查](../web/platform.js) | 检测 JSPI、离屏画布、OPFS 同步文件句柄以及跨源隔离状态 | `checkPlatform / testFilesystem` | 启动前能力门禁 |
-| [图形适配器试探器](../web/graphics.js) | 检查 WebGPU 设备，在游戏 Worker 验证可用的 WebGL2 绘制与读取 | `findGraphics / probeRendererGraphics / probeWebGL2` | 引擎启动前设备协商 |
+| [图形适配器试探器](../web/graphics.js) | 优先验证游戏 Worker 的纹理和绘制编译，再按需补诊断或选择像素验证的 WebGL2 | `findGraphics / probeGraphics / probeGameDraw` | 引擎启动前设备协商；`tests/graphics-compatibility.test.mjs` |
+| [构建对应的图形入口](../web/gpu-preference.js) | 按 `yuv=shift` 选择与核心一致的纹理/绘制探针；拦截后端请求 | `installRendererProbe` | `serve.py / build_public.py` 生成 Worker 导入；[辅助探针](../web/graphics-probe.js)只在需要时启动 |
 | [自适应线程池策略](../web/thread-policy.js) | 根据核数、内存与即时并行微基准选择最省核而无掉速的 Worker 数量 | `chooseThreadPolicy / guestWorkerLimit / selectWorkerCount` | `web/engine.js` 启动前计算 |
 | [引擎同域宿主桥](../web/engine.js) | 注入 Worker 参数、统筹 `uiSr`/`fsr1` 互斥并回退呈递软件帧与菜单事件 | `start / window.vitaPlayer / postMessage` | 被加载在同源内联框架中 |
 | [同设备 AI 后处理](../web/frameflow-worker.js) | 请求 `shader-f16`、构建三槽 `GPUTexture` 环并运行 `GameFI` / `GameSR` | `PRESETS / SR_PRESETS / ensureRingAndSession` | Worker 模块最先导入 |
@@ -32,7 +34,7 @@
 
 ## `patches/`
 
-默认播放器应用七段 Git 补丁，历史战斗对测保留前四段，不检入修改后的完整上游仓库文件，保证重编基准随时可核对。
+默认播放器应用 12 段 Git 补丁，历史 `--battle` 对测保留前四段，不检入修改后的完整上游仓库文件。完整顺序与产物收据见[补丁构建契约](modules/core-patching-and-smp.md)。
 
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
@@ -43,8 +45,11 @@
 | [兼容深度采样](../patches/vitaslop-compat-depth.patch) | 为兼容设备选择可用的深度采样路径 | `READ_DEPTH_COMPAT` | 默认播放器与公开构建 |
 | [WebGL2 核心后端](../patches/vitaslop-webgl2.patch) | 协商 WebGL2 表面、资源格式与着色器，并记录游戏显示提交 | `VITASLOP_WEBGL2 / LivePlayback` | 默认播放器与公开构建 |
 | [渲染目标的局部纹理](../patches/vitaslop-rtt-window-views.patch) | 兼容设备按原格式读取复制区域，支持格式重解释的设备按需使用 sRGB 视图 | `window_srgb_view` | 场景采样与同一绘制过程中的回读 |
+| [游戏存档对话框](../patches/vitaslop-save-dialog.patch)与[持久化确认](../patches/vitaslop-save-commit.patch) | 将游戏槽位交给网页，并在浏览器提交完成后才报告成功 | `pv-save-answer / pv-save-retry` | `web/save-dialog.js`；`bench/summarize-save-commit.py` |
+| [存档配置绑定](../patches/vitaslop-save-profiles.patch) | 存档数据接口显式接受目标配置，避免操作错误配置 | `gamedata.js` | `web/files.js / web/shell.js` |
+| [YUV 色度运算](../patches/vitaslop-yuv-chroma-shift.patch)与[整数着色器兼容](../patches/vitaslop-portable-integer-shaders.patch) | 替换已复现失败的整数编译路径，保留测试覆盖内的数值结果 | `portable.wgsl / gxp_f16b` | `tests/portable-shaders.mjs`；`bench/graphics-pipeline.mjs` |
 
-相关验证：由 `scripts/build_vitaslop.py` 校验树状态递增合并并通过 `wasm-bindgen 0.2.126` 编译导出。
+相关验证：`scripts/build_vitaslop.py` 校验树状态递增合并，使用 `wasm-bindgen 0.2.126` 编译导出；`tests/test_build_receipt.py` 验证源码、补丁和产物收据不一致时拒绝打包。
 
 ## `scripts/`
 
@@ -53,7 +58,8 @@
 | 重要代码 | 功能 | 关键符号 | 调用方 / 使用方 |
 | --- | --- | --- | --- |
 | [锁定基线与输入准备](../scripts/prepare.py) | 还原静态归档内 93 个播放器文件，校验源安装包抽取出同份游戏与固件压缩包 | `players / inputs / sha` | 环境初始化阶段 |
-| [核心补丁重编脚本](../scripts/build_vitaslop.py) | 校验所选补丁栈并应用到锁定的上游源码，生成同版固件 `libsas.suprx` 覆盖包 | `apply_stack / make_overlay / build` | 本地重编 Vitaslop Wasm |
+| [核心补丁重编脚本](../scripts/build_vitaslop.py) | 校验有序补丁栈并生成构建收据；本地构建另生成同版固件覆盖包 | `apply_stack / run_core_build / validate_build_receipt` | 本地和公共 Wasm 构建 |
+| [公共静态构建](../scripts/build_public.py) | 验证收据后组装两套核心与实际绘制探针，保留中央文档历史入口跳转 | `build / publication-files.json / documentation_redirects` | `player-pages.yml`；预览来源标记 `testBuild` |
 | [隔离预览服务与本地启动接口](../scripts/serve.py) | 仅监听回环地址并提供 COOP/COEP 头，同源 POST 触发指定图形后端浏览器 | `Player / do_POST / do_GET` | 交互预览与自动化连接目标 |
 | [图形后端启动规约](../scripts/edge_backends.py) | 定义五套驱动/ANGLE 切换参数组合并负责同源 JSON 启动校验 | `BACKENDS / find_browser / parse_open_edge_payload` | `serve.py` 与桌面启动脚本 |
 | [跨端自动化运行器](../scripts/run.mjs) | 通过 Playwright 控制桌面或安卓环境，核对指纹、导入测试文件并记录结果 | `parseArgs / input / phase` | 冷启动及自动化对比测试 |
@@ -82,6 +88,8 @@
 | --- | --- | --- | --- |
 | [GPU 提交信号拦截器](../bench/worker-probe.js) | 跟踪写入主显示表面的命令提交并发送 `pvsspw-submit` 事件 | `surfaces / views / queue.submit` | `engine.html` / 运行器预注入 |
 | [FSR 双通道同帧抓图与对照](../bench/fsr-passes.js) | 在测试会话挂接 `present-scale`、`fsr1-easu`、`fsr1-rcas` 输出并对比开关帧率 | `compareFsr` | `--battle` 与 `PV_FSR_COMPARE=1` 模式 |
+| [图形管线实游](../bench/graphics-pipeline.mjs) | 校验后端、片头两帧、章节读回和 GPU 错误，原始图片留在本地 | `--shift-core` | [管线汇总](../bench/summarize-graphics-pipeline.py)与[整数着色器汇总](../bench/summarize-portable-shaders.py) |
+| [启动对照](../bench/renderer-startup.mjs) | 空游戏库下比较普通与辅助 Worker 不响应的检测阶段 | `webgpu / webgl2` | [启动汇总](../bench/summarize-renderer-startup.py)验证回执、摘要与路由证据 |
 
 相关验证：通过 `tests/probe.test.mjs` 离线验证探针提交通道识别分支。
 
@@ -93,6 +101,10 @@
 | --- | --- | --- | --- |
 | [策略与服务纯单测](../tests/thread-policy.test.mjs) | 测试选核逻辑、图形过滤与对测探针逻辑 | `tests/graphics.test.mjs / tests/probe.test.mjs` | 本地 `node --test tests/*.test.mjs` |
 | [桌面工作台全流程检验](../tests/workbench.mjs) | 启动带 Intel Vulkan 参数的无头 Edge 验证界面启动、设置与运行流 | `workbench.mjs` | 构建后工作台验收 |
+| [图形行为与设备释放](../tests/graphics-compatibility.test.mjs) | 离线覆盖编译失败、回退、惰性辅助检查和迟到结果 | `probeGraphics / findGraphics` | 不执行真实 GPU 工作 |
+| [播放器就绪](../tests/player-readiness.mjs)与[游玩深链](../tests/play-route.mjs) | 分别验证真实 Edge 的延迟加载和无 GPU 替身的七项路由状态 | `player-loading / vita-ready` | 启动回归，两种证据范围分别记录 |
+| [生产着色器数值](../tests/portable-shaders.mjs) | 在真实 GPU 上比较生产计算入口与独立 CPU 参考结果 | `virgl / desktop` | 数值正确性，不测持续 FPS |
+| [静态站验收](../tests/public-pages.mjs)与[图形故障组合](../tests/static-graphics.mjs) | 检查公开打包、两套 Wasm、隔离和 Worker 故障回退 | `publication-files.json` | 空库静态测试；游戏验证另走 `tests/static-pentagram.mjs` |
 
 相关验证：全部纯 JS 策略和探针测试均可秒级离线运行。
 
@@ -105,7 +117,7 @@
 | [设备与核心对比报告](../results/COMPARISON.md) | 汇总桌面无头浏览器与移动实机对比数据及 FSR 1 实验结果 | `desktop / battle / fsr-compare` | 由 `scripts/report.py` 刷新产出 |
 | [对照索引与首帧记录](../results/cases.json) | 登记各组试次文件指向、截图摘要及桌面冷启动阶段统计 | `DESKTOP-FIRST-FRAME.md` | `report.py` 数据源 |
 
-相关验证：`python3 scripts/report.py` 会核对索引所涉全部 PNG/JPG 截图的 SHA-256 摘要后才生成对比表。
+相关验证：`python3 scripts/report.py` 核对实际引用的 PNG/JPG 摘要并生成对比表。2026-12-04 的启动、整数着色器和存档交接结果只保留必要元数据、哈希与数值；原始游戏截图、存档及未发布 trace 保持在本地忽略目录，不生成下载链接。
 
 ## 覆盖范围
 

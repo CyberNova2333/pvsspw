@@ -10,35 +10,38 @@
 | --- | --- |
 | 具有安全上下文、OPFS 同步句柄与硬件 WebGPU | 完成安装与选线程，开启同设备渲染并允许按需启用插帧、超分或 FSR 1 |
 | 浏览器仅有软件 WebGPU 适配器（SwiftShader 等） | 自动标记 `uiPresent=software` 并强制关闭 `GameFI` 与 `GameSR`，改走二维画布呈现 |
-| 游戏 Worker 创建 WebGPU 设备失败，但通过 WebGL2 像素校验 | 显示「使用 WebGL2 启动」，软件设备需要确认。此模式关闭 FSR 1、GameFI 与 GameSR |
-| 另一同源标签页持有游戏库 Web Lock | 当场抛出独占冲突提示，拒绝并发导入或覆盖游戏库条目 |
+| 游戏 Worker 的 WebGPU 设备或所需管线失败，但通过 WebGL2 像素校验 | 显示「使用 WebGL2 启动」，软件设备需要确认。此模式关闭 FSR 1、GameFI 与 GameSR |
+| 另一同源标签页持有游戏库锁 | 当场抛出独占冲突提示；缺少 Web Locks 的页面也须取得 OPFS 文件锁 |
+| iframe 等待 5 秒后仍未就绪 | 显示 `player-loading`，就绪后自动恢复检测并接续当前仍有效的游玩深链 |
 | 浏览器不支持安全上下文、JSPI 或 OPFS 同步文件句柄 | 运行环境检查返回 `fatal` 级错误条目，阻止进入游戏启动流程 |
 
 ```mermaid
-flowchart LR
-    UI["工作台外壳<br/>web/shell.js + library.js"] -->|"Web Lock + 安装/读取"| PF["环境与图形探测<br/>platform.js + graphics.js"]
-    PF -->|"缺失致命能力"| RJ["终止启动<br/>显示 fatal 修复提示"]
-    PF -->|"能力通过"| TH["线程池决策<br/>thread-policy.js"]
-    TH -->|"worker.js 查询参数"| FF["同设备 WebGPU 拦截层<br/>frameflow-worker.js"]
-    FF -->|"硬件模式"| PP["GameFI / GameSR 三槽环<br/>或原生 FSR 1"]
-    FF -->|"软件模式"| SW["禁用 AI 后处理<br/>canvas 2D 回退显示"]
-    PP --> OC["OffscreenCanvas 呈现 &amp; PVBench 探针"]
-    SW --> OC
-    TH -->|WebGL2 像素校验成功| GL[WebGL2 表面]
-    GL --> OC
+flowchart TB
+    UI["工作台安装与游戏库锁"] --> PF["平台与实际渲染 Worker 检测"]
+    PF -->|"缺少必需能力"| RJ["显示启动诊断"]
+    PF -->|"后端验证通过"| TH["选择线程并启动核心"]
+    TH -->|"硬件 WebGPU"| FX["同设备后处理与显示"]
+    TH -->|"软件 WebGPU，玩家确认"| SW["关闭 AI 后处理并呈现软件帧"]
+    TH -->|"WebGL2"| GL["基础游戏画面"]
 ```
 
 ## Step 1: 导入游戏归档并锁定单一操作标签页
 
-玩家选择游戏安装包或安装目录后，工作台入口首先向浏览器请求不等待的非阻塞互斥锁 `pvsspw-library`，一旦发现另一标签页正在写入同一游戏库则立即终止本次动作。拿到锁后，导入器校验安装包、识别标题编号并提取图标与元数据写入本地存储。当需要导出或恢复存档时，后台先经独立存档工作线程对归档做结构检验，再在弹窗确认后写入对应配置档案。
+玩家选择游戏安装包或安装目录后，工作台先取得跨页排他锁。支持 Web Locks 时保留不等待的 `pvsspw-library` 锁，同时由专用 Worker 持有 OPFS 标记文件的排他句柄；缺少 Web Locks 时仍必须取得文件锁。另一标签页正在游戏或写入时立即拒绝本次动作，不能退化为无锁写入。拿到锁后，导入器校验归档、识别标题编号并写入本地存储。正常退出或页签消失后释放对应句柄。
 
-游戏里的 SAVE 和战后提示会打开存档槽。确认后，关闭标签页并使用同一浏览器配置重开，从标题按 START 读回该槽。桌面日版首战的进度标志是序章第二项「いつかの１ヶ月間」。[存读档验收](../modules/benchmark-and-workbench.md#游戏内存档与关页读回)
+导出、删除和恢复存档显式绑定目标配置。恢复文件选择框打开时就记下配置，之后切换界面不会改写这个目标；后台先验证存档结构，再显示目标配置和覆盖确认。
 
-[外壳存储锁与调度](../../web/shell.js) 定位 `storageLock`；[游戏库写入逻辑](../../web/library.js) 定位 `install`、`patch`；[存档导出与校验](../../web/files.js) 定位 `exportSaves`、`restoreSaves`。
+游戏里的 SAVE 和战后提示会打开存档槽。确认后，界面等待浏览器实际持久化，显示「保存完成」后再关闭标签页。失败会保留重试，覆盖确认显示所选槽位。使用同一来源和浏览器配置重开，从标题按 START 读回该槽；桌面日版首战的进度标志是序章第二项「いつかの１ヶ月間」。[存读档与跨页验收](../modules/benchmark-and-workbench.md#游戏内存档与关页读回)
+
+[跨页存储锁](../../web/library-lock.js) 定位 `storageLock`；[游戏库写入逻辑](../../web/library.js) 定位 `install`、`patch`；[存档导出与校验](../../web/files.js) 定位 `exportSaves`、`restoreSaves`。
 
 ## Step 2: 核对致命运行时能力与独立图形适配器
 
-点击启动游戏之前，平台检测模块在安全上下文里确认 `WebAssembly.Suspending`（JSPI）、离屏画布转移能力以及通过专用工作线程检测到的 OPFS 同步文件句柄，任何致命项缺失都将标为 `fatal`。与此同时，图形探测工作线程按偏好顺序依次尝试核心模式、兼容模式与后备模式创建 WebGPU 设备，如遇软件适配器标记则会尽量继续搜寻硬件设备，直至取得可用硬件适配器或退而记录可用软件设备与完整尝试日志。 默认构建还提供 WebGL2。WebGPU 设备创建失败时，游戏 Worker 在离屏画布绘制并读回一个像素。校验通过才允许该后端启动。诊断保留两种图形接口的检测结果。游戏在同一渲染目标内读取局部区域时，WebGL2 和兼容模式 WebGPU 使用原纹理格式。日版首战会走到这条路径，可用角色起跳和落地核对可控画面。
+点击启动游戏之前，平台检测模块确认安全上下文、`WebAssembly.Suspending`（JSPI）、离屏画布转移和 OPFS 同步文件句柄；缺少必需项时标为 `fatal`。并行进行的图形检查首先进入游戏 Worker，在候选设备上编译纹理转换和默认核心所需的真实 GXP 绘制源码。正常成功立即返回，不再创建辅助 GPU Worker 或 Window 设备。WebGPU 未通过时，游戏 Worker 可以绘制并读回一个 WebGL2 像素，校验成功才允许该后端启动。辅助和主线程检查只在失败路径补充诊断；仅辅助已验证的软件设备在指定 Worker 失败条件下可供玩家确认使用。
+
+如果 iframe 5 秒后仍未提供播放器，外壳显示等待加载，并在就绪后协调一次自动检测。图形检查先结束、平台检查仍待完成的竞态也会补测真实 renderer。待启动深链在此期间保持未处理，恢复时只执行当前 URL 的有效目标；正在游戏、已经导航离开或过期检测结果都不能重新启动旧请求。[探测阶段与延迟恢复](../modules/graphics-and-startup.md)
+
+游戏在同一渲染目标内读取局部区域时，WebGL2 和兼容模式 WebGPU 使用原纹理格式。日版首战会走到这条路径，可用角色起跳和落地核对可控画面；启动编译检查本身不替代这一实游验证。
 
 [平台能力检查](../../web/platform.js) 定位 `checkPlatform`、`testFilesystem`；[图形适配器探测](../../web/graphics.js) 定位 `findGraphics`、`probeGraphics`。
 
@@ -66,9 +69,8 @@ flowchart LR
 
 可通过仓库根目录下的 `node --test tests/*.test.mjs` 验证线程策略、图形过滤与探针逻辑；完整界面流验证则需先执行 `python3 scripts/serve.py vitaslop --fixed --port 18747` 并配合 Vulkan 驱动运行 `node tests/workbench.mjs --intel`。
 
-证据状态：除特别标注外，本页基于当前源码已确认。
-
-
 ## 公共入口与本地对测的分界
 
-公开入口先经 `web/public/bootstrap.js` 建立 Service Worker 同源隔离，再载入原有壳层和游戏 iframe。`scripts/build_public.py` 将固定上游和补丁重新编译并静态组装原本由回环服务动态提供的模块；`web/public/playback.js` 只记录真实呈现提交与故障，不使用本地样例标识或基准控制器。公共构建没有固件覆盖包或商业游戏，测试只初始化空库和两套 WASM，不宣称已启动某个商业游戏。本地对测原服务和原入口仍保留。
+公开入口先经 `web/public/bootstrap.js` 建立 Service Worker 同源隔离，再载入原有壳层和游戏 iframe。`scripts/build_public.py` 从固定上游与默认 12 段补丁编译，核对[构建收据](../modules/core-patching-and-smp.md#构建收据与公共打包)后静态组装模块；`web/public/playback.js` 只记录真实呈现提交与故障，不包含本地基准控制器。公共产物没有固件覆盖包或商业游戏。`tests/public-pages.mjs` 验证空库与两套 Wasm；自行提供输入的本地实游另有哈希和章节记录，不能混同两个测试范围。本地对测原服务和入口仍保留。
+
+证据状态：除特别标注外，本页基于当前源码已确认；2026-12-04 的新增行为在本地验证，线上版本以公开站的 `demo-info.json` 为准。

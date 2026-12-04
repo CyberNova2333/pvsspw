@@ -3,9 +3,16 @@
 | 术语 | 项目里的意思 | 延伸阅读 |
 | --- | --- | --- |
 | `Vitaslop` | 本项目修改与对测的主 PS Vita WebAssembly/WebGPU 核心，上游代码遵循 MIT 许可并通过 `patches/` 递增补丁维护。 | [Vitaslop 补丁栈与自适应线程策略](modules/core-patching-and-smp.md) |
+| `--battle` | 核心构建器保留的历史四段补丁模式；默认播放器使用 12 段，二者分别核对源码与产物。 | [补丁栈与构建收据](modules/core-patching-and-smp.md) |
+| `PV_BATTLE_TOUCH=1` | 存档与交互采集器的桌面触摸模拟开关；不代表实体手机结果。 | [存档复测](modules/benchmark-and-workbench.md) |
+| `portable.wgsl` | 默认核心 GXP 半精度寄存器运算的实际着色器源码；构建收据绑定其摘要，启动时编译对应绘制探针。 | [游戏图形探测](modules/graphics-and-startup.md) |
+| `probeGraphics` | 先检查实际游戏 renderer、失败才补辅助诊断的协调入口；独立调用未提供 renderer 时保留辅助检测。 | [图形与启动恢复](modules/graphics-and-startup.md) |
 | `OPFS` / `testFilesystem` | 浏览器私有源文件系统；平台门禁通过启动专用探针工作线程检测是否具备同步访问句柄能力。 | [一次真实主流程](walkthroughs/one-real-run.md) |
 | `JSPI` | WebAssembly JavaScript Promise Integration（检测 `WebAssembly.Suspending`），缺失时在平台门槛期标记为致命拦截项。 | [一次真实主流程](walkthroughs/one-real-run.md) |
-| `storageLock` / `pvsspw-library` | 工作台外壳基于浏览器 Web Locks API 请求的即时互斥锁，避免多个同源标签页同时安装游戏或篡改存档造成损坏。 | [一次真实主流程](walkthroughs/one-real-run.md) |
+| `storageLock` / `pvsspw-library` | 工作台的跨页排他操作；可用时保留 Web Lock，并持有专用 Worker 的 OPFS 文件句柄。缺少 Web Locks 仍须取得文件锁，不能直接并发写入。 | [工作台存档与跨页交接](modules/benchmark-and-workbench.md) |
+| 构建收据 / `pvsspw-build-receipt.json` | 真实核心构建成功后记录输入源码树、补丁与输出摘要；公共打包必须验证一致，防止给旧 Wasm 标记新补丁。 | [构建收据与公共打包](modules/core-patching-and-smp.md#构建收据与公共打包) |
+| `draw-pipeline-failed` | 纹理转换已通过，但实际 GXP 半精度代码的绘制管线编译或资源读取失败；可选择已验证的 WebGL2，不能用 Window 设备成功覆盖。 | [游戏图形探测与启动恢复](modules/graphics-and-startup.md) |
+| `player-loading` | iframe 在 5 秒等待后尚未提供播放器；不启动辅助 GPU 探针，就绪后协调一次自动恢复，待启动深链保留到可处理时。 | [播放器延迟就绪与游玩深链](modules/graphics-and-startup.md#播放器延迟就绪与游玩深链) |
 | `window.Worker` | 宿主引擎桥接层覆写的全局工作线程构造函数，在拉起 `/worker.js` 前统一附加图形偏好、软件呈现开关与 `GameFI` / `GameSR` 查询参数。 | [一次真实主流程](walkthroughs/one-real-run.md) |
 | `chooseThreadPolicy` | 启动前并行算力评估与选线程入口，按 `single` / `manual` / `game` / `measured` / `budget` 五种策略确定线程数量。 | [Vitaslop 补丁栈与自适应线程策略](modules/core-patching-and-smp.md) |
 | `selectWorkerCount` | 并行微测速筛选函数，从测得的线程规模中选择吞吐达到峰值九折的最小工作线程数量，抑制跨线程争用。 | [Vitaslop 补丁栈与自适应线程策略](modules/core-patching-and-smp.md) |
