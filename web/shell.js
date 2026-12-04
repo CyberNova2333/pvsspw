@@ -1,3 +1,4 @@
+import { storageLock } from './library-lock.js';
 import * as store from '/store.js';
 import { entriesFromFiles, entriesFromDrop } from '/import.js';
 import { storageRoom, requestPersistence } from '/opfs.js';
@@ -38,12 +39,22 @@ const logs = [];
 let measurement = null,
   latestRate = null,
   releaseSession = null;
-function storageLock(work) {
-  if (!navigator.locks) return work();
-  return navigator.locks.request('pvsspw-library', { ifAvailable: true }, (lock) => {
-    if (!lock) throw Error('另一标签页正在游玩或写入文件，请稍后再试');
-    return work();
-  });
+// Keep the interrupted title local to this tab. Other tabs may play another title.
+const playingTabKey = 'pvsspw.playingTitle';
+const discardHint = '浏览器已回收后台游戏页。重新启动游戏后，可在游戏内读取已有存档。';
+let interruptedTitle = null;
+try {
+  if (document.wasDiscarded) interruptedTitle = sessionStorage.getItem(playingTabKey);
+  sessionStorage.removeItem(playingTabKey);
+} catch { /* Tab storage is optional. */ }
+function markPlayingTitle(id) {
+  try {
+    if (id) sessionStorage.setItem(playingTabKey, id);
+    else sessionStorage.removeItem(playingTabKey);
+  } catch { /* Playing does not require a recovery hint. */ }
+}
+function showDiscardHint() {
+  return !active && !!interruptedTitle && selected?.titleId === interruptedTitle;
 }
 function log(text) {
   logs.push(new Date().toLocaleTimeString() + '  ' + text);
@@ -368,6 +379,8 @@ function updateGpuBadge() {
     : graphicsResult.webgl2?.reason ? 'WebGPU / WebGL2 均不可用'
     : ({ insecure: 'WebGPU · 需要 HTTPS', timeout: 'WebGPU · 检测超时',
       'worker-failed': 'WebGPU · 检测失败', 'device-failed': 'WebGPU · 设备创建失败',
+      'pipeline-failed': 'WebGPU · 纹理管线编译失败',
+      'draw-pipeline-failed': 'WebGPU · 游戏绘制管线检测失败',
       'no-adapter': 'WebGPU · 无可用适配器', 'window-only': 'WebGPU · 仅网页主线程可用',
       'worker-unverified': 'WebGPU · 未能验证游戏线程' }[graphicsResult.code] || 'WebGPU 不可用');
   requestAnimationFrame(syncGpuBadgeMarquee);
@@ -390,7 +403,7 @@ function state() {
   $('idleChooseIcon').hidden = !!selected;
   $('idlePlayIcon').hidden = !selected;
   $('idleSubtitle').textContent = selected
-    ? selected.title + ' · ' + selected.titleId
+    ? selected.title + ' · ' + selected.titleId + (showDiscardHint() ? '。' + discardHint : '')
     : '选择本地 PS Vita 游戏文件开始游玩。已有游戏和存档可在右上角的「游戏库与设置」中查看。';
   for (const id of ['emuMenu', 'backGame', 'shot', 'flush', 'quit', 'touchGamepadToggle', 'fsPad'])
     $(id).disabled = !active;
@@ -410,8 +423,9 @@ async function refreshLibrary() {
     list = await store.listTitles();
   if (ticket !== rendering) return;
   titles = list.sort((a, b) => (b.lastPlayedAt || b.importedAt) - (a.lastPlayedAt || a.importedAt));
-  const last = selected?.titleId || localStorage.getItem('pvsspw.last');
-  selected = titles.find((t) => t.titleId === last) || titles[0] || null;
+  const preferred = selected?.titleId || interruptedTitle;
+  selected = titles.find((t) => t.titleId === preferred) ||
+    titles.find((t) => t.titleId === localStorage.getItem('pvsspw.last')) || titles[0] || null;
   state();
   drawLibrary();
 }
@@ -592,6 +606,10 @@ async function launch(t) {
       ).catch(reject);
     });
     await player().start(t, graphicsResult.adapter);
+    if (active === t) {
+      markPlayingTitle(t.titleId);
+      interruptedTitle = null;
+    }
     await showSettings();
     frame.focus();
   } catch (e) {
@@ -605,6 +623,7 @@ function ended(recheck = true) {
   if (measurement?.running) stopMeasurement('已退出游戏');
   releaseSession?.();
   releaseSession = null;
+  markPlayingTitle(null);
   active = null;
   frame.hidden = true;
   document.body.classList.remove('emulator-started');
@@ -792,12 +811,11 @@ async function showSaves() {
   const ticket = ++saveRender,
     v = await store.effective((active || selected)?.titleId);
   if (ticket !== saveRender) return;
-  saves.setProfile(v.profile);
-  const ids = await saves.listSaved();
+  const ids = await saves.listSaved(v.profile);
   const all = [...new Set([...ids, ...titles.map((t) => t.titleId)])];
   const nodes = await Promise.all(
     all.map(async (id) => {
-      const info = await saves.info(id),
+      const info = await saves.info(id, v.profile),
         title = titles.find((t) => t.titleId === id);
       const card = document.createElement('article'),
         name = document.createElement('strong'),
@@ -809,11 +827,11 @@ async function showSaves() {
       const tools = document.createElement('div');
       tools.className = 'tools';
       tools.append(
-        action('导出存档', () => exportSaves(id), !info),
+        action('导出存档', () => exportSaves(id, v.profile), !info),
         action(
           '恢复此游戏',
           () => {
-            restoreTarget = id;
+            restoreTarget = { id, profile: v.profile };
             $('saveFile').click();
           },
           !!active || busy,
@@ -822,7 +840,7 @@ async function showSaves() {
           '删除存档',
           async () => {
             if (!confirm('永久删除 ' + id + ' 在 ' + v.profile + ' 中的游戏存档？')) return;
-            await exclusive(() => saves.clear(id));
+            await exclusive(() => saves.clear(id, v.profile));
             await showSaves();
           },
           !info || !!active || busy,
@@ -833,6 +851,7 @@ async function showSaves() {
     }),
   );
   if (ticket !== saveRender) return;
+  saves.setProfile(v.profile);
   $('saveList').replaceChildren(
     ...(nodes.length ? nodes : ['还没有找到存档。游戏内保存后点「刷新」。']),
   );
@@ -842,14 +861,16 @@ async function showSaves() {
 bind('refreshSaves', 'click', showSaves);
 bind('exportAll', 'click', () => exportSaves());
 $('restoreAll').onclick = () => {
-  restoreTarget = null;
+  restoreTarget = { id: null, profile: saves.currentProfile() };
   $('saveFile').click();
 };
 bind('saveFile', 'change', async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
-  if (!file) return;
-  if (await exclusive(() => restoreSaves(file, restoreTarget))) status('已恢复游戏存档');
+  const target = restoreTarget;
+  restoreTarget = null;
+  if (!file || !target) return;
+  if (await exclusive(() => restoreSaves(file, target.id, target.profile))) status('已恢复游戏存档');
   await showSaves();
 });
 async function showStorage() {
@@ -1115,10 +1136,13 @@ async function detectEnvironment() {
     graphicsResult = { ...graphics, preference };
     adapter = graphics.adapter || null;
     const info = adapter
-      ? { id: 'webgpu', level: 'ok', text: 'WebGPU 设备可用' }
+      ? { id: 'webgpu', level: 'ok', text: adapter.drawPipeline ? 'WebGPU 纹理转换和游戏绘制管线编译通过' : 'WebGPU 纹理转换管线编译通过' }
       : { id: 'webgpu', level: 'fatal', text: graphics.reason };
+    const glReason = graphics.webgpuFailure === 'draw-pipeline-failed' ? 'WebGPU 纹理转换已通过，游戏绘制管线检测失败'
+      : graphics.webgpuFailure === 'pipeline-failed' ? 'WebGPU 设备已创建，游戏纹理转换管线编译失败'
+      : graphics.webgpuFailure === 'software-only' ? 'WebGPU 仅提供软件渲染，已选用硬件 WebGL2' : '游戏线程未取得可用的 WebGPU 设备';
     features = adapter?.mode === 'webgl2'
-      ? [...checks, { id: 'webgpu', level: 'warn', text: '游戏线程未取得 WebGPU 设备' },
+      ? [...checks, { id: 'webgpu', level: 'warn', text: glReason },
         { id: 'webgl2', level: 'ok', text: '游戏线程 WebGL2 像素检测通过' }]
       : [...checks, info];
   } catch (e) {
@@ -1139,7 +1163,8 @@ async function detectEnvironment() {
     reason ||
     (adapter.mode === 'webgl2' ? '已在游戏线程验证 WebGL2，将使用此后端绘制游戏。' : adapter.software
       ? '检测到软件 WebGPU，可选择以软件渲染启动。此模式最多每秒显示 30 帧。'
-      : graphicsResult.source === 'render-worker' ? '已在游戏工作线程中创建 WebGPU 设备。'
+      : adapter.drawPipeline ? '游戏工作线程已通过 WebGPU 纹理转换和游戏绘制管线检测。'
+      : graphicsResult.source === 'render-worker' ? '游戏工作线程已通过 WebGPU 纹理转换管线检测。'
       : '独立检测线程已成功创建 WebGPU 设备。');
   const help = $('environmentHelp');
   help.replaceChildren();
@@ -1147,7 +1172,7 @@ async function detectEnvironment() {
   for (const check of graphicsResult.history || []) {
     const line = document.createElement('p');
     line.textContent = contextLabels[check.context] + ' · ' + (check.adapter
-      ? (check.adapter.software ? '软件 WebGPU 设备可用' : 'WebGPU 设备可用')
+      ? (check.adapter.software ? '软件 WebGPU 设备可用' : 'WebGPU 设备可用') + (check.adapter.drawPipeline ? '，纹理和绘制管线已验证' : check.adapter.texturePipeline ? '，纹理管线已验证' : '')
       : check.reason);
     if (check.webgl2) line.textContent += ' · ' + (check.webgl2.reason || 'WebGL2 像素校验通过');
     help.append(line);
@@ -1214,7 +1239,7 @@ async function detectEnvironment() {
   $('gpuAttempts').hidden = !list.children.length;
   if (tab === 'settings') await showSettings();
   if (reason) status(reason);
-  else if (!active) status('启动环境已就绪');
+  else if (!active) status(showDiscardHint() ? discardHint : '启动环境已就绪');
   state();
   drawLibrary();
   showInfo();
@@ -1257,10 +1282,13 @@ const pages = createGamePages({
     panel(true, 'saves');
   },
 });
+let handledRoute;
 async function route() {
   const [, kind, param] = location.hash.split('/');
   const id = param && decodeURIComponent(param);
   const t = id && titles.find((t) => t.titleId === id);
+  const canHandleRoute = (!id || t) && (kind !== 'play' || featuresReady);
+  handledRoute = canHandleRoute ? location.hash : undefined;
   if (!kind) {
     pages.close();
     return;
@@ -1293,4 +1321,6 @@ document.addEventListener('click', (e) => {
 window.addEventListener('hashchange', () => route().catch(fail));
 await refreshLibrary().catch(fail);
 await detectEnvironment();
-await route().catch(fail);
+// A hash navigation can open a form while startup is probing graphics. Boot
+// only the outstanding route so a second render cannot discard that draft.
+if (handledRoute !== location.hash) await route().catch(fail);

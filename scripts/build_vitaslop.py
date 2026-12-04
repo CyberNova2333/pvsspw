@@ -20,8 +20,15 @@ COMPAT_DEPTH = ROOT / "patches/vitaslop-compat-depth.patch"
 WEBGL2 = ROOT / "patches/vitaslop-webgl2.patch"
 RTT_WINDOW_VIEWS = ROOT / "patches/vitaslop-rtt-window-views.patch"
 SAVE_DIALOG = ROOT / "patches/vitaslop-save-dialog.patch"
+SAVE_COMMIT = ROOT / "patches/vitaslop-save-commit.patch"
+SAVE_PROFILES = ROOT / "patches/vitaslop-save-profiles.patch"
+YUV_CHROMA_SHIFT = ROOT / "patches/vitaslop-yuv-chroma-shift.patch"
+PORTABLE_INTEGER_SHADERS = ROOT / "patches/vitaslop-portable-integer-shaders.patch"
+GXP_PROBE_SOURCE = "projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl"
 BATTLE_PATCHES = [PATCH, PLAYBACK, BATTLE, FSR1]
-PLAYER_PATCHES = [*BATTLE_PATCHES, COMPAT_DEPTH, WEBGL2, RTT_WINDOW_VIEWS, SAVE_DIALOG]
+DEFAULT_PATCHES = [*BATTLE_PATCHES, COMPAT_DEPTH, WEBGL2, RTT_WINDOW_VIEWS, SAVE_DIALOG, SAVE_COMMIT, SAVE_PROFILES,
+                   YUV_CHROMA_SHIFT, PORTABLE_INTEGER_SHADERS]
+PLAYER_PATCHES = DEFAULT_PATCHES
 SOURCE = ROOT / ".cache/vitaslop-src"
 BUILD = CACHE / "builds/vitaslop"
 MODULE = "vs0/sys/external/libsas.suprx"
@@ -50,7 +57,7 @@ def make_overlay():
     return overlay
 
 
-def apply_stack(git, patches):
+def apply_stack(git, patches, *, check_only=False):
     # Two patches touch lower.rs. Compare entire tree states, including retries
     # after any complete prefix, without using or altering the checkout's index.
     with tempfile.TemporaryDirectory() as scratch:
@@ -60,6 +67,13 @@ def apply_stack(git, patches):
         for patch in patches:
             subprocess.run([*git, "apply", "--cached", str(patch)], env=env, check=True)
             trees.append(subprocess.check_output([*git, "write-tree"], env=env, text=True).strip())
+        if check_only:
+            # A preview must already be the complete selected source tree. Never
+            # add patches here and then attach their identity to older Wasm.
+            if (subprocess.run([*git, "diff", "--quiet", trees[-1], "--"], env=env).returncode != 0
+                    or subprocess.check_output([*git, "ls-files", "--others", "--exclude-standard"], env=env)):
+                raise ValueError("Source checkout does not exactly match the selected patch stack; rebuild the core")
+            return trees[-1]
         for i in reversed(range(len(trees))):
             # Compare added shader files too, without staging them in the user's checkout.
             subprocess.run([*git, "read-tree", trees[i]], env=env, check=True)
@@ -68,6 +82,71 @@ def apply_stack(git, patches):
                     subprocess.run([*git, "apply", str(patch)], check=True)
                 return
         raise ValueError("Source checkout has changes outside the selected patch stack")
+
+
+def build_inputs(source, patches):
+    git = ["git", "-C", str(source)]
+    upstream = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+    if upstream != UPSTREAM["deploymentCommit"]:
+        raise ValueError("Wrong upstream revision in " + str(source))
+    return {"upstream": upstream,
+            "sourceTree": apply_stack(git, patches, check_only=True),
+            "patches": [{"name": patch.name, "sha256": sha(patch)} for patch in patches]}
+
+
+def receipt_path(source):
+    path = subprocess.check_output(["git", "-C", str(source), "rev-parse", "--git-path",
+                                    "pvsspw-build-receipt.json"], text=True).strip()
+    return Path(path) if Path(path).is_absolute() else source / path
+
+
+def build_outputs(source, patches):
+    """Fingerprint both generated bundles and the separately shipped shader."""
+    web = source / "projects/vitaslop-web/web"
+    outputs = {}
+    for name in ("pkg", "pkg-threads"):
+        folder = web / name
+        if folder.is_symlink():
+            raise ValueError("Symlink in core build output: " + str(folder))
+        for required in ("vitaslop_web_bg.wasm", "vitaslop_web.js", "build-stamp.txt"):
+            if not (folder / required).is_file():
+                raise ValueError("Build missing: " + name + "/" + required)
+        for path in sorted(folder.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("Symlink in core build output: " + str(path))
+            if path.is_file():
+                outputs[path.relative_to(source).as_posix()] = sha(path)
+    if PORTABLE_INTEGER_SHADERS in patches:
+        shader = source / GXP_PROBE_SOURCE
+        if not shader.is_file() or shader.is_symlink():
+            raise ValueError("Build shader missing: " + GXP_PROBE_SOURCE)
+        outputs[GXP_PROBE_SOURCE] = sha(shader)
+    return outputs
+
+
+def run_core_build(source, patches, *, env, node="node"):
+    inputs = build_inputs(source, patches)
+    receipt = receipt_path(source)
+    receipt.unlink(missing_ok=True)
+    subprocess.run([node, "build.mjs"], cwd=source / "projects/vitaslop-web", env=env, check=True)
+    if build_inputs(source, patches) != inputs:
+        raise ValueError("Source or patches changed during core compilation; rebuild the core")
+    data = {"schema": 1, "inputs": inputs, "outputs": build_outputs(source, patches)}
+    with tempfile.NamedTemporaryFile(mode="w", dir=receipt.parent, delete=False) as tmp:
+        tmp.write(json.dumps(data, indent=2) + "\n")
+    Path(tmp.name).replace(receipt)
+
+
+def validate_build_receipt(source, patches):
+    inputs = build_inputs(source, patches)
+    try:
+        receipt = json.loads(receipt_path(source).read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError("Missing or invalid core build receipt; rebuild the core") from error
+    if (not isinstance(receipt, dict) or receipt.get("schema") != 1
+            or receipt.get("inputs") != inputs or receipt.get("outputs") != build_outputs(source, patches)):
+        raise ValueError("Core build receipt does not match current source, patches or outputs; rebuild the core")
+    return receipt
 
 
 def build(battle=False):
@@ -92,13 +171,13 @@ def build(battle=False):
     env["PATH"] = str(Path(env["RUSTC"]).parent) + os.pathsep + env["PATH"]
     if subprocess.check_output(["wasm-bindgen", "--version"], text=True).strip() != "wasm-bindgen 0.2.126":
         raise ValueError("Use wasm-bindgen-cli 0.2.126")
-    web = SOURCE / "projects/vitaslop-web"
     node = subprocess.check_output(["node", "-p", "process.execPath"], text=True).strip()
-    subprocess.run([node, "build.mjs"], cwd=web, env=env, check=True)
+    run_core_build(SOURCE, PLAYER_PATCHES, env=env, node=node)
     publish(battle)
 
 
 def publish(battle=False):
+    receipt = validate_build_receipt(SOURCE, PLAYER_PATCHES)
     revision = "+".join([UPSTREAM["deploymentCommit"], *(sha(p) for p in PLAYER_PATCHES)])
     files = {}
     web = SOURCE / "projects/vitaslop-web/web"
@@ -110,7 +189,7 @@ def publish(battle=False):
             raise ValueError("Restore the locked baseline first: " + name)
         dst = BUILD / name
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(web / name if name == "worker.js" else original, dst)
+        shutil.copyfile(web / name if name in ("worker.js", "gamedata.js") else original, dst)
         files[name] = sha(dst)
     for pkg in ("pkg", "pkg-threads"):
         if not (web / pkg / "vitaslop_web_bg.wasm").is_file():
@@ -126,9 +205,15 @@ def publish(battle=False):
             else:
                 shutil.copyfile(file, dst)
             files[name] = sha(dst)
+    if PORTABLE_INTEGER_SHADERS in PLAYER_PATCHES:
+        shader = BUILD / "probe-gxp-f16.wgsl"
+        shutil.copyfile(SOURCE / GXP_PROBE_SOURCE, shader)
+        files[shader.name] = sha(shader)
     manifest = {"deploymentCommit": revision, "files": files, "firmwareModuleSha256": MODULE_SHA,
                 "overlaySha256": sha(make_overlay()), "directionSteps": True, "fsr1": True,
-                "webgl2": WEBGL2 in PLAYER_PATCHES}
+                "webgl2": WEBGL2 in PLAYER_PATCHES, "yuvChromaShift": YUV_CHROMA_SHIFT in PLAYER_PATCHES}
+    if validate_build_receipt(SOURCE, PLAYER_PATCHES) != receipt:
+        raise ValueError("Core build changed while publishing; retry after compilation finishes")
     with tempfile.NamedTemporaryFile(mode="w", dir=BUILD, delete=False) as tmp:
         tmp.write(json.dumps(manifest, indent=2) + "\n")
     Path(tmp.name).replace(BUILD / "manifest.json")

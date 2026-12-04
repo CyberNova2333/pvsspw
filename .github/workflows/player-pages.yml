@@ -36,6 +36,7 @@ jobs:
           npm ci --ignore-scripts
           node --test tests/*.test.mjs
           python3 -m unittest discover -s tests -p test_public_build.py -v
+          python3 -m unittest discover -s tests -p test_build_receipt.py -v
       - name: 从固定公开源码编译双核心和静态界面
         run: python3 scripts/build_public.py --out "$RUNNER_TEMP/site"
       - name: 无服务器隔离头环境的浏览器及双核心验收

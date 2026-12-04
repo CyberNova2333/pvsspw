@@ -3,7 +3,7 @@ const query = new URL(self.location.href).searchParams;
 const mode = query.get('uiMode'),
   power = query.get('uiGpu');
 if (query.get('uiGraphicsProbe') === '1') {
-  installRendererProbe(self);
+  installRendererProbe(self, new URL(import.meta.url).searchParams.get('yuv') === 'shift');
 } else if (navigator.gpu && ['core', 'compatibility', 'fallback'].includes(mode)) {
   const software = query.get('uiPresent') === 'software';
   const request = navigator.gpu.requestAdapter.bind(navigator.gpu);

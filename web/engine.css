@@ -201,8 +201,12 @@ html[data-theme='light'] #player {
   font: 15px/1.5 system-ui, sans-serif;
 }
 #save-dialog::backdrop { background: rgb(0 0 0 / 55%); }
-#save-dialog label { display: grid; gap: 4px; }
-#save-dialog select { width: 100%; }
+#save-dialog .save-slot-picker { display: flex; gap: 4px; margin-top: 4px; }
+#save-dialog select { flex: 1; min-width: 0; width: 100%; }
+#save-dialog .save-slot-picker button { display: none; }
+@media (any-pointer: coarse) {
+  #save-dialog .save-slot-picker button:not([hidden]) { display: block; min-width: 44px; font-size: 1.2em; }
+}
 #save-dialog button, #save-dialog select { min-height: 44px; }
 #save-dialog .menu-row { justify-content: flex-end; margin-bottom: 0; }
 #save-dialog [hidden] { display: none; }

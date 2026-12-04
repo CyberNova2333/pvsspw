@@ -9,8 +9,10 @@ const pending = () => new Promise(() => {});
 const fast = { staggerMs: 4, timeoutMs: 150 };
 const retry = { timeoutMs: 5, retryMs: 1 };
 const adapter = (info, overrides = {}) => ({
-  info, requestDevice: async () => ({ destroy() {} }), ...overrides,
+  info, requestDevice: async () => ({ createShaderModule(desc) { return desc; },
+    async createComputePipelineAsync() { return {}; }, destroy() {} }), ...overrides,
 });
+const pipeline = { ...fast, verifyPipeline: true };
 
 test('a pending preferred device cannot mask a working default-power hardware device', async () => {
   let lateDevice, destroyed = 0;
@@ -134,7 +136,7 @@ test('a failed probe module falls back to a verified device in the game iframe w
     lightweight: async () => ({ attempts: [], code: 'worker-failed', reason: 'module fetch failed' }),
     renderer: async preference => {
       assert.equal(preference, 'low-power');
-      return findGraphics({ requestAdapter: async opts => opts.featureLevel === 'compatibility' ? adapter({ vendor:'nvidia' }) : null }, preference);
+      return findGraphics({ requestAdapter: async opts => opts.featureLevel === 'compatibility' ? adapter({ vendor:'nvidia' }) : null }, preference, pipeline);
     },
     windowGpu: () => { assert.fail('a successful render worker needs no Window probe'); },
   });
@@ -146,7 +148,7 @@ test('a failed probe module falls back to a verified device in the game iframe w
 test('an older negative probe payload still falls through to the game worker', async () => {
   const result = await probeGraphics('', {
     secure: true, lightweight: async () => ({ attempts: [], reason: 'no adapter' }),
-    renderer: () => findGraphics({ requestAdapter: async () => adapter({ vendor: 'intel' }) }),
+    renderer: () => findGraphics({ requestAdapter: async () => adapter({ vendor: 'intel' }) }, '', pipeline),
   });
   assert.equal(result.source, 'render-worker');
   assert.equal(result.adapter.vendor, 'intel');
@@ -155,8 +157,8 @@ test('an older negative probe payload still falls through to the game worker', a
 test('a software-only lightweight probe still checks for hardware in the game worker', async () => {
   const options = {
     secure: true,
-    lightweight: () => findGraphics({ requestAdapter: async () => adapter({ device: 'SwiftShader' }) }),
-    renderer: () => findGraphics({ requestAdapter: async () => adapter({ vendor: 'intel' }) }),
+    lightweight: () => findGraphics({ requestAdapter: async () => adapter({ device: 'SwiftShader' }) }, '', { ...fast, verifyPipeline: 'software' }),
+    renderer: () => findGraphics({ requestAdapter: async () => adapter({ vendor: 'intel' }) }, '', pipeline),
   };
   const result = await probeGraphics('', options);
   assert.equal(result.adapter.software, false);
@@ -274,3 +276,268 @@ test('a rejected WebGL2 context keeps both graphics failures visible', async () 
   assert.equal(result.adapter, undefined);
   assert.match(result.reason, /WebGPU.*WebGL2/);
 });
+
+test('a driver that creates a device but fails the texture pipeline yields to another hardware adapter', async () => {
+  let destroyed = 0;
+  const broken = adapter({}, { requestDevice: async () => ({
+    createShaderModule: ({ code }) => {
+      assert.match(code, /\(dimensions\.x \+ 1u\) \/ 2u/);
+      return {};
+    },
+    createComputePipelineAsync: async () => { throw Error('#version 310 es\n0:8(2): error: cannot return uint'); },
+    destroy: () => { destroyed++; },
+  }) });
+  const found = await findGraphics({
+    requestAdapter: async opts => opts.powerPreference ? broken : adapter({ vendor: 'working' }),
+  }, '', pipeline);
+  assert.equal(found.adapter.vendor, 'working');
+  assert.equal(found.adapter.texturePipeline, true);
+  assert.equal(found.attempts[0].result, '0:8(2): error: cannot return uint');
+  assert.equal(found.attempts[0].failure, 'pipeline-failed');
+  assert.equal(destroyed, 1);
+});
+
+test('device-only positives cannot bypass the game worker shader failure or its verified WebGL2 fallback', async () => {
+  const deviceOnly = { attempts: [], adapter: { mode: 'compatibility', software: false } };
+  const broken = {
+    attempts: [{ stage: 'pipeline', failure: 'pipeline-failed' }],
+    code: 'pipeline-failed', reason: '纹理转换管线编译失败',
+  };
+  const gl = { mode: 'webgl2', software: false };
+  const options = {
+    secure: true, lightweight: async () => deviceOnly,
+    windowGpu: () => ({ requestAdapter: async () => adapter({}) }),
+  };
+  const chosen = await probeGraphics('', { ...options, renderer: async () => ({ ...broken, webgl2: gl }) });
+  assert.equal(chosen.adapter, gl);
+  assert.equal(chosen.webgpuFailure, 'pipeline-failed');
+  const failed = await probeGraphics('', {
+    ...options, renderer: async () => ({ ...broken, webgl2: { reason: 'WebGL2 像素校验失败' } }),
+  });
+  assert.equal(failed.adapter, undefined);
+  assert.equal(failed.code, 'pipeline-failed');
+  assert.match(failed.reason, /纹理转换.*WebGL2/);
+  const stale = await probeGraphics('', { ...options, renderer: async () => deviceOnly });
+  assert.equal(stale.code, 'worker-unverified');
+});
+
+test('hardware WebGL2 takes precedence over software WebGPU, and verified software remains usable on its own', async () => {
+  const software = { mode: 'compatibility', software: true, texturePipeline: true };
+  const gl = { mode: 'webgl2', software: false };
+  const run = webgl2 => probeGraphics('', {
+    secure: true, lightweight: async () => ({ attempts: [] }),
+    renderer: async () => ({ adapter: software, attempts: [], webgl2 }),
+  });
+  const hardware = await run(gl);
+  assert.equal(hardware.adapter, gl);
+  assert.equal(hardware.webgpuFailure, 'software-only');
+  assert.equal((await run({ mode: 'webgl2', software: true })).adapter, software);
+  assert.equal((await run(undefined)).adapter, software);
+});
+
+test('timed-out driver compilation releases the probe device and never marks that candidate verified', async () => {
+  let created = 0, destroyed = 0;
+  const stalled = adapter({}, { requestDevice: async () => ({
+    createShaderModule: () => ({}),
+    createComputePipelineAsync: () => { created++; return pending(); },
+    destroy: () => { destroyed++; },
+  }) });
+  const result = await findGraphics({ requestAdapter: async () => stalled }, '',
+    { verifyPipeline: true, timeoutMs: 40, staggerMs: 4 });
+  assert.equal(result.code, 'timeout');
+  assert.equal(result.adapter, undefined);
+  assert.ok(created > 0);
+  assert.equal(destroyed, created);
+});
+
+
+const roundingSource = 'fn gxp_f16b(value: f32) -> u32 { return bitcast<u32>(value); }';
+const drawingAdapter = (vendor, {
+  compute = async () => ({}), draw = async () => ({}), destroy = () => {},
+} = {}) => adapter({ vendor }, {
+  requestDevice: async () => ({
+    createShaderModule: descriptor => descriptor,
+    createComputePipelineAsync: compute,
+    createRenderPipelineAsync: draw,
+    destroy,
+  }),
+});
+
+test('a rejected game draw pipeline records its stage and yields to a fully verified hardware candidate', async () => {
+  let brokenTextures = 0, brokenDraws = 0, workingDraws = 0;
+  const released = [];
+  const broken = drawingAdapter('broken', {
+    compute: async () => { brokenTextures++; return {}; },
+    draw: async () => {
+      brokenDraws++;
+      throw Error('#version 310 es\n0:5(1): error: cannot convert float to uint');
+    },
+    destroy: () => released.push('broken'),
+  });
+  const working = drawingAdapter('working', {
+    draw: async descriptor => {
+      workingDraws++;
+      assert.equal(descriptor.vertex.module, descriptor.fragment.module);
+      assert.ok(descriptor.fragment.module.code.includes(roundingSource));
+      return {};
+    },
+    destroy: () => released.push('working'),
+  });
+  const result = await findGraphics({
+    requestAdapter: async options => options.powerPreference ? broken : working,
+  }, '', { ...pipeline, chromaShift: true, loadDrawSource: async () => roundingSource });
+  assert.equal(result.adapter.vendor, 'working');
+  assert.equal(result.adapter.texturePipeline, true);
+  assert.equal(result.adapter.drawPipeline, true);
+  assert.equal(result.attempts[0].stage, 'draw-pipeline');
+  assert.equal(result.attempts[0].failure, 'draw-pipeline-failed');
+  assert.match(result.attempts[0].result, /cannot convert float to uint/);
+  assert.equal(brokenTextures, 1);
+  assert.equal(brokenDraws, 1);
+  assert.equal(workingDraws, 1);
+  assert.deepEqual(released.sort(), ['broken', 'working']);
+});
+
+test('the real worker falls back to hardware WebGL2 when YUV works but the game draw pipeline fails', async () => {
+  let receive, reply, sourceRequests = 0, textures = 0, draws = 0, released = 0, glReleased = 0, stopped = 0;
+  const broken = drawingAdapter('broken', {
+    compute: async () => { textures++; return {}; },
+    draw: async () => { draws++; throw Error('error: cannot convert float to uint'); },
+    destroy: () => released++,
+  });
+  const gl = {
+    NO_ERROR: 0, getError: () => 0, isContextLost: () => false, clearColor() {}, clear() {},
+    readPixels: (x, y, width, height, format, type, pixel) => pixel.set([255, 0, 255, 255]),
+    getParameter: () => 'ANGLE Intel hardware',
+    getExtension: name => name === 'WEBGL_lose_context' ? { loseContext: () => glReleased++ } : null,
+  };
+  class Canvas { getContext(type) { assert.equal(type, 'webgl2'); return gl; } }
+  const scope = {
+    navigator: { gpu: { requestAdapter: async () => broken } }, OffscreenCanvas: Canvas,
+    fetch: async url => {
+      sourceRequests++;
+      assert.equal(url, '/probe-gxp-f16.wgsl');
+      return { ok: true, status: 200, text: async () => roundingSource };
+    },
+    addEventListener: (_, listener) => { receive = listener; },
+    postMessage: message => { reply = message; },
+  };
+  installRendererProbe(scope, true);
+  assert.equal(reply.type, 'pv-graphics-probe-ready');
+  await receive({ data: { type: 'pv-graphics-probe-request', webgl2: true },
+    stopImmediatePropagation() { stopped++; } });
+  assert.equal(reply.type, 'pv-graphics-probe-result');
+  const workerResult = reply.result;
+  assert.equal(workerResult.adapter, undefined);
+  assert.equal(workerResult.code, 'draw-pipeline-failed');
+  assert.equal(workerResult.webgl2.mode, 'webgl2');
+  assert.equal(workerResult.webgl2.software, false);
+  assert.ok(workerResult.attempts.every(attempt => attempt.stage === 'draw-pipeline'
+    && attempt.failure === 'draw-pipeline-failed'));
+  assert.ok(draws > 1);
+  assert.equal(textures, draws);
+  assert.equal(released, draws);
+  assert.equal(sourceRequests, 1);
+  assert.equal(glReleased, 1);
+  assert.equal(stopped, 1);
+  const chosen = await probeGraphics('', {
+    secure: true, lightweight: async () => ({ attempts: [] }), renderer: async () => workerResult,
+    windowGpu: () => assert.fail('verified worker WebGL2 must not be replaced by a Window device'),
+  });
+  assert.equal(chosen.adapter, workerResult.webgl2);
+  assert.equal(chosen.webgpuFailure, 'draw-pipeline-failed');
+  assert.equal(chosen.source, 'render-worker');
+});
+
+test('a missing game shader resource cannot authorize WebGPU after successful texture compilation', async () => {
+  let receive, reply, sourceRequests = 0, textures = 0, draws = 0, released = 0;
+  const hardware = drawingAdapter('hardware', {
+    compute: async () => { textures++; return {}; },
+    draw: async () => { draws++; return {}; },
+    destroy: () => released++,
+  });
+  const scope = {
+    navigator: { gpu: { requestAdapter: async () => hardware } },
+    fetch: async () => {
+      sourceRequests++;
+      return { ok: false, status: 404, text: () => assert.fail('an HTTP failure is not a shader') };
+    },
+    addEventListener: (_, listener) => { receive = listener; },
+    postMessage: message => { reply = message; },
+  };
+  installRendererProbe(scope, true);
+  await receive({ data: { type: 'pv-graphics-probe-request' }, stopImmediatePropagation() {} });
+  const workerResult = reply.result;
+  assert.equal(workerResult.adapter, undefined);
+  assert.equal(workerResult.code, 'draw-pipeline-failed');
+  assert.ok(workerResult.attempts.every(attempt => /HTTP 404/.test(attempt.result)));
+  assert.ok(textures > 1);
+  assert.equal(sourceRequests, 1);
+  assert.equal(draws, 0);
+  assert.equal(released, textures);
+  const chosen = await probeGraphics('', {
+    secure: true,
+    lightweight: async () => ({ attempts: [], adapter: { software: false, texturePipeline: true } }),
+    renderer: async () => workerResult,
+    windowGpu: () => ({ requestAdapter: async () => adapter({ vendor: 'window-only' }) }),
+  });
+  assert.equal(chosen.adapter, undefined);
+  assert.equal(chosen.code, 'draw-pipeline-failed');
+  assert.equal(chosen.history.at(-1).adapter.vendor, 'window-only');
+});
+
+test('historical renderer builds do not fetch a draw shader they did not publish', async () => {
+  let receive, reply, released = 0;
+  const scope = {
+    navigator: { gpu: { requestAdapter: async () => drawingAdapter('historical', {
+      draw: () => assert.fail('historical builds have no draw probe contract'),
+      destroy: () => released++,
+    }) } },
+    fetch: () => assert.fail('historical builds have no published draw shader'),
+    addEventListener: (_, listener) => { receive = listener; },
+    postMessage: message => { reply = message; },
+  };
+  installRendererProbe(scope);
+  await receive({ data: { type: 'pv-graphics-probe-request' }, stopImmediatePropagation() {} });
+  assert.equal(reply.result.adapter.vendor, 'historical');
+  assert.equal(reply.result.adapter.texturePipeline, true);
+  assert.equal(reply.result.adapter.textureChroma, 'division');
+  assert.equal(reply.result.adapter.drawPipeline, undefined);
+  assert.equal(released, 1);
+});
+
+for (const [stage, completion] of [
+  ['texture', 'resolve'], ['source', 'resolve'], ['draw', 'resolve'], ['draw', 'reject'],
+]) {
+  test(`a timed-out ${stage} probe releases its device and ignores a late ${completion}`, async () => {
+    let settle;
+    const blocked = new Promise((resolve, reject) => {
+      settle = completion === 'reject' ? () => reject(Error('late driver failure'))
+        : () => resolve(stage === 'source' ? roundingSource : {});
+    });
+    const calls = { adapters: 0, texture: 0, source: 0, draw: 0, destroyed: 0 };
+    const delayed = drawingAdapter('delayed', {
+      compute: async () => { calls.texture++; return stage === 'texture' ? blocked : {}; },
+      draw: async () => { calls.draw++; return stage === 'draw' ? blocked : {}; },
+      destroy: () => calls.destroyed++,
+    });
+    const result = await findGraphics({
+      requestAdapter: async () => ++calls.adapters === 1 ? delayed : null,
+    }, '', {
+      staggerMs: 1, timeoutMs: 30, verifyPipeline: true, chromaShift: true,
+      loadDrawSource: async () => { calls.source++; return stage === 'source' ? blocked : roundingSource; },
+    });
+    assert.equal(result.code, 'timeout');
+    assert.equal(result.adapter, undefined);
+    assert.equal(calls.texture, 1);
+    assert.equal(calls.source, stage === 'texture' ? 0 : 1);
+    assert.equal(calls.draw, stage === 'draw' ? 1 : 0);
+    assert.equal(calls.destroyed, 1);
+    assert.equal(result.attempts[0].stage, stage === 'texture' ? 'pipeline' : 'draw-pipeline');
+    const beforeResult = JSON.stringify(result), beforeCalls = { ...calls };
+    settle();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(JSON.stringify(result), beforeResult);
+    assert.deepEqual(calls, beforeCalls);
+  });
+}

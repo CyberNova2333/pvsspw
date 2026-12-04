@@ -10,8 +10,10 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core'
 const target=process.argv[2];
 assert.ok(target,'usage: node tests/public-pages.mjs <static-directory|HTTPS-origin> [--msedge]');
 const live=target.startsWith('https://');
+assert.ok(live || !/^[a-z][a-z0-9+.-]*:\/\//i.test(target),
+  'pass a local static directory, or https://pvsspw.cbnv.me; HTTP URLs are not directory paths');
 let server,browser,origin;
-const mime={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+const mime={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.wasm':'application/wasm','.wgsl':'text/plain; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 try {
   if(live){origin=new URL(target).origin;assert.equal(origin,'https://pvsspw.cbnv.me');}
   else{
@@ -43,18 +45,35 @@ try {
   if(process.env.EXPECTED_SOURCE_SHA)assert.equal(info.sourceCommit,process.env.EXPECTED_SOURCE_SHA);
   const firstWebGlRelease = '4cd5d3047ac5efca7714851a1521e2819d743de2';
   const firstBattleRelease = '56a20288212ab537fd4e4745dcce0fd5c0da4e1d';
-  const patchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2'];
-  if (info.sourceCommit !== firstWebGlRelease) patchFiles.push('rtt-window-views');
-  const hasSaveDialog = ![firstWebGlRelease, firstBattleRelease].includes(info.sourceCommit);
-  if (hasSaveDialog) patchFiles.push('save-dialog');
+  const firstSaveRelease = 'cd51b09406f94e545d92d4d9a022d3223054d5a3';
+  const allPatchFiles = ['firmware', 'playback', 'battle', 'fsr1', 'compat-depth', 'webgl2',
+    'rtt-window-views', 'save-dialog', 'save-commit', 'save-profiles',
+    'yuv-chroma-shift', 'portable-integer-shaders'];
+  const revisions = info.coreRevision.split('+');
+  const historicalCount = new Map([[firstWebGlRelease, 6], [firstBattleRelease, 7], [firstSaveRelease, 8]])
+    .get(info.sourceCommit);
+  // Retain explicit historical releases and the pre-handoff local baseline.
+  // Other builds must match either the complete old handoff or current stack;
+  // arbitrary prefixes, unknown extra patches and reordered patches fail closed.
+  const allowedCounts = historicalCount ? [historicalCount]
+    : info.sourceCommit === null && process.env.PV_HANDOFF_BASELINE === '1' ? [9] : [10, 12];
+  const patchCount = revisions.length - 1;
+  assert.ok(allowedCounts.includes(patchCount), 'unsupported published patch stack length: '+patchCount);
+  const patchFiles = allPatchFiles.slice(0, patchCount);
+  const hasSaveDialog = patchCount >= 8, hasSaveCommit = patchCount >= 9, hasHandoff = patchCount >= 10;
+  const hasPortableDraw = patchCount === 12;
   const patchHashes = await Promise.all(patchFiles.map(async name => {
     const patch = await readFile(new URL('../patches/vitaslop-' + name + '.patch', import.meta.url));
     return createHash('sha256').update(patch).digest('hex');
   }));
-  assert.deepEqual(info.coreRevision.split('+').slice(1), patchHashes, 'published core patch stack');
+  const upstream = JSON.parse(await readFile(new URL('../bench/players.lock.json', import.meta.url), 'utf8'));
+  assert.deepEqual(revisions, [upstream.vitaslop.deploymentCommit, ...patchHashes], 'published core patch stack');
   const list=await (await fetch(origin+'/publication-files.json')).json();
   assert.ok(list['pkg/vitaslop_web_bg.wasm']&&list['pkg-threads/vitaslop_web_bg.wasm']);
-  for (const name of ['pkg/vitaslop_web_bg.wasm','pkg-threads/vitaslop_web_bg.wasm','worker.js','coi.js','index.html']) {
+  const checkedFiles = ['pkg/vitaslop_web_bg.wasm','pkg-threads/vitaslop_web_bg.wasm','worker.js','gamedata.js','coi.js','index.html'];
+  if (hasPortableDraw) checkedFiles.push('probe-gxp-f16.wgsl');
+  for (const name of checkedFiles) {
+    assert.ok(list[name], 'published resource missing from file manifest: '+name);
     const response = await fetch(origin+'/'+name,{redirect:'error'});
     assert.equal(response.status,200);
     const bytes = Buffer.from(await response.arrayBuffer());
@@ -65,7 +84,8 @@ try {
   const args=['--disable-background-networking','--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
   const launch = process.argv.includes('--msedge') ? {channel:'msedge'} :
     (process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:'chrome'});
-  browser=await chromium.launch({...launch,headless:true,args});
+  const proxy=live && process.env.PV_PAGES_PROXY==='env' ? {server:new URL(process.env.HTTPS_PROXY).origin} : undefined;
+  browser=await chromium.launch({...launch,headless:true,args,proxy});
   const context=await browser.newContext({locale:'zh-CN',viewport:{width:1280,height:900}});
   const page=await context.newPage(), errors=[], external=[], failed=[], docs=[];
   page.on('pageerror',e=>errors.push(String(e)));
@@ -79,6 +99,17 @@ try {
   assert.equal(state.isolated,true);assert.equal(state.frameIsolated,true);
   assert.equal(state.localLauncherHidden,true);assert.equal(state.benchmarkExposed,false);assert.equal(state.playback.revision,info.coreRevision);
   assert.ok(docs.some(d=>d.sw&&d.url===origin+'/'),'no Service Worker controlled navigation observed');
+  let portableDrawProbe;
+  if (hasPortableDraw) {
+    portableDrawProbe = await page.evaluate(async () => {
+      const {probeRendererGraphics} = await import('/ui/graphics.js');
+      return probeRendererGraphics('high-performance', Worker, true);
+    });
+    assert.equal(portableDrawProbe.adapter?.textureChroma, 'shift', JSON.stringify(portableDrawProbe));
+    assert.equal(portableDrawProbe.adapter.texturePipeline, true, 'real shifted YUV pipeline');
+    assert.equal(portableDrawProbe.adapter.drawPipeline, true, 'real published GXP rounding shader pipeline');
+    console.log('Portable renderer probe:', JSON.stringify(portableDrawProbe));
+  }
   if (hasSaveDialog) {
     const answers = await page.evaluate(async () => {
       const {saveDialogView} = await import('/ui/save-dialog.js');
@@ -110,6 +141,131 @@ try {
       {type:'pv-save-answer',id:2,value:2},
     ], 'one deliberate choice per native save prompt');
   }
+  if (hasSaveCommit) {
+    const dialogResult = await page.evaluate(async () => {
+      const {saveDialogView} = await import('/ui/save-dialog.js');
+      const source = document.getElementById('engine').contentDocument.getElementById('save-dialog');
+      const dialog = document.body.appendChild(document.importNode(source,true));
+      const replies = [], view = saveDialogView(dialog, msg => replies.push(msg));
+      const button = name => dialog.querySelector('[data-action="'+name+'"]');
+      view.show({id:1, mode:2, operation:1, slots:[{id:0,exists:true},{id:4,exists:true}], focus:4, buttons:1});
+      const lastDisabled = button('next-slot').disabled;
+      button('previous-slot').click();
+      const firstDisabled = button('previous-slot').disabled, target = button('ok').textContent;
+      const completion = {id:2,mode:4,operation:1,messageType:6,buttons:1,slots:[]};
+      view.show({...completion,storage:'writing'});
+      const waiting = button('ok').hidden;
+      button('ok').click();
+      view.show({...completion,storage:'failed',storageError:'QuotaExceededError'});
+      button('ok').click();
+      button('ok').click();
+      view.show(completion);
+      button('ok').click();
+      dialog.remove();
+      return {lastDisabled,firstDisabled,target,waiting,replies};
+    });
+    assert.deepEqual(dialogResult,{lastDisabled:true,firstDisabled:true,target:'覆盖槽位 0',waiting:true,
+      replies:[{type:'pv-save-retry',id:2},{type:'pv-save-answer',id:2,value:1}]});
+    const result = await page.evaluate(async () => {
+      const data = await import('/gamedata.js');
+      const id = 'pv-test-' + crypto.randomUUID();
+      const errors = [], writes = [];
+      const submit = data.sink(id, err => errors.push(err.name));
+      const original = FileSystemFileHandle.prototype.move;
+      const first = Promise.withResolvers(), release = Promise.withResolvers();
+      let rejectWrites = false;
+      FileSystemFileHandle.prototype.move = async function(...args) {
+        if(this.name !== 'gamedata.zip.part') return original.apply(this,args);
+        writes.push((await (await this.getFile()).arrayBuffer()).byteLength);
+        if(writes.length === 1) { first.resolve(); await release.promise; }
+        if(rejectWrites) throw new DOMException('test quota', 'QuotaExceededError');
+        return original.apply(this,args);
+      };
+      try {
+        await submit.commit();
+        submit(new Uint8Array(1));
+        const firstCommit = submit.commit();
+        await first.promise;
+        submit(new Uint8Array(2));
+        const secondCommit = submit.commit();
+        submit(new Uint8Array(3));
+        const pending = await data.read(id);
+        release.resolve();
+        await Promise.all([firstCommit, secondCommit, submit.commit()]);
+        const coalesced = (await data.read(id)).length;
+        rejectWrites = true;
+        submit(new Uint8Array(4));
+        let rejected;
+        try { await submit.commit(); } catch (e) { rejected=e.name; }
+        const previous = (await data.read(id)).length;
+        rejectWrites = false;
+        await submit.commit(); // Retry the retained bytes with no new guest write.
+        return {writes, errors, rejected, pending, coalesced, previous, retried:(await data.read(id)).length};
+      } finally {
+        release.resolve();
+        FileSystemFileHandle.prototype.move = original;
+        await data.clear(id);
+      }
+    });
+    assert.deepEqual(result,{writes:[1,3,4,4], errors:['QuotaExceededError'], rejected:'QuotaExceededError',
+      pending:null, coalesced:3, previous:3, retried:4},'save commit, coalescing and retry in real OPFS');
+  }
+  if (hasHandoff) {
+    const lockChecks=await (await import('./library-lock-check.mjs')).checkLibraryHandoff(context, origin);
+    const early=await context.newPage();
+    let retainedProfile;
+    try {
+      await early.addInitScript(()=>{
+        if(window!==top)return;
+        window.Worker=class extends Worker {
+          constructor(script,...args) {
+            super(script,...args);
+            if(new URL(script,location.href).pathname==='/probe-worker.js') {
+              const post=this.postMessage.bind(this);
+              this.postMessage=(...message)=>{window.finishFilesystemProbe=()=>post(...message);};
+            }
+          }
+        };
+      });
+      await early.goto(origin+'/#/diagnostics',{waitUntil:'domcontentloaded'});
+      await early.waitForFunction(()=>crossOriginIsolated && typeof window.finishFilesystemProbe==='function');
+      await early.evaluate(()=>{location.hash='#/settings';});
+      const profileField=early.locator('#gamePage input[list="pageProfiles"]');
+      await profileField.fill('pending-profile');
+      assert.equal(await early.locator('#retryEnvironment').isDisabled(),true);
+      await early.evaluate(()=>window.finishFilesystemProbe());
+      await early.waitForFunction(()=>!document.querySelector('#retryEnvironment').disabled);
+      await early.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+      retainedProfile=await profileField.inputValue();
+      assert.equal(retainedProfile,'pending-profile','finishing startup must preserve an open settings draft');
+    } finally {await early.close();}
+    const pinned = await page.evaluate(async () => {
+      const data = await import('/gamedata.js');
+      const id = 'pv-profile-' + crypto.randomUUID();
+      const name = 'pvother';
+      try {
+        await data.write(id,new Uint8Array([1]),'default');
+        data.setProfile(name);
+        const writing = data.write(id,new Uint8Array([2]));
+        data.setProfile('default');
+        await writing;
+        data.setProfile(name);
+        const reading = data.read(id), list = data.listSaved();
+        data.setProfile('default');
+        const value = (await reading)[0], namedListed = (await list).includes(id);
+        data.setProfile(name);
+        const clearing = data.clear(id);
+        data.setProfile('default');
+        return {namedListed, value, cleared:await clearing, named:await data.read(id,name), original:(await data.read(id))[0]};
+      } finally {
+        data.setProfile('default');
+        await data.clear(id,name);
+        await data.clear(id,'default');
+      }
+    });
+    assert.deepEqual(pinned,{namedListed:true,value:2,cleared:true,named:null,original:1});
+    console.log('Save isolation checks: '+JSON.stringify({lockChecks,retainedProfile,pinned}));
+  }
   // Actual wasm-bindgen initialization in dedicated Workers, with no title or firmware.
   const cores=await page.evaluate(async()=>{
     const results=[];
@@ -138,7 +294,8 @@ try {
   assert.deepEqual(failed,[],'same-origin missing resources');
   assert.deepEqual(errors,[],'uncaught browser errors');
   await context.close();
-  console.log(JSON.stringify({origin,sourceCommit:info.sourceCommit,coreRevision:info.coreRevision,rawHeaders:{coop:rootResponse.headers.get('cross-origin-opener-policy'),coep:rootResponse.headers.get('cross-origin-embedder-policy')},isolation:true,cores,externalRequests:0,gameBootTested:false}));
+  const wasmHashes = {single:list['pkg/vitaslop_web_bg.wasm'].sha256, threaded:list['pkg-threads/vitaslop_web_bg.wasm'].sha256};
+  console.log(JSON.stringify({origin,sourceCommit:info.sourceCommit,coreRevision:info.coreRevision,patchFiles,portableDrawProbe,wasmHashes,rawHeaders:{coop:rootResponse.headers.get('cross-origin-opener-policy'),coep:rootResponse.headers.get('cross-origin-embedder-policy')},isolation:true,cores,externalRequests:0,gameBootTested:false}));
 }finally{
   if(browser)await browser.close();
   if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}

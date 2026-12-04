@@ -1,0 +1,107 @@
+diff --git a/projects/vitaslop-web/web/gamedata.js b/projects/vitaslop-web/web/gamedata.js
+index bb970e8..91798f7 100644
+--- a/projects/vitaslop-web/web/gamedata.js
++++ b/projects/vitaslop-web/web/gamedata.js
+@@ -30,16 +30,18 @@ export function setProfile(name) {
+ }
+ export const currentProfile = () => profile;
+ 
+-/// The directory holding one title's saved state. Deliberately NOT under `games/`.
+-export async function gameDataDir(id, { create = true } = {}) {
++// Capture the profile before the first await. A different card may be rendered
++// while a picker, directory lookup or storage write is outstanding.
++async function profileDir(name, create) {
+   const root = await navigator.storage.getDirectory();
+-  if (profile === "default") {
+-    const all = await root.getDirectoryHandle("gamedata", { create });
+-    return all.getDirectoryHandle(id, { create });
+-  }
+-  const all = await root.getDirectoryHandle("gamedata-profiles", { create });
+-  const p = await all.getDirectoryHandle(profile, { create });
+-  return p.getDirectoryHandle(id, { create });
++  if (name === "default") return root.getDirectoryHandle("gamedata", {create});
++  const profiles = await root.getDirectoryHandle("gamedata-profiles", {create});
++  return profiles.getDirectoryHandle(name, {create});
++}
++
++/// The directory holding one title's saved state. Deliberately NOT under games/.
++export async function gameDataDir(id, {create = true, profile: name = profile} = {}) {
++  return (await profileDir(name, create)).getDirectoryHandle(id, {create});
+ }
+ 
+ /// Every profile that has a directory, plus "default".
+@@ -54,13 +56,10 @@ export async function listProfiles() {
+ }
+ 
+ /// Every title id with a save in the CURRENT profile.
+-export async function listSaved() {
++export async function listSaved(name = profile) {
+   const out = [];
+   try {
+-    const root = await navigator.storage.getDirectory();
+-    let all;
+-    if (profile === "default") all = await root.getDirectoryHandle("gamedata", { create: false });
+-    else all = await (await root.getDirectoryHandle("gamedata-profiles", { create: false })).getDirectoryHandle(profile, { create: false });
++    const all = await profileDir(name, false);
+     for await (const [name, h] of all.entries()) {
+       if (h.kind !== "directory") continue;
+       try {
+@@ -79,9 +78,9 @@ const PART = "gamedata.zip.part";
+ 
+ /// The stored container for `id` as a `Uint8Array`, or `null` if this title has never
+ /// saved anything here.
+-export async function read(id) {
++export async function read(id, name = profile) {
+   try {
+-    const dir = await gameDataDir(id, { create: false });
++    const dir = await gameDataDir(id, {create: false, profile: name});
+     const file = await (await dir.getFileHandle(BLOB)).getFile();
+     if (file.size === 0) return null;
+     return new Uint8Array(await file.arrayBuffer());
+@@ -92,9 +91,9 @@ export async function read(id) {
+ }
+ 
+ /// Size and last-modified of the stored container, or `null`. For the launcher's card.
+-export async function info(id) {
++export async function info(id, name = profile) {
+   try {
+-    const dir = await gameDataDir(id, { create: false });
++    const dir = await gameDataDir(id, {create: false, profile: name});
+     const file = await (await dir.getFileHandle(BLOB)).getFile();
+     if (file.size === 0) return null;
+     return { bytes: file.size, modified: file.lastModified };
+@@ -115,8 +114,8 @@ export async function info(id) {
+ /// says so ONCE, because that build genuinely does carry the risk above and a silent
+ /// downgrade would hide it.
+ let warnedNoMove = false;
+-export async function write(id, bytes) {
+-  const dir = await gameDataDir(id);
++export async function write(id, bytes, name = profile) {
++  const dir = await gameDataDir(id, {profile: name});
+   const part = await dir.getFileHandle(PART, { create: true });
+   const w = await part.createWritable();
+   await w.write(bytes);
+@@ -141,16 +140,15 @@ export async function write(id, bytes) {
+ 
+ /// Delete this title's saved state. Returns whether there was one.
+ ///
+-/// Removes the title's directory under `gamedata/` and nothing else - the imported title
+-/// under `games/` is a different tree and is not reachable from here.
+-export async function clear(id) {
++/// Only remove the selected profile's directory for this title.
++export async function clear(id, name = profile) {
+   try {
+-    const root = await navigator.storage.getDirectory();
+-    const all = await root.getDirectoryHandle("gamedata", { create: false });
+-    await all.removeEntry(id, { recursive: true });
++    const all = await profileDir(name, false);
++    await all.removeEntry(id, {recursive: true});
+     return true;
+-  } catch {
+-    return false;
++  } catch (error) {
++    if (error.name === "NotFoundError") return false;
++    throw error;
+   }
+ }
+ 

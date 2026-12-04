@@ -9,12 +9,13 @@ import re
 import shutil
 import subprocess
 import tempfile
-from build_vitaslop import ROOT, CACHE, UPSTREAM, PLAYER_PATCHES, apply_stack
+from build_vitaslop import (ROOT, CACHE, UPSTREAM, DEFAULT_PATCHES as PUBLIC_PATCHES,
+                            GXP_PROBE_SOURCE, apply_stack, run_core_build, validate_build_receipt)
 from prepare import players, sha
 
 UPSTREAM_URL = "https://github.com/cretz/vitaslop.git"
 DOMAIN = "pvsspw.cbnv.me"
-ALLOWED = {".js", ".css", ".html", ".svg", ".png", ".webp", ".woff2", ".txt", ".json", ".bin", ".wasm", ".webmanifest", ".md"}
+ALLOWED = {".js", ".css", ".html", ".svg", ".png", ".webp", ".woff2", ".txt", ".json", ".bin", ".wasm", ".wgsl", ".webmanifest", ".md"}
 DENIED = re.compile(r"(?:^|/)(?:\.git|\.env[^/]*|__input|__bench|__local|resources|inputs|os0|vs0|sa0|ux0|node_modules)(?:/|$)|\.(?:zip|suprx|vpk|self|psv|iso|cso|chd|pem|key|map|tar|gz)$", re.I)
 PKG = re.compile(r"pkg(?:-threads)?/(?:build-stamp\.txt|vitaslop_web(?:_bg)?\.(?:js|wasm)|snippets/[A-Za-z0-9_-]+/inline[0-9]+\.js)\Z")
 NOTICE = ("LICENSE", "LICENSE-ADDITIONAL_TERMS-zh-CN.md", "LICENSE-ADDITIONAL_TERMS-en.md", "ASSETS_LICENSES.md")
@@ -79,7 +80,7 @@ def build_source(source):
     subprocess.run(["git", "-C", str(source), "checkout", "--detach", "FETCH_HEAD"], check=True)
     require(git(source, "rev-parse", "HEAD") == UPSTREAM["deploymentCommit"], "upstream revision mismatch")
     require(not git(source, "status", "--porcelain"), "upstream is not clean")
-    apply_stack(["git", "-C", str(source)], PLAYER_PATCHES)
+    apply_stack(["git", "-C", str(source)], PUBLIC_PATCHES)
     lock = source/"projects/Cargo.lock"
     lock_digest = sha(lock)
     env = dict(os.environ)
@@ -90,14 +91,14 @@ def build_source(source):
         env[key] = subprocess.check_output(["rustup", "which", "--toolchain", "1.98.0", tool], text=True).strip()
     env["PATH"] = str(Path(env["RUSTC"]).parent) + os.pathsep + env["PATH"]
     require(subprocess.check_output(["wasm-bindgen", "--version"], env=env, text=True).strip() == "wasm-bindgen 0.2.126", "wrong wasm-bindgen toolchain")
-    subprocess.run(["node", "build.mjs"], cwd=source/"projects/vitaslop-web", env=env, check=True)
+    run_core_build(source, PUBLIC_PATCHES, env=env)
     require(sha(lock) == lock_digest, "Cargo.lock changed during build")
 
 def assemble(source, out, *, test_build):
     require(git(source, "rev-parse", "HEAD") == UPSTREAM["deploymentCommit"], "wrong upstream checkout")
-    apply_stack(["git", "-C", str(source)], PLAYER_PATCHES)
+    receipt = validate_build_receipt(source, PUBLIC_PATCHES)
     require(not out.exists() and not out.is_symlink(), "output must not exist")
-    revision = "+".join([UPSTREAM["deploymentCommit"], *(sha(x) for x in PLAYER_PATCHES)])
+    revision = "+".join([UPSTREAM["deploymentCommit"], *(sha(x) for x in PUBLIC_PATCHES)])
     web = source/"projects/vitaslop-web/web"
     commit = git(ROOT, "rev-parse", "HEAD")
     require(re.fullmatch("[a-f0-9]{40}", commit), "invalid source revision")
@@ -105,13 +106,14 @@ def assemble(source, out, *, test_build):
     with tempfile.TemporaryDirectory(prefix=".pv-public-", dir=out.parent) as td:
         site = Path(td)/"site"
         site.mkdir()
+        packaged_core = {}
         baseline = CACHE/"players/vitaslop"
         for name, expected in UPSTREAM["files"].items():
             if name.startswith(("pkg/", "pkg-threads/")) or name in ("index.html", "worker.js", "coi.js", "app.js"):
                 continue
             src = baseline/name
             require(sha(src) == expected, "baseline digest mismatch: " + name)
-            copy(src, site, name)
+            copy(web/name if name == "gamedata.js" else src, site, name)
         for folder in ("pkg", "pkg-threads"):
             require((web/folder/"vitaslop_web_bg.wasm").is_file(), "missing compiled core: " + folder)
             for src in sorted((web/folder).rglob("*")):
@@ -122,6 +124,7 @@ def assemble(source, out, *, test_build):
                     continue
                 require(PKG.fullmatch(name), "unexpected core build output: " + name)
                 copy(src, site, name)
+                packaged_core[name] = src.relative_to(source).as_posix()
         # Only committed product UI files, not arbitrary directory contents.
         for name in git(ROOT, "ls-files", "web").splitlines():
             rel = name.removeprefix("web/")
@@ -129,7 +132,7 @@ def assemble(source, out, *, test_build):
                 continue
             copy(ROOT/name, site, "ui/"+rel)
         # New static helper files must also be included in local pre-commit previews.
-        for name in ("public/bootstrap.js", "public/playback.js", "save-dialog.js"):
+        for name in ("public/bootstrap.js", "public/playback.js", "save-dialog.js", "library-lock.js", "library-lock-worker.js"):
             target = "ui/"+name
             if not (site/target).is_file():
                 require(test_build, "untracked public module")
@@ -151,7 +154,9 @@ def assemble(source, out, *, test_build):
         (site/"ui/public/software-present.js").write_text(capture)
         copy(ROOT/"bench/worker-probe.js", site, "ui/public/presentation-observer.js")
         worker = (web/"worker.js").read_text()
-        (site/"worker.js").write_text('import "/ui/gpu-preference.js";\nimport "/ui/frameflow-worker.js";\nimport "/ui/public/software-present.js";\nimport "/ui/public/presentation-observer.js";\n'+worker)
+        copy(source/GXP_PROBE_SOURCE, site, "probe-gxp-f16.wgsl")
+        packaged_core["probe-gxp-f16.wgsl"] = GXP_PROBE_SOURCE
+        (site/"worker.js").write_text('import "/ui/gpu-preference.js?yuv=shift";\nimport "/ui/frameflow-worker.js";\nimport "/ui/public/software-present.js";\nimport "/ui/public/presentation-observer.js";\n'+worker)
         engine = (ROOT/"web/engine.html").read_text()
         engine = replace_once(engine, '<script src="/__bench/probe.js"></script>', '')
         engine = replace_once(engine, '<html lang="zh-CN">', '<html lang="zh-CN" data-public-static data-webgl2>')
@@ -188,7 +193,14 @@ def assemble(source, out, *, test_build):
                 require(b"/__input/" not in raw and b"/__bench/" not in raw, "benchmark input/control leaked: "+name)
             files[name] = {"bytes":path.stat().st_size, "sha256":sha(path)}
         require(sum(e["bytes"] for e in files.values()) < 700*1024**2, "site exceeds size budget")
+        # Verify the staged bytes too: a source replaced during copy and restored
+        # afterwards can satisfy both source checks while packaging another core.
+        for name, source_name in packaged_core.items():
+            require(files[name]["sha256"] == receipt["outputs"].get(source_name),
+                    "packaged core output does not match build receipt: " + name)
         (site/"publication-files.json").write_text(json.dumps(files, indent=2)+"\n")
+        require(validate_build_receipt(source, PUBLIC_PATCHES) == receipt,
+                "core build changed while assembling; retry after compilation finishes")
         site.rename(out)
     print("Verified public static site:", len(files), "files", out)
 

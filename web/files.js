@@ -13,21 +13,21 @@ export function download(name, bytes, type = 'application/zip') {
   setTimeout(() => URL.revokeObjectURL(href), 10000);
 }
 export const saves = data;
-export async function exportSaves(id) {
+export async function exportSaves(id, profile = data.currentProfile()) {
   if (id) {
-    const bytes = await data.read(id);
+    const bytes = await data.read(id, profile);
     if (!bytes) throw Error('尚无游戏内存档');
-    download('vitaslop-' + id + '-' + data.currentProfile() + '-gamedata.zip', bytes);
+    download('vitaslop-' + id + '-' + profile + '-gamedata.zip', bytes);
     return;
   }
   const entries = [];
-  for (const tid of await data.listSaved()) {
-    const bytes = await data.read(tid);
+  for (const tid of await data.listSaved(profile)) {
+    const bytes = await data.read(tid, profile);
     if (!bytes) throw Error('暂时无法读取 ' + tid + ' 的存档，请刷新后重试');
     entries.push({ name: tid + '.zip', bytes });
   }
   if (!entries.length) throw Error('当前配置没有存档');
-  download('vitaslop-' + data.currentProfile() + '-all-gamedata.zip', writeZip(entries));
+  download('vitaslop-' + profile + '-all-gamedata.zip', writeZip(entries));
 }
 function validateSave(bytes) {
   return new Promise((resolve, reject) => {
@@ -43,7 +43,7 @@ function validateSave(bytes) {
     w.postMessage({ zip: bytes.slice().buffer });
   });
 }
-export async function restoreSaves(file, id) {
+export async function restoreSaves(file, id, profile = data.currentProfile()) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const entries = id ? [{ name: id + '.zip', bytes }] : readZip(bytes);
   if (!entries.length) throw Error('没有可恢复的游戏存档');
@@ -57,13 +57,13 @@ export async function restoreSaves(file, id) {
   }
   if (
     !confirm(
-      '恢复到配置 ' + data.currentProfile() + ' 并覆盖同名游戏的存档？\n' + descriptions.join('\n'),
+      '恢复到配置 ' + profile + ' 并覆盖同名游戏的存档？\n' + descriptions.join('\n'),
     )
   )
     return false;
   for (const [index, e] of entries.entries()) {
     try {
-      await data.write(e.name.slice(0, -4), e.bytes);
+      await data.write(e.name.slice(0, -4), e.bytes, profile);
     } catch (error) {
       throw Error(
         '已恢复 ' + index + '/' + entries.length + ' 项，写入 ' + e.name + ' 失败：' + error.message,

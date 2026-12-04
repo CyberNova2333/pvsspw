@@ -11,7 +11,8 @@ const output = resolve(process.env.PV_UI_OUTPUT || 'artifacts/workbench');
 const withGame = process.argv.includes('--game');
 const intel = process.argv.includes('--intel');
 const software = process.argv.includes('--software');
-assert(!(intel && software), 'Select a single graphics device for the test.');
+const opengl = process.argv.includes('--opengl');
+assert([intel, software, opengl].filter(Boolean).length <= 1, 'Select a single graphics device for the test.');
 const chunkSize = 65536;
 const blocks = Array.from({ length: 12 }, (_, i) => Buffer.alloc(chunkSize, i));
 const requests = [];
@@ -68,8 +69,11 @@ async function openPage(context) {
   const p = await context.newPage();
   p.setDefaultTimeout(30000);
   p.on('pageerror', (e) => errors.push(e.message));
+  if (opengl) p.on('console', (msg) => {
+    if (/WebGPU uncaptured error|GPUValidationError/i.test(msg.text())) errors.push(msg.text());
+  });
   await p.goto(url);
-  await waitText(p, 'gpuBadge', 'WebGPU');
+  await p.waitForFunction(() => document.getElementById('retryEnvironment')?.disabled === false);
   await p.evaluate(() => document.fonts.ready);
   return p;
 }
@@ -80,6 +84,7 @@ try {
     args: [
       ...(intel || software ? ['--use-angle=gl', '--enable-features=Vulkan'] : []),
       ...(software ? ['--enable-unsafe-webgpu'] : []),
+      ...(opengl ? ['--use-gl=angle', '--use-angle=gl', '--use-webgpu-adapter=opengles'] : []),
     ],
   });
   const desktop = await browser.newContext({
@@ -91,6 +96,7 @@ try {
   let page = await openPage(desktop);
   if (intel) assert.match(await page.locator('#gpuBadge').innerText(), /intel/i);
   if (software) assert.match(await page.locator('#gpuBadge').innerText(), /软件/);
+  if (opengl) assert.match(await page.locator('#gpuBadge').innerText(), /兼容/);
   await page.screenshot({ path: output + '/desktop.png' });
   await page.getByRole('switch').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
@@ -240,22 +246,31 @@ try {
     await page.locator('#titles').getByRole('button', { name: software ? '使用软件渲染启动' : '开始游玩' }).click();
     const f = page.frames().find((f) => f.url().includes('/engine.html'));
     await f.waitForFunction(() => window.PVBench.result().events >= 4);
-    if (software) {
-      // The Japanese warning has a red heading and a grey dialog; an active
-      // WebGPU queue can also produce a completely blank browser surface.
-      await f.waitForFunction(() => {
-        const canvas = document.getElementById('softwareScreen');
-        if (canvas.hidden) return false;
-        const ctx = new OffscreenCanvas(160, 90).getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(canvas, 0, 0, 160, 90);
-        const rgba = ctx.getImageData(0, 0, 160, 90).data;
-        let red = 0, gray = 0;
-        for (let i = 0; i < rgba.length; i += 4) {
-          if (rgba[i] > 110 && rgba[i] > 1.5 * rgba[i + 1] && rgba[i + 1] > rgba[i + 2]) red++;
-          if (rgba[i] > 60 && rgba[i] < 190 && rgba[i] === rgba[i + 1]) gray++;
-        }
-        return red > 5 && gray > 200;
-      }, null, { polling: 150, timeout: 45000 });
+    if (software || opengl) {
+      if (opengl) await f.waitForFunction(() => /COMPATIBILITY-MODE/.test(window.vitaPlayer.reports.adapter || ''));
+      // The Japanese warning has a red heading and grey dialog. Check the composited pixels.
+      const screen = f.locator(software ? '#softwareScreen' : '#screen');
+      let warning = false;
+      const deadline = Date.now() + 35000;
+      while (!warning && Date.now() < deadline) {
+        const png = await screen.screenshot();
+        warning = await page.evaluate(async (encoded) => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + encoded;
+          await image.decode();
+          const ctx = new OffscreenCanvas(160, 90).getContext('2d');
+          ctx.drawImage(image, 0, 0, 160, 90);
+          const { data } = ctx.getImageData(0, 0, 160, 90);
+          let red = 0, gray = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i] > 110 && data[i] > 1.5 * data[i + 1] && data[i + 1] > data[i + 2]) red++;
+            if (data[i] > 60 && data[i] < 190 && data[i] === data[i + 1]) gray++;
+          }
+          return red > 5 && gray > 200;
+        }, png.toString('base64'));
+        if (!warning) await page.waitForTimeout(250);
+      }
+      assert(warning, 'Expected the Japanese warning on the visible game canvas.');
     } else await page.waitForTimeout(3200);
     await page.screenshot({ path: output + '/game.png' });
     await page.locator('#panelToggleBtn').click();
@@ -346,6 +361,7 @@ try {
       body: "onmessage=()=>postMessage({attempts:[],reason:'没有可用的 WebGPU 适配器'})",
     }),
   );
+  await unavailable.route('**/worker.js?*uiGraphicsProbe=1*', route => route.abort('failed'));
   const recovery = await openPage(unavailable);
   await recovery.evaluate(async () => {
     const store = await import('/store.js');
@@ -357,6 +373,7 @@ try {
   assert(await recovery.locator('#tabInfo').isVisible());
   assert(await recovery.locator('#engine').isHidden());
   await unavailable.unroute('**/ui/graphics-probe.js');
+  await unavailable.unroute('**/worker.js?*uiGraphicsProbe=1*');
   await recovery.locator('#retryEnvironment').click();
   await recovery.waitForFunction(() => !document.getElementById('retryEnvironment').disabled);
   if (intel) {

@@ -1,0 +1,205 @@
+diff --git a/projects/vitaslop-web/src/lib.rs b/projects/vitaslop-web/src/lib.rs
+index 473671d..e08bf29 100644
+--- a/projects/vitaslop-web/src/lib.rs
++++ b/projects/vitaslop-web/src/lib.rs
+@@ -5567,23 +5567,35 @@ thread_local! {
+ /// changed, or the guest is mid-host-call and the host cannot be borrowed.
+ #[wasm_bindgen]
+ pub fn flush_game_data() -> JsValue {
++    match snapshot_game_data() {
++        Ok(v) if v.is_undefined() => {
++            web_sys::console::warn_1(&JsValue::from_str("[gamedata] host busy during page-hide flush; keeping the last checkpoint"));
++            JsValue::NULL
++        }
++        Ok(v) => v,
++        Err(_) => JsValue::NULL,
++    }
++}
++
++/// At a save-complete dialog, distinguish a busy host (undefined, retry later)
++/// from an unchanged filesystem (null, wait for previously submitted writes).
++#[wasm_bindgen]
++pub fn snapshot_game_data() -> Result<JsValue, JsValue> {
+     let title = PERSIST_TITLE.with(|t| t.borrow().clone());
+     PERSIST_HOST.with(|h| {
+         let borrowed = h.borrow();
+-        let Some(host) = borrowed.as_ref() else { return JsValue::NULL };
+-        let Ok(mut guard) = host.try_lock() else {
+-            web_sys::console::warn_1(&JsValue::from_str(
+-                "[gamedata] could not flush now - the guest is inside a host call. The last \
+-                 periodic flush stands; nothing is lost beyond what was saved since it.",
+-            ));
+-            return JsValue::NULL;
++        let host = borrowed.as_ref().ok_or_else(|| JsValue::from_str("save session has ended"))?;
++        let mut guard = match host.try_lock() {
++            Ok(guard) => guard,
++            Err(std::sync::TryLockError::WouldBlock) => return Ok(JsValue::UNDEFINED),
++            Err(std::sync::TryLockError::Poisoned(_)) => return Err(JsValue::from_str("save state unavailable")),
+         };
+         if !guard.state.game_data_dirty() {
+-            return JsValue::NULL;
++            return Ok(JsValue::NULL);
+         }
+         let bytes = guard.state.game_data().to_zip(&title);
+         guard.state.clear_game_data_dirty();
+-        js_sys::Uint8Array::from(&bytes[..]).into()
++        Ok(js_sys::Uint8Array::from(&bytes[..]).into())
+     })
+ }
+ 
+diff --git a/projects/vitaslop-web/web/gamedata.js b/projects/vitaslop-web/web/gamedata.js
+index d4cfce6..bb970e8 100644
+--- a/projects/vitaslop-web/web/gamedata.js
++++ b/projects/vitaslop-web/web/gamedata.js
+@@ -167,25 +167,42 @@ export async function clear(id) {
+ /// `onError` is called with the failure, so a full quota reaches the page rather than the
+ /// console: it is the user's progress that is not being kept.
+ export function sink(id, onError = () => {}) {
+-  let inFlight = false;
+-  let pending = null;
+-  const pump = async () => {
+-    if (inFlight || pending === null) return;
+-    inFlight = true;
+-    const bytes = pending;
++  let revision = 0, persisted = 0;
++  let active = null, pending = null, failed = null;
++  function pump() {
++    if (active || !pending) return;
++    const entry = pending;
+     pending = null;
+-    try {
+-      await write(id, bytes);
+-    } catch (err) {
+-      onError(err);
+-    } finally {
+-      inFlight = false;
+-      // Something may have arrived while this one was being written.
++    active = write(id, entry.bytes).then(() => {
++      persisted = entry.revision;
++      failed = null;
++    }, error => {
++      failed = entry;
++      onError(error);
++      return error;
++    }).finally(() => {
++      active = null;
+       pump();
+-    }
+-  };
+-  return (bytes) => {
+-    pending = bytes;
++    });
++  }
++  function submit(bytes) {
++    pending = {revision: ++revision, bytes};
++    failed = null;
+     pump();
++  }
++  // Every snapshot is a complete container. A newer write also satisfies a
++  // waiter for an older one. Only an explicit retry requeues a failed write.
++  submit.commit = async () => {
++    const target = revision;
++    if (failed && !active) {
++      pending = failed;
++      failed = null;
++      pump();
++    }
++    while (persisted < target) {
++      const error = await active;
++      if (error && !active && persisted < target) throw error;
++    }
+   };
++  return submit;
+ }
+diff --git a/projects/vitaslop-web/web/worker.js b/projects/vitaslop-web/web/worker.js
+index c9ee129..9d11cf7 100644
+--- a/projects/vitaslop-web/web/worker.js
++++ b/projects/vitaslop-web/web/worker.js
+@@ -34,6 +34,7 @@ let run_game_worker,
+   worker_location_unavailable,
+   worker_location_note,
+   flush_game_data,
++  snapshot_game_data,
+   reserve_guest_region;
+ import { openTitleCached } from "./opfs.js";
+ import * as gamedata from "./gamedata.js";
+@@ -237,6 +238,7 @@ const bundle = (module) =>
+       worker_location_unavailable,
+       worker_location_note,
+       flush_game_data,
++      snapshot_game_data,
+       reserve_guest_region,
+     } = m);
+     await m.default(module ? { module_or_path: module } : undefined);
+@@ -275,10 +277,45 @@ self.addEventListener("unhandledrejection", (e) =>
+   })
+ );
+ 
+-// Only the workbench advertises an interactive save picker.
++// A guest success prompt stays pending until its complete container has been
++// committed to OPFS. A replaced or closed dialog must never reappear on a late write.
++let saving = null;
++let guestSaving = false;
++const showSave = prompt => self.postMessage({type: "pv-save-dialog", prompt});
++async function commitSave(request) {
++  request.phase = "writing";
++  showSave({...request.prompt, storage: "writing"});
++  try {
++    // The HLE may still own the host lock when it first calls pvSaveDialog.
++    await Promise.resolve();
++    while (saving === request) {
++      const bytes = snapshot_game_data();
++      if (bytes !== undefined) {
++        if (bytes) saveSink(bytes);
++        await saveSink.commit();
++        if (saving === request) {
++          saving = null;
++          showSave(request.prompt);
++        }
++        return;
++      }
++      await new Promise(resolve => setTimeout(resolve, 16));
++    }
++  } catch (error) {
++    if (saving !== request) return;
++    request.phase = "failed";
++    showSave({...request.prompt, storage: "failed", storageError: String(error)});
++  }
++}
+ globalThis.pvSaveDialog = json => {
+   if (!new URL(self.location.href).searchParams.has("uiSaveDialog")) return false;
+-  self.postMessage({type: "pv-save-dialog", prompt: JSON.parse(json)});
++  const prompt = JSON.parse(json);
++  saving = null;
++  guestSaving = prompt?.operation === 1;
++  if (saveSink && guestSaving && prompt.mode === 4 && prompt.messageType === 6) {
++    saving = {prompt};
++    void commitSave(saving);
++  } else showSave(prompt);
+   return true;
+ };
+ 
+@@ -321,7 +358,12 @@ self.onmessage = async (e) => {
+   }
+   // The page's hard pause (tab hidden / window blurred) - see player.js. The live loop
+   // reads it at the top of every tick and runs no guest frame while it is set.
++  if (d.type === "pv-save-retry") {
++    if (saving?.prompt.id === d.id && saving.phase === "failed") void commitSave(saving);
++    return;
++  }
+   if (d.type === "pv-save-answer") {
++    if (saving) return;
+     worker_save_answer?.(d.id, d.value);
+     return;
+   }
+@@ -536,6 +578,10 @@ self.onmessage = async (e) => {
+       saveSink = gamedata.sink(titleId, (err) => {
+         // The emulator reports the failure on the diagnostics panel; this reaches the page's
+         // status line as well, because losing progress is not a console-only event.
++        if (guestSaving) {
++          note(`[gamedata] storage commit failed: ${err}`);
++          return; // The pending dialog displays this error and offers a retry.
++        }
+         self.postMessage({
+           type: "error",
+           message:

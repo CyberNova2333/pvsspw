@@ -1,0 +1,25 @@
+diff --git a/projects/vitaslop-platform/src/texenc.wgsl b/projects/vitaslop-platform/src/texenc.wgsl
+--- a/projects/vitaslop-platform/src/texenc.wgsl
++++ b/projects/vitaslop-platform/src/texenc.wgsl
+@@ -1232,8 +1232,8 @@
+ fn convert_yuv420p2_tex(@builtin(global_invocation_id) gid: vec3<u32>) {
+     let cx = gid.x;
+     let cy = gid.y;
+-    let cw = (P.width + 1u) / 2u;
+-    let ch = (P.height + 1u) / 2u;
++    let cw = (P.width + 1u) >> 1u;
++    let ch = (P.height + 1u) >> 1u;
+     if (cx >= cw || cy >= ch) {
+         return;
+     }
+@@ -1269,8 +1269,8 @@
+ fn convert_yuv420p2(@builtin(global_invocation_id) gid: vec3<u32>) {
+     let cx = gid.x;
+     let cy = gid.y;
+-    let cw = (P.width + 1u) / 2u;
+-    let ch = (P.height + 1u) / 2u;
++    let cw = (P.width + 1u) >> 1u;
++    let ch = (P.height + 1u) >> 1u;
+     if (cx >= cw || cy >= ch) {
+         return;
+     }

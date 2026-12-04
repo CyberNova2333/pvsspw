@@ -1,0 +1,320 @@
+diff --git a/projects/vitaslop-platform/src/texenc.wgsl b/projects/vitaslop-platform/src/texenc.wgsl
+--- a/projects/vitaslop-platform/src/texenc.wgsl
++++ b/projects/vitaslop-platform/src/texenc.wgsl
+@@ -67,8 +67,14 @@
+ 
+ // `morton_index` from the runtime: interleave the low bits up to the square formed by the
+ // smaller dimension, then append the longer axis's remaining bits linearly.
++fn trailing_zero_count(v: u32) -> u32 {
++    if (v == 0u) { return 32u; }
++    // The isolated low bit is a power of two, exactly representable in f32.
++    return (bitcast<u32>(f32(v & (0u - v))) >> 23u) - 127u;
++}
++
+ fn morton_index(x_in: u32, y_in: u32, pw: u32, ph: u32) -> u32 {
+-    let min_log = countTrailingZeros(min(pw, ph));
++    let min_log = trailing_zero_count(min(pw, ph));
+     var index = 0u;
+     for (var i = 0u; i < min_log; i = i + 1u) {
+         index = index | (((x_in >> i) & 1u) << (2u * i + 1u));
+@@ -102,15 +108,24 @@
+ // a CPU re-encode, which is the most expensive path in the whole texture pipeline.
+ // ---------------------------------------------------------------------------------------------
+ 
++// Exact fixed-point reciprocals for the bounded BC colour and alpha numerators.
++// n <= 63*255 and d <= 63, so n*d < 2^20. The product fits in a u32.
++const BC_SCALE = 1 << 20;
++const BC_THIRD = u32((BC_SCALE + 2) / 3);
++const BC_FIFTH = u32((BC_SCALE + 4) / 5);
++const BC_SEVENTH = u32((BC_SCALE + 6) / 7);
++const BC_31ST = u32((BC_SCALE + 30) / 31);
++const BC_63RD = u32((BC_SCALE + 62) / 63);
++
+ fn rgb565(c: u32) -> vec3<u32> {
+     let r = (c >> 11u) & 0x1fu;
+     let g = (c >> 5u) & 0x3fu;
+     let b = c & 0x1fu;
+-    return vec3<u32>(r * 255u / 31u, g * 255u / 63u, b * 255u / 31u);
++    return vec3<u32>((r * 255u * BC_31ST) >> 20u, (g * 255u * BC_63RD) >> 20u, (b * 255u * BC_31ST) >> 20u);
+ }
+ 
+ fn bc_byte(base: u32, i: u32) -> u32 {
+-    return (src[base + i / 4u] >> ((i % 4u) * 8u)) & 0xffu;
++    return (src[base + (i >> 2u)] >> ((i & 3u) * 8u)) & 0xffu;
+ }
+ 
+ // The interpolated alpha of texel `t` in a BC3 block: two 8-bit endpoints and 3-bit indices
+@@ -119,16 +134,16 @@
+     let a0 = bc_byte(base, 0u);
+     let a1 = bc_byte(base, 1u);
+     let bit = t * 3u;
+-    let byte = 2u + bit / 8u;
+-    let shift = bit % 8u;
++    let byte = 2u + (bit >> 3u);
++    let shift = (bit & 7u);
+     let raw = bc_byte(base, byte) | (bc_byte(base, byte + 1u) << 8u);
+     let code = (raw >> shift) & 0x7u;
+     if (code == 0u) { return a0; }
+     if (code == 1u) { return a1; }
+-    if (a0 > a1) { return ((8u - code) * a0 + (code - 1u) * a1) / 7u; }
++    if (a0 > a1) { return (((8u - code) * a0 + (code - 1u) * a1) * BC_SEVENTH) >> 20u; }
+     if (code == 6u) { return 0u; }
+     if (code == 7u) { return 255u; }
+-    return ((6u - code) * a0 + (code - 1u) * a1) / 5u;
++    return (((6u - code) * a0 + (code - 1u) * a1) * BC_FIFTH) >> 20u;
+ }
+ 
+ @compute @workgroup_size(8, 8, 1)
+@@ -149,31 +164,31 @@
+     let punch = P.src_format == 0x85u && c0 <= c1;
+ 
+     for (var t = 0u; t < 16u; t = t + 1u) {
+-        let px = t % 4u;
+-        let py = t / 4u;
++        let px = (t & 3u);
++        let py = (t >> 2u);
+         let x = bx * 4u + px;
+         let y = by * 4u + py;
+         if (x >= P.width || y >= P.height) { continue; }
+-        let idx = (bc_byte(base, color_off + 4u + t / 4u) >> ((t % 4u) * 2u)) & 0x3u;
++        let idx = (bc_byte(base, color_off + 4u + (t >> 2u)) >> ((t & 3u) * 2u)) & 0x3u;
+         var rgb = e0;
+         if (idx == 1u) {
+             rgb = e1;
+         } else if (idx == 2u) {
+-            if (punch) { rgb = (e0 + e1) / vec3<u32>(2u); }
+-            else { rgb = (e0 * 2u + e1) / vec3<u32>(3u); }
++            if (punch) { rgb = (e0 + e1) >> vec3<u32>(1u); }
++            else { rgb = ((e0 * 2u + e1) * BC_THIRD) >> vec3<u32>(20u); }
+         } else if (idx == 3u) {
+             if (punch) { rgb = vec3<u32>(0u); }
+-            else { rgb = (e0 + e1 * 2u) / vec3<u32>(3u); }
++            else { rgb = ((e0 + e1 * 2u) * BC_THIRD) >> vec3<u32>(20u); }
+         }
+         var a = 255u;
+         if (P.src_format == 0x85u) {
+             if (punch && idx == 3u) { a = 0u; }
+         } else if (P.src_format == 0x86u) {
+             // BC2: 4-bit alpha per texel, two texels per byte, low nibble first.
+-            let byte = bc_byte(base, t / 2u);
++            let byte = bc_byte(base, (t >> 1u));
+             var a4 = byte & 0xfu;
+-            if (t % 2u == 1u) { a4 = byte >> 4u; }
+-            a = a4 * 255u / 15u;
++            if ((t & 1u) == 1u) { a4 = byte >> 4u; }
++            a = a4 * 17u;
+         } else {
+             a = bc3_alpha(base, t);
+         }
+@@ -260,7 +275,7 @@
+     let w10 = xr * (bh - yr);
+     let w01 = (bw - xr) * yr;
+     let w11 = xr * yr;
+-    let sh = countTrailingZeros(bw * bh);
++    let sh = trailing_zero_count(bw * bh);
+     let a = (n0.a * w00 + n1.a * w10 + n2.a * w01 + n3.a * w11) >> vec4<u32>(sh);
+     let b = (n0.b * w00 + n1.b * w10 + n2.b * w01 + n3.b * w11) >> vec4<u32>(sh);
+     return array<vec4<u32>, 2>(a & vec4<u32>(0xffu), b & vec4<u32>(0xffu));
+@@ -272,6 +287,15 @@
+ 
+ fn unpack_rgba(v: u32) -> vec4<u32> {
+     return vec4<u32>(v & 0xffu, (v >> 8u) & 0xffu, (v >> 16u) & 0xffu, (v >> 24u) & 0xffu);
++}
++
++// The input is a coordinate plus at most half a PVRTC block. Tiny mips can
++// wrap more than once. All other dimensions need at most one subtraction.
++fn wrap_pvrtc(v: u32, period: u32) -> u32 {
++    if (period == 0u) { return 0u; }
++    var x = v;
++    while (x >= period) { x -= period; }
++    return x;
+ }
+ 
+ // One invocation per source block, walking that block's REGION of the shifted upscale grid -
+@@ -284,30 +308,31 @@
+     let by0 = gid.y;
+     if (bx0 >= P.blocks_x || by0 >= P.blocks_y) { return; }
+ 
+-    var bw = 8u;
+-    if (flag(FLAG_4BPP)) { bw = 4u; }
++    var bw_shift = 3u;
++    if (flag(FLAG_4BPP)) { bw_shift = 2u; }
++    let bw = 1u << bw_shift;
+     let bh = 4u;
+ 
+-    let bx1 = (bx0 + 1u) % P.blocks_x;
+-    let by1 = (by0 + 1u) % P.blocks_y;
++    let bx1 = wrap_pvrtc(bx0 + 1u, P.blocks_x);
++    let by1 = wrap_pvrtc(by0 + 1u, P.blocks_y);
+     let n0 = decode_pvrtc_block(bx0, by0);
+     let n1 = decode_pvrtc_block(bx1, by0);
+     let n2 = decode_pvrtc_block(bx0, by1);
+     let n3 = decode_pvrtc_block(bx1, by1);
+ 
+-    let shift_x = bw / 2u;
+-    let shift_y = bh / 2u;
++    let shift_x = bw >> 1u;
++    let shift_y = bh >> 1u;
+ 
+     for (var yr = 0u; yr < bh; yr = yr + 1u) {
+         let sy = by0 * bh + yr;
+         if (sy >= P.height) { break; }
+-        let y = (sy + shift_y) % P.height;
+-        let ty = y % bh;
++        let y = wrap_pvrtc(sy + shift_y, P.height);
++        let ty = y & (bh - 1u);
+         for (var xr = 0u; xr < bw; xr = xr + 1u) {
+             let sx = bx0 * bw + xr;
+             if (sx >= P.width) { break; }
+-            let x = (sx + shift_x) % P.width;
+-            let own = decode_pvrtc_block(x / bw, y / bh);
++            let x = wrap_pvrtc(sx + shift_x, P.width);
++            let own = decode_pvrtc_block(x >> bw_shift, y >> 2u);
+             let hard = flag(FLAG_PVRTC2) && own.h;
+ 
+             var a: vec4<u32>;
+@@ -325,7 +350,7 @@
+             var weight = 0u;
+             var punched = false;
+             if (flag(FLAG_4BPP)) {
+-                let bit = ((ty * 4u) + (x % bw)) * 2u;
++                let bit = ((ty * 4u) + (x & (bw - 1u))) * 2u;
+                 let v = (own.modulation >> bit) & 0x3u;
+                 if (own.m && !hard) {
+                     if (v == 0u) { weight = 0u; }
+@@ -337,13 +362,13 @@
+                     weight = w4[v];
+                 }
+             } else {
+-                let bit = ty * 8u + (x % bw);
++                let bit = ty * 8u + (x & (bw - 1u));
+                 weight = ((own.modulation >> bit) & 1u) * 8u;
+             }
+ 
+             var c = vec4<u32>(0u);
+             if (!punched) {
+-                c = (a * (8u - weight) + b * weight) / 8u;
++                c = (a * (8u - weight) + b * weight) >> vec4<u32>(3u);
+             }
+             rgba[P.rgba_word + y * P.width + x] = pack_rgba(c);
+         }
+@@ -370,7 +395,7 @@
+     let c = unpack_rgba(rgba[s + y1 * P.src_width + x0]);
+     let d = unpack_rgba(rgba[s + y1 * P.src_width + x1]);
+     let sum = a + b + c + d + vec4<u32>(2u);
+-    rgba[P.rgba_word + y * P.width + x] = pack_rgba(sum / vec4<u32>(4u));
++    rgba[P.rgba_word + y * P.width + x] = pack_rgba(sum >> vec4<u32>(2u));
+ }
+ 
+ // ---------------------------------------------------------------------------------------------
+diff --git a/projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl b/projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl
+--- a/projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl
++++ b/projects/vitaslop-gxp-shader/src/f16rounding/portable.wgsl
+@@ -3,20 +3,22 @@
+   let sign = (f >> 16u) & 0x8000u;
+   let mag = f & 0x7fffffffu;
+   let e = mag >> 23u;
+-  let nb = ((max(e, 112u) - 112u) << 10u) | ((mag >> 13u) & 0x3ffu);
+-  let nrem = mag & 0x1fffu;
+-  let normal = nb + select(0u, 1u, nrem > 0x1000u || (nrem == 0x1000u && (nb & 1u) == 1u));
+-  let sh = select(14u, 126u - e, e < 113u && e >= 102u);
++  if (mag > 0x7f800000u) { return sign | 0x7e00u; }
++  if (mag == 0x7f800000u) { return sign | 0x7c00u; }
++  if (mag >= 0x477ff000u) { return sign | 0x7bffu; }
++  if (mag < 0x33000000u) { return sign; }
++  if (e >= 113u) {
++    var normal = ((e - 112u) << 10u) | ((mag >> 13u) & 0x3ffu);
++    let nrem = mag & 0x1fffu;
++    if (nrem > 0x1000u || (nrem == 0x1000u && (normal & 1u) == 1u)) { normal += 1u; }
++    return sign | normal;
++  }
++  let sh = 126u - e;
+   let m = (mag & 0x7fffffu) | 0x800000u;
+-  let sb = m >> sh;
++  var sub = m >> sh;
+   let half = 1u << (sh - 1u);
+   let srem = m & ((1u << sh) - 1u);
+-  let sub = sb + select(0u, 1u, srem > half || (srem == half && (sb & 1u) == 1u));
+-  var r = select(sub, normal, e >= 113u);
+-  r = select(r, 0u, mag < 0x33000000u);
+-  r = select(r, 0x7bffu, mag >= 0x477ff000u);
+-  r = select(r, 0x7c00u, mag == 0x7f800000u);
+-  r = select(r, 0x7e00u, mag > 0x7f800000u);
+-  return sign | r;
++  if (srem > half || (srem == half && (sub & 1u) == 1u)) { sub += 1u; }
++  return sign | sub;
+ }
+ fn gxp_hpk(lo: f32, hi: f32) -> u32 { return gxp_f16b(lo) | (gxp_f16b(hi) << 16u); }
+diff --git a/projects/vitaslop-gxp-shader/src/wgsl.rs b/projects/vitaslop-gxp-shader/src/wgsl.rs
+index e2d30c6..c54ab2b 100644
+--- a/projects/vitaslop-gxp-shader/src/wgsl.rs
++++ b/projects/vitaslop-gxp-shader/src/wgsl.rs
+@@ -990,12 +990,13 @@ pub fn native_f16() -> bool {
+ /// one function whose wrongness would be invisible - it would round *nearly* right and the
+ /// residue would read as a different defect.
+ ///
+-/// >>> AND IT IS WRITTEN WITH `select`, NOT `if`. Every case is still computed as the format has
+-/// it - the normal and the subnormal rounding, then the specials laid over them in the same
+-/// priority the branches had - but with no control flow, because the helper is inlined at every
+-/// half store and the browser's shader compiler pays per branch (see `native.wgsl`'s clamp,
+-/// measured). Checked EXHAUSTIVELY against the branch form over all 2^32 inputs before it
+-/// replaced it: 0 mismatches.
++/// The portable arm uses explicit branches because affected compatibility-mode GL drivers
++/// lower integer `select` results to floats and reject the generated shader. The branches keep
++/// the same normal/subnormal rounding and special-value precedence as the branch-free form.
++/// That form reduced pipeline compilation cost on some devices; restoring branches trades
++/// that advantage for compatibility here. The native `shader-f16` arm is unchanged. The
++/// numerical sweep below checks the CPU reference, and the emitted-text test binds it to the
++/// helper that ships.
+ ///
+ /// * `0x477ff000` is the exact TIE that rounds up out of the f16 range (its 10-bit significand
+ ///   is odd, so ties-to-even carries out of the exponent), which is why the overflow test is
+@@ -7204,21 +7205,36 @@ mod tests {
+     /// of nothing [[vitaslop-probe-the-shader-dont-simulate-it]].
+     #[test]
+     fn the_emitted_portable_helper_is_the_algorithm_that_was_checked() {
+-        // The BRANCH-FREE form (2026-09-25a) - checked exhaustively over all 2^32 inputs
+-        // against the branch form it replaced and against IEEE round-to-nearest-even. This pins
+-        // the spelling that check covered; the list used to pin the old `if` form.
++        // The compatibility form follows the branch-based numerical oracle above. Pin the
++        // emitted cases in order: NaN and infinity must precede finite saturation, and the
++        // underflow guard must precede the normal/subnormal shifts.
++        let mut remaining = HALF_HELPERS_PORTABLE;
+         for line in [
+-            "r = select(r, 0x7e00u, mag > 0x7f800000u);",
+-            "r = select(r, 0x7c00u, mag == 0x7f800000u);",
+-            "r = select(r, 0x7bffu, mag >= 0x477ff000u);",
+-            "r = select(r, 0u, mag < 0x33000000u);",
+-            "let nb = ((max(e, 112u) - 112u) << 10u) | ((mag >> 13u) & 0x3ffu);",
+-            "let normal = nb + select(0u, 1u, nrem > 0x1000u || (nrem == 0x1000u && (nb & 1u) == 1u));",
+-            "let sh = select(14u, 126u - e, e < 113u && e >= 102u);",
++            "let f = bitcast<u32>(v);",
++            "let sign = (f >> 16u) & 0x8000u;",
++            "let mag = f & 0x7fffffffu;",
++            "let e = mag >> 23u;",
++            "if (mag > 0x7f800000u) { return sign | 0x7e00u; }",
++            "if (mag == 0x7f800000u) { return sign | 0x7c00u; }",
++            "if (mag >= 0x477ff000u) { return sign | 0x7bffu; }",
++            "if (mag < 0x33000000u) { return sign; }",
++            "if (e >= 113u) {",
++            "var normal = ((e - 112u) << 10u) | ((mag >> 13u) & 0x3ffu);",
++            "let nrem = mag & 0x1fffu;",
++            "if (nrem > 0x1000u || (nrem == 0x1000u && (normal & 1u) == 1u)) { normal += 1u; }",
++            "return sign | normal;",
++            "let sh = 126u - e;",
++            "let m = (mag & 0x7fffffu) | 0x800000u;",
++            "var sub = m >> sh;",
+             "let half = 1u << (sh - 1u);",
+-            "let sub = sb + select(0u, 1u, srem > half || (srem == half && (sb & 1u) == 1u));",
++            "let srem = m & ((1u << sh) - 1u);",
++            "if (srem > half || (srem == half && (sub & 1u) == 1u)) { sub += 1u; }",
++            "return sign | sub;",
++            "fn gxp_hpk(lo: f32, hi: f32) -> u32 { return gxp_f16b(lo) | (gxp_f16b(hi) << 16u); }",
+         ] {
+-            assert!(HALF_HELPERS_PORTABLE.contains(line), "missing from the emitted helper: {line}");
++            let (_, rest) = remaining.split_once(line)
++                .unwrap_or_else(|| panic!("missing or reordered in the emitted helper: {line}"));
++            remaining = rest;
+         }
+     }
+     /// >>> THE VARYING STAND-IN'S TWO HALVES MUST BE THE SAME FUNCTION, and one of them is WGSL

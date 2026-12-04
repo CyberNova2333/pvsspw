@@ -26,7 +26,14 @@
       <dialog id="save-dialog" class="work-card" aria-labelledby="save-dialog-title">
         <h2 id="save-dialog-title" tabindex="-1"></h2>
         <p aria-live="polite"></p>
-        <label>存档槽<select aria-label="存档槽"></select></label>
+        <div class="save-slots" hidden>
+          <label for="save-slot-picker">存档槽</label>
+          <div class="save-slot-picker">
+            <button type="button" data-action="previous-slot" aria-label="上一个存档槽">‹</button>
+            <select id="save-slot-picker" aria-label="存档槽"></select>
+            <button type="button" data-action="next-slot" aria-label="下一个存档槽">›</button>
+          </div>
+        </div>
         <div class="menu-row">
           <button type="button" data-action="cancel">取消</button>
           <button type="button" data-action="ok" class="primary">确认</button>

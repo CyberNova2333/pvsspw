@@ -5,7 +5,6 @@ import { createReadStream } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const output = process.env.PV_UI_OUTPUT || 'artifacts/static-webgpu';
 const sha = data => createHash('sha256').update(data).digest('hex');
 
 async function samplePixels(page, screenshots) {
@@ -32,7 +31,9 @@ async function samplePixels(page, screenshots) {
   }, screenshots.map(image => image.toString('base64')));
 }
 
-export async function verifyStaticGame(page, adapter, { single = false } = {}) {
+export async function verifyStaticGame(page, adapter, {
+  single = false, installed = false, output = process.env.PV_UI_OUTPUT || 'artifacts/static-webgpu',
+} = {}) {
   const archive = process.env.PV_GAME_ZIP || '.cache/pvsspw/inputs/PCSG00214.zip';
   const repatch = process.env.PV_REPATCH_ZIP || '.cache/pvsspw/inputs/vitaslop-sas.zip';
   const lock = JSON.parse(await readFile('bench/sample.lock.json'));
@@ -47,11 +48,13 @@ export async function verifyStaticGame(page, adapter, { single = false } = {}) {
     if (/GPUValidationError|(?:WebGPU|WebGL2) uncaptured error|GL_INVALID_(?:ENUM|VALUE|OPERATION|FRAMEBUFFER_OPERATION)|GL_OUT_OF_MEMORY/i.test(message.text())) gpuErrors.push(message.text());
   });
   await page.locator('#panelTabLibrary').click();
-  await page.locator('#gameFile').setInputFiles(archive);
-  await page.waitForFunction(() => document.querySelector('#titles').textContent.includes('PCSG00214'));
-  const choose = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: '导入 rePatch' }).click();
-  await (await choose).setFiles(repatch);
+  if (!installed) {
+    await page.locator('#gameFile').setInputFiles(archive);
+    await page.waitForFunction(() => document.querySelector('#titles').textContent.includes('PCSG00214'));
+    const choose = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '导入 rePatch' }).click();
+    await (await choose).setFiles(repatch);
+  }
   await page.waitForFunction(() => document.querySelector('#titles').textContent.includes('rePatch 已启用'));
   if (single) await page.evaluate(async titleId => {
     const { titleSettings, saveTitleSettings } = await import('/store.js');
