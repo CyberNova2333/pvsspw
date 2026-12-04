@@ -332,16 +332,17 @@ export async function probeGraphics(preference, {
 } = {}) {
   if (!secure) return { attempts: [], code: 'insecure', reason: 'WebGPU 需要安全上下文，请通过 HTTPS 或本机回环地址打开。' };
 
-  const first = await lightweight(preference);
-  if (!renderer) return { ...first, source: 'probe-worker' };
+  if (!renderer) return { ...await lightweight(preference), source: 'probe-worker' };
   const history = [];
   const record = (context, result) => {
     history.push({ context, code: result.code, reason: result.reason, adapter: result.adapter, webgl2: result.webgl2 });
     return result.attempts.map(a => ({ ...a, context }));
   };
-  const attempts = record('probe-worker', first);
+  // Only the game worker can authorize hardware play. An optional diagnostic
+  // worker may stall for its full deadline, so do not put it on the success path.
   const actual = await renderer(preference);
-  attempts.push(...record('render-worker', actual));
+  const attempts = record('render-worker', actual);
+  if (actual.code === 'player-loading') return { ...actual, attempts, history, source: 'render-worker' };
   if (actual.webgl2?.mode === 'webgl2' && (!actual.adapter || (actual.adapter.software && !actual.webgl2.software))) {
     const failure = actual.code || actual.attempts.find(a => pipelineFailure(a.failure))?.failure || 'software-only';
     return { adapter: actual.webgl2, webgpuFailure: failure, attempts, history, source: 'render-worker' };
@@ -349,8 +350,10 @@ export async function probeGraphics(preference, {
   if (actual.adapter?.texturePipeline) return { ...actual, attempts, history, source: 'render-worker' };
   if (actual.adapter) return { attempts, history, source: 'render-worker', code: 'worker-unverified',
     reason: '游戏线程未返回纹理转换管线检测结果，请刷新后重新检测。' };
-  // A blocked diagnostic worker can coexist with a usable game worker (e.g. a
-  // stale worker module). Keep a verified software option behind the opt-in.
+  // Keep auxiliary realm diagnostics and the verified software opt-in when the
+  // game worker could not establish a usable renderer.
+  const first = await lightweight(preference);
+  attempts.push(...record('probe-worker', first));
   if (first.adapter?.software && first.adapter.texturePipeline && ['worker-failed', 'timeout'].includes(actual.code))
     return { ...first, attempts, history, source: 'probe-worker' };
 

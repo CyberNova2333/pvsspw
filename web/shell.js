@@ -378,6 +378,7 @@ function updateGpuBadge() {
       (adapter.software ? ' · 软件' : adapter.mode === 'compatibility' && adapter.compatibility !== false ? ' · 兼容' : '')
     : graphicsResult.webgl2?.reason ? 'WebGPU / WebGL2 均不可用'
     : ({ insecure: 'WebGPU · 需要 HTTPS', timeout: 'WebGPU · 检测超时',
+      'player-loading': 'WebGPU · 等待播放器',
       'worker-failed': 'WebGPU · 检测失败', 'device-failed': 'WebGPU · 设备创建失败',
       'pipeline-failed': 'WebGPU · 纹理管线编译失败',
       'draw-pipeline-failed': 'WebGPU · 游戏绘制管线检测失败',
@@ -1094,6 +1095,7 @@ updateBackendWindowUi();
 
 function playLabel() {
   if (!featuresReady) return '正在检测…';
+  if (graphicsResult.code === 'player-loading') return '正在加载播放器…';
   if (!canPlay(features) || !player()) return '查看启动问题';
   if (graphicsResult.adapter?.mode === 'webgl2') return '使用 WebGL2 启动';
   return graphicsResult.adapter?.software ? '使用软件渲染启动' : '开始游玩';
@@ -1117,10 +1119,17 @@ async function probeGameWorker(preference) {
       window.addEventListener('vita-ready', ready);
     });
   }
-  return player()?.probeGraphics?.(preference) ?? {
+  const loadedPlayer = player();
+  if (!loadedPlayer) return {
+    attempts: [], code: 'player-loading', reason: '游戏播放器仍在加载，完成后会自动重新检测。',
+  };
+  return loadedPlayer.probeGraphics?.(preference) ?? {
     attempts: [], code: 'worker-failed', reason: '游戏播放器尚未就绪，请刷新后重新检测',
   };
 }
+window.addEventListener('vita-ready', () => {
+  if (!active && featuresReady && graphicsResult.code === 'player-loading') detectEnvironment().catch(fail);
+});
 async function detectEnvironment() {
   const ticket = ++checking;
   const preference = localStorage.getItem('pvsspw.gpu') || '';
@@ -1131,8 +1140,14 @@ async function detectEnvironment() {
   $('retryEnvironment').disabled = true;
   $('environmentResult').textContent = '正在检测游戏工作线程和浏览器能力…';
   try {
-    const [checks, graphics] = await Promise.all([checkPlatform(), probeGraphics(preference, { renderer: probeGameWorker })]);
+    let [checks, graphics] = await Promise.all([checkPlatform(), probeGraphics(preference, { renderer: probeGameWorker })]);
     if (ticket !== checking) return;
+    // The iframe can become ready while platform checks are still pending,
+    // before the readiness listener has a completed loading result to retry.
+    if (graphics.code === 'player-loading' && !active && player()) {
+      graphics = await probeGraphics(preference, { renderer: probeGameWorker });
+      if (ticket !== checking) return;
+    }
     graphicsResult = { ...graphics, preference };
     adapter = graphics.adapter || null;
     const info = adapter
@@ -1187,7 +1202,7 @@ async function detectEnvironment() {
     line.textContent = '已尝试标准模式、兼容模式和软件回退。可用设备由浏览器决定。点「导出诊断报告」可保存各线程的请求结果。';
     help.append(line);
   }
-  if ((!adapter || adapter.software) && isSecureContext) {
+  if ((!adapter || adapter.software) && isSecureContext && graphicsResult.code !== 'player-loading') {
     const p = document.createElement('p');
     p.textContent = /EdgA\//.test(navigator.userAgent)
       ? '请更新 Android 版 Edge 和系统，重启 Edge 后重新检测。在 edge://gpu 可查看此设备的图形状态。'
@@ -1238,11 +1253,16 @@ async function detectEnvironment() {
   }
   $('gpuAttempts').hidden = !list.children.length;
   if (tab === 'settings') await showSettings();
+  if (ticket !== checking) return;
   if (reason) status(reason);
   else if (!active) status(showDiscardHint() ? discardHint : '启动环境已就绪');
   state();
   drawLibrary();
   showInfo();
+  // A slow iframe must not consume an initial play route before it can launch.
+  // Read the current hash here so navigating away cancels the pending request.
+  if (!active && graphicsResult.code !== 'player-loading' &&
+      location.hash.startsWith('#/play/') && handledRoute !== location.hash) await route().catch(fail);
 }
 $('launchProblem').querySelector('button').onclick = () => panel(true, 'info');
 $('retryEnvironment').onclick = () => {
@@ -1287,7 +1307,8 @@ async function route() {
   const [, kind, param] = location.hash.split('/');
   const id = param && decodeURIComponent(param);
   const t = id && titles.find((t) => t.titleId === id);
-  const canHandleRoute = (!id || t) && (kind !== 'play' || featuresReady);
+  const canHandleRoute = (!id || t) && (kind !== 'play' ||
+    (featuresReady && graphicsResult.code !== 'player-loading'));
   handledRoute = canHandleRoute ? location.hash : undefined;
   if (!kind) {
     pages.close();
@@ -1308,7 +1329,7 @@ async function route() {
   pages.close();
   if (kind === 'diagnostics') panel(true, 'info');
   else if (kind === 'play' && t) {
-    if (!active) await launch(t);
+    if (!active && canHandleRoute) await launch(t);
   } else if (kind === 'import' || kind === 'about') panel(true, kind === 'import' ? 'library' : 'about');
 }
 document.addEventListener('click', (e) => {

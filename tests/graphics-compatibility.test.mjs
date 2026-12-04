@@ -130,10 +130,10 @@ test('exhausted normal-mode errors preserve the upstream compatibility retry', a
   await assert.rejects(requestRendererAdapter(fail, { featureLevel: 'compatibility' }, false, retry), /reset/);
 });
 
-test('a failed probe module falls back to a verified device in the game iframe worker', async () => {
+test('a verified game worker skips auxiliary probes that could block startup', async () => {
   const result = await probeGraphics('low-power', {
     secure: true,
-    lightweight: async () => ({ attempts: [], code: 'worker-failed', reason: 'module fetch failed' }),
+    lightweight: () => assert.fail('a successful game worker must not start a diagnostic worker'),
     renderer: async preference => {
       assert.equal(preference, 'low-power');
       return findGraphics({ requestAdapter: async opts => opts.featureLevel === 'compatibility' ? adapter({ vendor:'nvidia' }) : null }, preference, pipeline);
@@ -142,19 +142,69 @@ test('a failed probe module falls back to a verified device in the game iframe w
   });
   assert.equal(result.adapter.mode, 'compatibility');
   assert.equal(result.source, 'render-worker');
-  assert.deepEqual(result.history.map(entry => entry.context), ['probe-worker', 'render-worker']);
+  assert.deepEqual(result.history.map(entry => entry.context), ['render-worker']);
+  assert.ok(result.attempts.every(attempt => attempt.context === 'render-worker'));
 });
 
-test('an older negative probe payload still falls through to the game worker', async () => {
-  const result = await probeGraphics('', {
-    secure: true, lightweight: async () => ({ attempts: [], reason: 'no adapter' }),
-    renderer: () => findGraphics({ requestAdapter: async () => adapter({ vendor: 'intel' }) }, '', pipeline),
+test('an unresolved game worker runs before any auxiliary realm probes', async () => {
+  let complete, rendererCalls = 0;
+  const result = probeGraphics('', {
+    secure: true,
+    lightweight: () => assert.fail('do not preempt a pending game worker with diagnostics'),
+    windowGpu: () => assert.fail('do not probe the Window after a verified worker result'),
+    renderer: () => {
+      rendererCalls++;
+      return new Promise(resolve => { complete = resolve; });
+    },
   });
-  assert.equal(result.source, 'render-worker');
-  assert.equal(result.adapter.vendor, 'intel');
+  assert.equal(rendererCalls, 1);
+  await Promise.resolve();
+  complete({ attempts: [], adapter: { vendor: 'intel', software: false, texturePipeline: true, drawPipeline: true } });
+  const found = await result;
+  assert.equal(found.source, 'render-worker');
+  assert.equal(found.adapter.vendor, 'intel');
+  assert.equal(found.adapter.drawPipeline, true);
+  assert.deepEqual(found.history.map(entry => entry.context), ['render-worker']);
 });
 
-test('a software-only lightweight probe still checks for hardware in the game worker', async () => {
+test('standalone callers still use the lightweight worker without a renderer', async () => {
+  let calls = 0;
+  const first = { attempts: [], code: 'no-adapter', reason: 'standalone diagnostic' };
+  const found = await probeGraphics('low-power', {
+    secure: true,
+    lightweight: async preference => { calls++; assert.equal(preference, 'low-power'); return first; },
+    windowGpu: () => assert.fail('a standalone probe does not inspect the Window realm'),
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(found, { ...first, source: 'probe-worker' });
+});
+
+test('an insecure context short-circuits all graphics realms', async () => {
+  const unexpected = () => assert.fail('no graphics probe may start on an insecure context');
+  const found = await probeGraphics('', {
+    secure: false, renderer: unexpected, lightweight: unexpected, windowGpu: unexpected,
+  });
+  assert.equal(found.code, 'insecure');
+  assert.deepEqual(found.attempts, []);
+});
+
+test('a loading player does not launch GPU diagnostics before its readiness retry', async () => {
+  const reason = '游戏播放器仍在加载，完成后会自动重新检测。';
+  const found = await probeGraphics('', {
+    secure: true,
+    renderer: async () => ({ attempts: [], code: 'player-loading', reason }),
+    lightweight: () => assert.fail('player readiness must not start an auxiliary GPU probe'),
+    windowGpu: () => assert.fail('player readiness is not a Window GPU failure'),
+  });
+  assert.equal(found.adapter, undefined);
+  assert.equal(found.code, 'player-loading');
+  assert.equal(found.reason, reason);
+  assert.equal(found.source, 'render-worker');
+  assert.deepEqual(found.attempts, []);
+  assert.deepEqual(found.history.map(entry => [entry.context, entry.code]), [['render-worker', 'player-loading']]);
+});
+
+test('a verified renderer wins before software diagnostics while failed workers retain the software opt-in', async () => {
   const options = {
     secure: true,
     lightweight: () => findGraphics({ requestAdapter: async () => adapter({ device: 'SwiftShader' }) }, '', { ...fast, verifyPipeline: 'software' }),
@@ -167,6 +217,32 @@ test('a software-only lightweight probe still checks for hardware in the game wo
     ({ attempts: [], code: 'worker-failed', reason: 'module unavailable' }) });
   assert.equal(fallback.adapter.software, true);
   assert.equal(fallback.source, 'probe-worker');
+  assert.deepEqual(fallback.history.map(entry => entry.context), ['render-worker', 'probe-worker']);
+});
+
+test('a timed-out game worker retains only verified software from the auxiliary worker', async () => {
+  const software = { mode: 'compatibility', software: true, texturePipeline: true };
+  const calls = [];
+  const found = await probeGraphics('low-power', {
+    secure: true,
+    renderer: async preference => {
+      calls.push('render-worker');
+      assert.equal(preference, 'low-power');
+      return { attempts: [{ stage: 'adapter', result: '检测超时' }], code: 'timeout', reason: 'game worker deadline' };
+    },
+    lightweight: async preference => {
+      calls.push('probe-worker');
+      assert.equal(preference, 'low-power');
+      return { attempts: [{ stage: 'pipeline', result: '软件设备可用' }], adapter: software };
+    },
+    windowGpu: () => assert.fail('verified opt-in software does not need a Window probe'),
+  });
+  assert.deepEqual(calls, ['render-worker', 'probe-worker']);
+  assert.equal(found.adapter, software);
+  assert.equal(found.adapter.software, true);
+  assert.equal(found.source, 'probe-worker');
+  assert.deepEqual(found.attempts.map(attempt => attempt.context), calls);
+  assert.equal(found.history[0].code, 'timeout');
 });
 
 test('a working Window device cannot authorize play when the render worker has no WebGPU', async () => {
@@ -260,12 +336,14 @@ test('the game worker only tries WebGL2 for a dual-backend build after WebGPU fa
 
 test('a WebGL2 success in the game worker preserves the WebGPU failure for diagnostics', async () => {
   const gl = { mode: 'webgl2', renderer: 'SwiftShader', software: true };
-  const result = await probeGraphics('', { secure: true, lightweight: () => findGraphics(null),
+  const result = await probeGraphics('', { secure: true,
+    lightweight: () => assert.fail('verified worker WebGL2 must not wait for auxiliary diagnostics'),
     renderer: async () => ({ ...await findGraphics(null), webgl2: gl }),
     windowGpu: () => assert.fail('the verified worker already has a renderer') });
   assert.deepEqual(result.adapter, gl);
   assert.equal(result.webgpuFailure, 'missing-api');
   assert.equal(result.source, 'render-worker');
+  assert.deepEqual(result.history.map(entry => entry.context), ['render-worker']);
   assert.deepEqual(result.history.at(-1).webgl2, gl);
 });
 
@@ -317,15 +395,36 @@ test('device-only positives cannot bypass the game worker shader failure or its 
   assert.equal(failed.adapter, undefined);
   assert.equal(failed.code, 'pipeline-failed');
   assert.match(failed.reason, /纹理转换.*WebGL2/);
+  assert.deepEqual(failed.history.map(entry => entry.context), ['render-worker', 'probe-worker', 'window']);
   const stale = await probeGraphics('', { ...options, renderer: async () => deviceOnly });
   assert.equal(stale.code, 'worker-unverified');
+});
+
+test('auxiliary software cannot bypass either confirmed game shader failure', async () => {
+  for (const code of ['pipeline-failed', 'draw-pipeline-failed']) {
+    const found = await probeGraphics('', {
+      secure: true,
+      renderer: async () => ({ attempts: [{ stage: code === 'draw-pipeline-failed' ? 'draw-pipeline' : 'pipeline', failure: code }],
+        code, reason: 'game shader failed',
+        webgl2: { reason: 'WebGL2 unavailable' } }),
+      lightweight: async () => ({ attempts: [], adapter: { software: true, texturePipeline: true } }),
+      windowGpu: () => null,
+    });
+    assert.equal(found.adapter, undefined);
+    assert.equal(found.code, code);
+    assert.equal(found.source, 'render-worker');
+    assert.equal(found.reason, 'game shader failed。WebGL2 unavailable');
+    assert.deepEqual(found.history.map(entry => entry.context), ['render-worker', 'probe-worker', 'window']);
+    assert.equal(found.attempts[0].failure, code);
+    assert.equal(found.attempts[0].context, 'render-worker');
+  }
 });
 
 test('hardware WebGL2 takes precedence over software WebGPU, and verified software remains usable on its own', async () => {
   const software = { mode: 'compatibility', software: true, texturePipeline: true };
   const gl = { mode: 'webgl2', software: false };
   const run = webgl2 => probeGraphics('', {
-    secure: true, lightweight: async () => ({ attempts: [] }),
+    secure: true, lightweight: () => assert.fail('a verified game backend needs no auxiliary probe'),
     renderer: async () => ({ adapter: software, attempts: [], webgl2 }),
   });
   const hardware = await run(gl);

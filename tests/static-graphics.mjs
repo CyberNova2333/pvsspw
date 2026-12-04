@@ -49,9 +49,11 @@ try {
       if (fault !== 'none') {
         await context.addInitScript(mode => {
           const Native = window.Worker;
+          window.pvLightweightProbeAttempts = 0;
           window.Worker = class extends Native {
             constructor(url, options) {
               const target = new URL(url, location.href);
+              if (target.pathname === '/ui/graphics-probe.js') window.pvLightweightProbeAttempts++;
               if (target.pathname === '/ui/graphics-probe.js' ||
                   (mode === 'both-workers' && target.searchParams.has('uiGraphicsProbe'))) {
                 throw new DOMException('Unavailable probe (test fixture)', 'NetworkError');
@@ -84,6 +86,11 @@ try {
         assert.equal(await page.evaluate(() => 'gpu' in navigator), false);
       }
       assert.equal(healthy, !!graphics.adapter && !gl);
+      if (graphics.adapter && graphics.source === 'render-worker') {
+        assert.deepEqual(graphics.history.map(check => check.context), ['render-worker']);
+        assert.ok(!requests.some(req => new URL(req.url()).pathname === '/ui/graphics-probe.js'),
+          'a verified game worker must not load the auxiliary probe module');
+      }
       if (gl) {
         assert.equal(report.features.find(f => f.id === 'webgl2')?.level, 'ok');
         assert.equal(graphics.source, 'render-worker');
@@ -108,7 +115,12 @@ try {
       }
       if (fault === 'lightweight-worker') {
         assert.equal(graphics.source, 'render-worker');
-        assert.equal(graphics.history[0].code, 'worker-failed');
+        if (graphics.adapter) {
+          assert.equal(await page.evaluate(() => window.pvLightweightProbeAttempts), 0);
+        } else {
+          assert.equal(graphics.history.find(check => check.context === 'probe-worker')?.code, 'worker-failed');
+          assert.equal(await page.evaluate(() => window.pvLightweightProbeAttempts), 1);
+        }
         assert.ok(requests.some(req => new URL(req.url()).searchParams.get('uiGraphicsProbe') === '1'));
       }
       if (fault === 'both-workers') {
