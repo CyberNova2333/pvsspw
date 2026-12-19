@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "repository": "CyberNova2333/pvsspw",
+  "visibility": "public",
+  "category": "app",
+  "description": "基于修复版 Vitaslop 的浏览器 PS Vita 模拟器与对测工作台，包含库与存档管理、SMP、可选 FSR 1 / GameFI / GameSR 及 Vita3K Web 对照工具；运行需通过浏览器能力探测。",
+  "topics": [
+    "browser-emulator",
+    "psvita",
+    "webassembly",
+    "webgpu",
+    "psv-emulator",
+    "frame-interpolation",
+    "super-resolution"
+  ],
+  "homepage": "https://pvsspw.cbnv.me",
+  "license": "AGPL-3.0-only",
+  "readme": {
+    "primary": "zh-CN",
+    "languages": [
+      "zh-CN",
+      "en"
+    ]
+  },
+  "docsSite": {
+    "path": "docs-site",
+    "url": "https://docs.cbnv.me/pvsspw/"
+  },
+  "workflows": {
+    "ci": ".github/workflows/docs-pages.yml",
+    "docsPages": ".github/workflows/docs-pages.yml"
+  }
+}
