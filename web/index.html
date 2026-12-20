@@ -715,20 +715,17 @@
                 </select></label
               ><label class="setting-check"><input type="checkbox" id="fsr1" />FSR 1 超分（放大到屏幕像素时生效）</label
               ><label class="setting-field"
-                >AI 插帧 (GameFI)<select id="frameflow">
-                  <option value="off">关闭</option>
-                  <option value="lite-2x">2× · Lite（核显推荐 · 30→60 FPS）</option>
-                  <option value="std-2x">2× · Std（高画质 · 30→60 FPS）</option>
-                  <option value="lite-3x">3× · Lite（20→60 FPS）</option>
+                >AI 插帧 (GameFI)<select id="frameflow" disabled>
+                  <option value="off">已暂停提供</option>
                 </select></label
-              ><p class="setting-hint" id="frameflowStatus">实时光流插帧，开关即时生效，不重启游戏。</p
+              ><p class="setting-hint" id="frameflowStatus">GameFI 插帧已暂停流通，当前固定关闭。</p
               ><label class="setting-field"
                 >AI 超分 (GameSR 2×)<select id="gamesr">
                   <option value="off">关闭</option>
                   <option value="sr-lite">2× · Lite（推荐 · 去锯齿锐化）</option>
                   <option value="sr-std">2× · Std（高画质 · 精细边缘）</option>
                 </select></label
-              ><p class="setting-hint" id="gamesrStatus">实时 2× AI 超分去马赛克，可单独开启或与插帧叠加。</p
+              ><p class="setting-hint" id="gamesrStatus">实时 2× AI 超分去马赛克，可单独开启。</p
               ><label class="setting-check"><input type="checkbox" id="showFps" />显示核心帧率</label
               ><label class="setting-check"><input type="checkbox" id="mute" />静音</label>
             </section>

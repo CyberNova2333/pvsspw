@@ -267,35 +267,12 @@ window.addEventListener('vita-frameflow', (e) => {
   updateFrameflowStatus(e.detail);
   updateGamesrStatus(e.detail);
 });
-function updateFrameflowStatus(s) {
+function updateFrameflowStatus() {
   const node = $('frameflowStatus');
-  if (!node) return;
-  if (adapter?.mode === 'webgl2') { node.textContent = 'GameFI 需要 WebGPU。'; return; }
-  if (!s || s.preset === 'off') {
-    node.textContent = s?.error
-      ? 'GameFI 初始化失败：' + s.error
-      : s?.softwareBlocked
-        ? '软件渲染模式已禁用 AI 插帧。'
-        : '实时光流插帧，开关即时生效，不重启游戏。';
-    return;
-  }
-  if (s.loading) {
-    node.textContent = `正在加载 GameFI (${s.label}) 模型…`;
-    return;
-  }
-  if (s.thermalBypass) {
-    node.textContent = `GameFI (${s.label}) · GPU 负载过高已自动直通`;
-    return;
-  }
-  if (s.bypassing) {
-    node.textContent = `GameFI (${s.label}) · 原生高帧率直通（${s.sourceFps} FPS）`;
-    return;
-  }
-  const backend = s.backend ? `${s.backend.toUpperCase()} ${s.precision || ''}`.trim() : 'WebGPU';
-  const fpsPart = s.outputFps > 0 ? ` · ${s.sourceFps}→${s.outputFps} FPS` : ' · 已就绪';
-  const msPart = s.avgGpuMs > 0 ? ` · ${s.avgGpuMs} ms` : '';
-  const tierPart = s.perfTier === 1 ? ' · 节能档' : '';
-  node.textContent = `GameFI (${s.label}) · ${backend}${fpsPart}${msPart}${tierPart}`;
+  const sel = $('frameflow');
+  if (sel) { sel.value = 'off'; sel.disabled = true; }
+  localStorage.removeItem('pvsspw.frameflow');
+  if (node) node.textContent = 'GameFI 插帧已暂停流通，当前固定关闭。';
 }
 function updateGamesrStatus(s) {
   const node = $('gamesrStatus');
@@ -306,7 +283,7 @@ function updateGamesrStatus(s) {
       ? 'GameSR 初始化失败：' + s.srError
       : s?.softwareBlocked
         ? '软件渲染模式已禁用 AI 超分。'
-        : '实时 2× AI 超分去马赛克，可单独开启或与插帧叠加。';
+        : '实时 2× AI 超分去马赛克，可单独开启。';
     return;
   }
   if (s.srLoading) {
@@ -677,11 +654,13 @@ async function showSettings() {
   $('scaling').value = v.scaling;
   $('outputResolution').value = localStorage.getItem('pvsspw.output') || 'native';
   const gl = adapter?.mode === 'webgl2';
-  for (const id of ['fsr1', 'frameflow', 'gamesr']) $(id).disabled = gl;
+  for (const id of ['fsr1', 'gamesr']) $(id).disabled = gl;
+  $('frameflow').disabled = true;
   $('fsr1').checked = !gl && localStorage.getItem('pvsspw.fsr1') === 'on';
-  $('frameflow').value = gl ? 'off' : localStorage.getItem('pvsspw.frameflow') || 'off';
+  $('frameflow').value = 'off';
+  localStorage.removeItem('pvsspw.frameflow');
   $('gamesr').value = gl ? 'off' : localStorage.getItem('pvsspw.gamesr') || 'off';
-  updateFrameflowStatus(active ? player()?.reports?.frameflow : null);
+  updateFrameflowStatus();
   updateGamesrStatus(active ? player()?.reports?.frameflow : null);
   $('dpadBehavior').value = localStorage.getItem('pvsspw.dpad') || 'step';
   $('showFps').checked = v.showFps;
@@ -725,12 +704,11 @@ bind('fsr1', 'change', (e) => {
   } else localStorage.removeItem('pvsspw.fsr1');
   player()?.resizeOutput?.();
 });
-bind('frameflow', 'change', (e) => {
-  const preset = e.target.value || 'off';
-  if (preset === 'off') localStorage.removeItem('pvsspw.frameflow');
-  else localStorage.setItem('pvsspw.frameflow', preset);
-  player()?.setFrameflow?.(preset);
-  if (!active) updateFrameflowStatus(null);
+bind('frameflow', 'change', () => {
+  $('frameflow').value = 'off';
+  localStorage.removeItem('pvsspw.frameflow');
+  player()?.setFrameflow?.('off');
+  updateFrameflowStatus();
 });
 bind('gamesr', 'change', (e) => {
   const preset = e.target.value || 'off';

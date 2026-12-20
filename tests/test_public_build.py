@@ -8,7 +8,7 @@ from build_public import safe_name, copy, replace_once, PKG
 
 class PublicBuildTests(unittest.TestCase):
     def test_only_static_safe_paths(self):
-        for path in ("ui/vendor/frameflow/models/lite/model.bin","pkg/vitaslop_web_bg.wasm","LICENSE",".nojekyll","CNAME","ui/public/playback.js"):
+        for path in ("ui/vendor/frameflow/models/sr_lite/model.bin","pkg/vitaslop_web_bg.wasm","LICENSE",".nojekyll","CNAME","ui/public/playback.js"):
             with self.subTest(path=path): self.assertEqual(safe_name(path).as_posix(),path)
         for path in ("../index.html","/index.html","foo/../x.js","a\\b.js","a//b.js","a/.env.local","__input/firmware.zip","__bench/probe.js","__local/open-edge.js","resources/x.bin","inputs/secret.bin","vs0/sys/x.bin","sa0/x.bin","ux0/x.bin","os0/x.bin","game.vpk","libsas.suprx","private.pem","x.js.map","src.rs"):
             with self.subTest(path=path),self.assertRaises(ValueError):safe_name(path)

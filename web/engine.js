@@ -50,8 +50,8 @@ window.Worker = class extends NativeWorker {
       if (graphics.compatibility === false) endpoint.searchParams.set('uiCompatCore', '1');
       if (graphics.forceFallbackAdapter) endpoint.searchParams.set('uiForceFallback', '1');
       if (graphics.software && graphics.mode !== 'webgl2') endpoint.searchParams.set('uiPresent', 'software');
-      const ff = localStorage.getItem('pvsspw.frameflow') || 'off';
-      if (graphics.mode !== 'webgl2' && ff && ff !== 'off') endpoint.searchParams.set('uiFrameflow', ff);
+      // GameFI interpolation is suspended; never forward a legacy preset to the worker.
+      localStorage.removeItem('pvsspw.frameflow');
       const sr = localStorage.getItem('pvsspw.gamesr') || 'off';
       if (graphics.mode !== 'webgl2' && sr && sr !== 'off') endpoint.searchParams.set('uiSr', sr);
     }
@@ -185,8 +185,9 @@ window.vitaPlayer = {
   resizeOutput() {
     if (worker && outputSize) worker.postMessage(outputSize);
   },
-  setFrameflow(preset) {
-    if (worker && graphics?.mode !== 'webgl2') worker.postMessage({ type: 'pvsspw-frameflow', preset });
+  setFrameflow() {
+    // GameFI interpolation is suspended; always request the off state.
+    if (worker && graphics?.mode !== 'webgl2') worker.postMessage({ type: 'pvsspw-frameflow', preset: 'off' });
   },
   setGameSr(preset) {
     if (worker && graphics?.mode !== 'webgl2') worker.postMessage({ type: 'pvsspw-sr', preset });

@@ -27,7 +27,8 @@ const SR_PRESETS = {
 
 const query = new URL(self.location.href).searchParams;
 const softwarePresent = query.get('uiPresent') === 'software';
-const initialPreset = PRESETS[query.get('uiFrameflow')] ? query.get('uiFrameflow') : 'off';
+// GameFI interpolation is suspended; ignore any legacy uiFrameflow query value.
+const initialPreset = 'off';
 const initialSrPreset = SR_PRESETS[query.get('uiSr')] ? query.get('uiSr') : 'off';
 
 if (query.get('uiMode') !== 'webgl2' && globalThis.GPUCanvasContext && globalThis.GPUDevice && globalThis.GPUQueue && globalThis.GPUCommandEncoder && globalThis.GPUTexture) {
@@ -587,6 +588,8 @@ if (query.get('uiMode') !== 'webgl2' && globalThis.GPUCanvasContext && globalThi
   }
 
   async function applyPreset(preset) {
+    // GameFI interpolation weights are withdrawn; ignore requests and force off.
+    preset = 'off';
     const normalized = PRESETS[preset] ? preset : 'off';
     requestedPreset = softwarePresent ? 'off' : normalized;
     lastError = null;
