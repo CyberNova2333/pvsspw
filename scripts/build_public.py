@@ -181,6 +181,15 @@ def assemble(source, out, *, test_build):
         (site/"demo-info.json").write_text(json.dumps(info, indent=2)+"\n")
         (site/"CNAME").write_text(DOMAIN+"\n")
         (site/".nojekyll").touch()
+        (site/"robots.txt").write_text(
+            "User-agent: ClaudeBot\nDisallow: /\n\n"
+            "User-agent: Claude-SearchBot\nDisallow: /\n\n"
+            "User-agent: Claude-User\nDisallow: /\n\n"
+            "User-agent: Claude-Web\nDisallow: /\n\n"
+            "User-agent: anthropic-ai\nDisallow: /\n\n"
+            "User-agent: *\nAllow: /\n",
+            encoding="ascii",
+        )
         files = {}
         for path in sorted(site.rglob("*")):
             if path.is_dir():
