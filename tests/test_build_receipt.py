@@ -183,7 +183,7 @@ class BuildReceiptTests(unittest.TestCase):
             "bench/worker-probe.js": "export {};",
             "web/vitaslop-license.txt": "fixture license",
         }
-        for name in ("public/bootstrap.js", "public/playback.js", "public/coi.js", "save-dialog.js",
+        for name in ("public/anti-claude.js", "public/bootstrap.js", "public/playback.js", "public/coi.js", "save-dialog.js",
                      "library-lock.js", "library-lock-worker.js"):
             product_files["web/" + name] = "export {};"
         for name in public.NOTICE:

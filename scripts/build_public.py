@@ -61,6 +61,7 @@ def documentation_redirects(site):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PVSSPW · {title}</title><link rel="canonical" href="{target}">
 <meta name="referrer" content="no-referrer">
+<script src="/ui/public/anti-claude.js" data-anti-claude="1"></script>
 <noscript><meta http-equiv="refresh" content="0; url={target}"></noscript></head>
 <body><p>{title}</p><p><a id="documentation" href="{target}">{label}</a></p>
 <script>
@@ -132,7 +133,7 @@ def assemble(source, out, *, test_build):
                 continue
             copy(ROOT/name, site, "ui/"+rel)
         # New static helper files must also be included in local pre-commit previews.
-        for name in ("public/bootstrap.js", "public/playback.js", "save-dialog.js", "library-lock.js", "library-lock-worker.js"):
+        for name in ("public/anti-claude.js", "public/bootstrap.js", "public/playback.js", "save-dialog.js", "library-lock.js", "library-lock-worker.js"):
             target = "ui/"+name
             if not (site/target).is_file():
                 require(test_build, "untracked public module")
